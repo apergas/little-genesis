@@ -3,6 +3,7 @@ extends SceneTree
 const SCENES := [
 	"res://game/world/island.tscn",
 	"res://game/buildings/shelter/shelter.tscn",
+	"res://game/buildings/farm/farm.tscn",
 	"res://game/ui/hud/hud.tscn",
 	"res://main/main.tscn",
 ]
@@ -26,7 +27,7 @@ func _initialize() -> void:
 		root.add_child(instance)
 		await process_frame
 		if path == "res://game/world/island.tscn":
-			for part: String in ["Sea", "Land", "Pines", "Path"]:
+			for part: String in ["Sea", "Land", "Pines", "Path", "Fields"]:
 				if not instance.has_node(part):
 					push_error("Island does not contain " + part)
 					quit(1)

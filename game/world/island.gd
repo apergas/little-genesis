@@ -8,6 +8,7 @@ const MODELS: Array[PackedScene] = [
 	preload("res://game/world/models/island.glb"), preload("res://game/world/models/pine.glb"),
 	preload("res://game/world/models/bush.glb"), preload("res://game/world/models/rock.glb"),
 	preload("res://game/world/models/hearth.glb"), preload("res://game/world/models/details.glb"),
+	preload("res://game/world/models/soil.glb"),
 ]
 const PLANTS := 210
 const BOULDERS := 34
@@ -38,6 +39,7 @@ func _ready() -> void:
 	_make_hearth()
 	_make_coast()
 	_make_path()
+	_make_fields()
 	_make_plants()
 
 func _process(delta: float) -> void:
@@ -192,6 +194,13 @@ func _make_path() -> void:
 			Vector3(flat.x, Grid.ground(flat) - 0.035, flat.y)))
 	_scatter("Stone", stones).name = "Path"
 
+## Ploughed land shows where a farm fits.
+func _make_fields() -> void:
+	var fields: Array[Transform3D] = []
+	for cell in Grid.cells("F"):
+		fields.append(Transform3D(Basis(Vector3.UP, PI * (cell.y % 2)), Grid.to_world(cell)))
+	_scatter("Soil", fields).name = "Fields"
+
 func _make_plants() -> void:
 	var tufts: Array[Transform3D] = []
 	var flowers: Array[Transform3D] = []
@@ -205,7 +214,8 @@ func _make_plants() -> void:
 			continue
 		var pose := Transform3D(Basis(Vector3.UP, angle * 7.0).scaled(Vector3.ONE * _rng.randf_range(0.7, 1.25)),
 			Vector3(flat.x, Grid.ground(flat) - 0.005, flat.y))
-		(flowers if i % 4 == 0 else tufts).append(pose)
+		if not Grid.cells("F").any(func(cell: Vector2i) -> bool: return _covers(cell, pose.origin)):
+			(flowers if i % 4 == 0 else tufts).append(pose)
 	for entry: Array in [["Tuft", tufts], ["Flower", flowers]]:
 		var node := _scatter(entry[0], entry[1])
 		node.cast_shadow = NO_SHADOW

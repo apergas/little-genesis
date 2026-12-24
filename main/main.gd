@@ -9,8 +9,11 @@ const OrbitCamera := preload("res://game/world/orbit_camera/orbit_camera.gd")
 const Hud := preload("res://game/ui/hud/hud.gd")
 const Worker := preload("res://game/worker/worker.gd")
 const WORKER_SCENE := preload("res://game/worker/worker.tscn")
-const Shelter := preload("res://game/buildings/shelter/shelter.gd")
-const SHELTER_SCENE := preload("res://game/buildings/shelter/shelter.tscn")
+const Building := preload("res://game/buildings/building.gd")
+const BUILDINGS: Dictionary[String, PackedScene] = {
+	"shelter": preload("res://game/buildings/shelter/shelter.tscn"),
+	"farm": preload("res://game/buildings/farm/farm.tscn"),
+}
 const PERSON_SCALE := 0.75
 
 @onready var island := $Island as Island
@@ -21,11 +24,14 @@ const PERSON_SCALE := 0.75
 
 var session := GameSession.new()
 var workers: Array[Worker] = []
-var buildings: Dictionary[String, Shelter] = {}
-var ghost := SHELTER_SCENE.instantiate() as Shelter
+var buildings: Dictionary[String, Building] = {}
+var ghosts: Dictionary[String, Building] = {}
+## Silhouette of the chosen building.
+var ghost: Building
 var _entrance := MeshInstance3D.new()
 ## Plot under the silhouette while the player places a building.
 var _plot := Vector2i.ZERO
+var _kind := "shelter"
 var _reduced_motion := false
 var _previous: Array = []
 var _state := {}
@@ -42,7 +48,8 @@ func _ready() -> void:
 	hud.speed_requested.connect(_set_speed)
 	hud.site_requested.connect(func(site_id: String) -> void: _select(["site", site_id]))
 	hud.assignment_requested.connect(_assign)
-	hud.build_requested.connect(_start_placing)
+	hud.build_requested.connect(func() -> void: _start_placing(_kind))
+	hud.kind_requested.connect(_start_placing)
 	hud.place_requested.connect(_place)
 	hud.cancel_requested.connect(_cancel)
 	hud.people_requested.connect(func() -> void: _select(["people"]))
@@ -66,7 +73,8 @@ func _on_stepped(events: Array[Dictionary]) -> void:
 	_refresh()
 	for event in events:
 		if event.type == "built":
-			hud.notify("Refugio terminado. Ya hay casa para %d personas." % _state.housing)
+			hud.notify("Granja terminada. Asigna a quien vaya a cultivarla." if event.kind == "farm"
+				else "Refugio terminado. Ya hay casa para %d personas." % _state.housing)
 		elif event.type == "day_closed":
 			if event.missing > 0:
 				hud.notify("Fin del día %d. Han faltado %d raciones." % [event.day, event.missing])
@@ -86,12 +94,16 @@ func _refresh() -> void:
 		"placing": _show_plan()
 		"person": hud.show_person(_state.villagers[_selection[1]])
 		"hearth": hud.show_text("Hoguera", "Aquí se entregan la comida, la madera y la piedra.")
+		"field": hud.show_text("Tierra fértil", "Pulsa Construir y elige Granja para cultivar aquí.")
 
 func _show_site(site_id: String) -> void:
 	if _state.sites.has(site_id):
 		hud.show_site(session.describe(site_id))
 	else:
 		var building: Dictionary = _state.buildings[site_id]
+		if building.kind == "farm":
+			hud.show_text("Granja", "Terminada. Se podrá cultivar en un segundo.")
+			return
 		hud.show_text("Refugio", "Da casa a %d personas." % building.housing if building.active
 			else "Terminado. Dará casa a %d personas en un segundo." % building.housing)
 
@@ -122,11 +134,11 @@ func _sync_buildings() -> void:
 	for site_id: String in present:
 		if not buildings.has(site_id):
 			var place: Dictionary = _state.sites.get(site_id, _state.buildings.get(site_id))
-			var shelter := SHELTER_SCENE.instantiate() as Shelter
-			add_child(shelter)
-			shelter.position = Grid.to_world(place.cell)
-			shelter.face(place.cell, place.access)
-			buildings[site_id] = shelter
+			var building := BUILDINGS[place.kind].instantiate() as Building
+			add_child(building)
+			building.position = Grid.to_world(place.cell)
+			building.face(place.cell, place.access)
+			buildings[site_id] = building
 		buildings[site_id].show_progress(present[site_id])
 	if changed or removed:
 		var cells: Array[Vector2i] = []
@@ -141,8 +153,11 @@ func _present() -> void:
 		marker.global_position = workers[_selection[1]].global_position + Vector3.UP * 1.3
 
 func _make_placing_view() -> void:
-	ghost.visible = false
-	add_child(ghost)
+	for kind in BUILDINGS:
+		ghosts[kind] = BUILDINGS[kind].instantiate() as Building
+		ghosts[kind].visible = false
+		add_child(ghosts[kind])
+	ghost = ghosts[_kind]
 	var tile := PlaneMesh.new()
 	tile.size = Vector2.ONE * Grid.CELL * 0.86
 	var paint := StandardMaterial3D.new()
@@ -163,8 +178,11 @@ func _make_placing_view() -> void:
 	add_child(_entrance)
 
 ## Opens the silhouette on the free plot closest to the hearth, better in front of it.
-func _start_placing() -> void:
-	var cells := session.plots("shelter")
+func _start_placing(kind: String) -> void:
+	ghost.visible = false
+	_kind = kind
+	ghost = ghosts[kind]
+	var cells := session.plots(kind)
 	plots.multimesh.instance_count = cells.size()
 	for i in cells.size():
 		plots.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, Grid.to_world(cells[i]) + Vector3.UP * 0.05))
@@ -178,7 +196,7 @@ func _start_placing() -> void:
 	_select(["placing"])
 
 func _show_plan() -> void:
-	var plan := session.preview("shelter", _plot)
+	var plan := session.preview(_kind, _plot)
 	ghost.position = Grid.to_world(_plot)
 	ghost.show_silhouette(plan.reason.is_empty())
 	marker.global_position = ghost.position + Vector3.UP * 1.5
@@ -189,7 +207,7 @@ func _show_plan() -> void:
 	hud.show_placing(plan)
 
 func _place() -> void:
-	var result := session.place(_next_order(), _state.revision, "shelter", _plot)
+	var result := session.place(_next_order(), _state.revision, _kind, _plot)
 	if result.accepted:
 		_state = session.snapshot()
 		_select(["site", result.site])
@@ -268,6 +286,8 @@ func _select(target: Array) -> void:
 			marker.global_position = center + Vector3.UP * (2.5 if target[1] == "forest" else (1.5 if is_building else 1.2))
 		"hearth":
 			marker.global_position = Grid.to_world(_state.depot) + Vector3.UP * 0.9
+		"field":
+			marker.global_position = Grid.to_world(target[1]) + Vector3.UP * 0.6
 	_refresh()
 	_present()
 
@@ -288,6 +308,8 @@ func _select_at(point: Vector2) -> void:
 	for site_id: String in Grid.TILES:
 		for cell in Grid.cells(Grid.TILES[site_id]):
 			targets.append([["site", site_id], _bounds(Grid.to_world(cell), Grid.CELL, 1.8 if site_id == "forest" else 0.7)])
+	for cell in Grid.cells("F"):
+		targets.append([["field", cell], _bounds(Grid.to_world(cell), Grid.CELL, 0.08)])
 	for site_id in buildings:
 		targets.append([["site", site_id], _bounds(buildings[site_id].position, Grid.CELL, 0.9)])
 	var nearest := INF

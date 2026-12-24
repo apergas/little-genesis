@@ -216,6 +216,23 @@ layout_mode = 2
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
 
+[node name="Kinds" type="HBoxContainer" parent="Root/Bottom/Card/Column"]
+layout_mode = 2
+
+[node name="Shelter" type="Button" parent="Root/Bottom/Card/Column/Kinds"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 48)
+toggle_mode = true
+text = "Refugio"
+
+[node name="Farm" type="Button" parent="Root/Bottom/Card/Column/Kinds"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 48)
+toggle_mode = true
+text = "Granja"
+
 [node name="Info" type="Label" parent="Root/Bottom/Card/Column"]
 layout_mode = 2
 custom_minimum_size = Vector2(200, 0)
@@ -289,6 +306,12 @@ layout_mode = 2
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 52)
 text = "Construir"
+
+[node name="Farm" type="Button" parent="Root/Bottom/Growth"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
 
 [node name="People" type="Button" parent="Root/Bottom/Growth"]
 layout_mode = 2

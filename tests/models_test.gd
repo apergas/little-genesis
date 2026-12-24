@@ -5,6 +5,7 @@ const BUDGET := {
 	"res://game/world/models/island.glb": 16000, "res://game/world/models/pine.glb": 2500,
 	"res://game/world/models/bush.glb": 4000, "res://game/world/models/rock.glb": 4000,
 	"res://game/world/models/hearth.glb": 4000, "res://game/world/models/details.glb": 1500,
+	"res://game/world/models/soil.glb": 2000, "res://game/buildings/farm/farm.glb": 14000,
 	"res://game/buildings/shelter/shelter.glb": 14000, "res://game/worker/worker.glb": 7000,
 }
 
@@ -40,13 +41,15 @@ func _initialize() -> void:
 		island.queue_free()
 		await process_frame
 
-	var shelter := preload("res://game/buildings/shelter/shelter.tscn").instantiate()
-	root.add_child(shelter)
-	await process_frame
-	var visible_stages := []
-	for done: float in [0.0, 0.5, 1.0]:
-		shelter.show_progress(done)
-		visible_stages.append(shelter.STAGES.filter(func(stage: String) -> bool: return shelter.model.get_node(stage).visible).size())
-	check(visible_stages == [1, 2, 4], "Build in stages")
+	for kind: String in ["shelter", "farm"]:
+		var building: Node3D = load("res://game/buildings/%s/%s.tscn" % [kind, kind]).instantiate()
+		root.add_child(building)
+		await process_frame
+		check(building.stages.size() == building.model.get_child_count(), "%s: use every part" % kind)
+		var visible_stages := []
+		for done: float in [0.0, 0.5, 1.0]:
+			building.show_progress(done)
+			visible_stages.append(building.stages.filter(func(stage: String) -> bool: return building.model.get_node(stage).visible).size())
+		check(visible_stages == [1, 2, 4], "%s: build in stages" % kind)
 	print("Model failures: ", failures)
 	quit(int(failures > 0))

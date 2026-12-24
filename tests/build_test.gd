@@ -53,7 +53,7 @@ func _initialize() -> void:
 		await play()
 		scene.queue_free()
 		await process_frame
-	print("Build failures: ", failures)
+	print("Play failures: ", failures)
 	quit(int(failures > 0))
 
 func play() -> void:

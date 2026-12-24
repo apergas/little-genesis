@@ -3,7 +3,7 @@ extends Node3D
 
 const Grid := preload("res://game/world/grid.gd")
 const Look := preload("res://game/world/look.gd")
-const GOODS_COLORS := {"food": Color("#d8433b"), "stone": Color("#9a9c9e")}
+const GOODS_COLORS := {"food": Color("#d8433b"), "grain": Color("#eebb45"), "stone": Color("#9a9c9e")}
 
 var reduced_motion := false
 @onready var model := $Model as Node3D
@@ -29,6 +29,8 @@ func _ready() -> void:
 
 ## Progress goes from 0 to 1 while the person covers the last confirmed step.
 func present(previous: Dictionary, current: Dictionary, progress: float) -> void:
+	var kind: String = current.get("kind", current.site)
+	var by_hand: bool = kind in ["fruit", "farm"] and not current.get("building", false)
 	var from := Grid.to_world(previous.cell)
 	var to := Grid.to_world(current.cell)
 	var moving: bool = previous.cell != current.cell
@@ -50,10 +52,12 @@ func present(previous: Dictionary, current: Dictionary, progress: float) -> void
 	# The last cell before a delivery is still walked with the load.
 	var load_state := previous if moving else current
 	var carried: String = load_state.resource if load_state.cargo > 0 and not working else ""
-	_pose(sin(progress * TAU) if moving else 0.0, carried, current.site not in ["", "fruit"])
+	if carried == "food" and load_state.get("kind", "") == "farm":
+		carried = "grain"
+	_pose(sin(progress * TAU) if moving else 0.0, carried, not kind.is_empty() and not by_hand)
 	if working:
 		var swing := smoothstep(0.0, 0.68, progress) - smoothstep(0.68, 0.91, progress)
-		if current.site == "fruit":
+		if by_hand:
 			$Model/LeftArm.rotation.x = -1.1 - 0.4 * swing
 			arm.rotation.x = -1.1 - (0.2 if reduced_motion else 0.7) * swing
 		else:
