@@ -1,0 +1,7 @@
+# Planes de Little Genesis
+
+[Especificación](../specs/2026-12-24-little-genesis.md) · [Fases](../fases.md) · [Archivo](../legacy/README.md)
+
+| Plan | Objetivo | Estado |
+|---|---|---|
+| [F1.1](2026-12-24-f1-1-camera.md) | Escenas independientes y cámara orbital | En ejecución |
