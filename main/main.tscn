@@ -1,11 +1,23 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://main/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/world/island.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://game/world/orbit_camera/orbit_camera.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/hud.tscn" id="4"]
 
-[ext_resource type="PackedScene" path="res://game/worker/worker.tscn" id="5"]
+[sub_resource type="StandardMaterial3D" id="PointerColor"]
+shading_mode = 0
+no_depth_test = true
+render_priority = 1
+albedo_color = Color(1, 0.82, 0.24, 1)
+
+[sub_resource type="CylinderMesh" id="Pointer"]
+material = SubResource("PointerColor")
+top_radius = 0.17
+bottom_radius = 0.0
+height = 0.3
+radial_segments = 5
+rings = 1
 
 [node name="LittleGenesis" type="Node3D"]
 script = ExtResource("1")
@@ -16,16 +28,7 @@ script = ExtResource("1")
 
 [node name="HUD" parent="." instance=ExtResource("4")]
 
-[node name="Worker" parent="." instance=ExtResource("5")]
-
-[node name="Marker" type="Label3D" parent="."]
+[node name="Marker" type="MeshInstance3D" parent="."]
 visible = false
-billboard = 1
-fixed_size = true
-no_depth_test = true
-pixel_size = 0.00055
-modulate = Color(1, 0.82, 0.24, 1)
-outline_modulate = Color(0.1, 0.22, 0.22, 1)
-text = "▼"
-font_size = 42
-outline_size = 8
+cast_shadow = 0
+mesh = SubResource("Pointer")

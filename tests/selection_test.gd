@@ -76,6 +76,7 @@ func play() -> void:
 	check(not hud.top.get_global_rect().intersects(hud.bottom.get_global_rect()), "Panels overlap")
 
 	hud.normal.pressed.emit()
+	check(not hud.notice.visible, "Hide the pause hint")
 	run(12)
 	check(hud.wood.text.contains("2"), "Show the first delivery")
 	check(scene.session.snapshot().stock.food == 8, "Only the chosen site produces")

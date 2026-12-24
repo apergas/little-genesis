@@ -1,73 +1,68 @@
 extends Node3D
+## Draws one person between two confirmed simulation steps. It never changes the game.
 
-signal finished
+const Grid := preload("res://game/world/grid.gd")
+const GOODS_COLORS := {"food": Color("#d8433b"), "stone": Color("#9a9c9e")}
 
-const HOME := Vector3(-0.65, 1.17, 2.08)
-const BEND := Vector3(-2.02, 1.15, 2.09)
-const LEG := 1.25
-const WALK := 2.0 * LEG
-const CHOP := 2.4
-const END := WALK * 2.0 + CHOP
-
-var elapsed := 0.0
 var reduced_motion := false
-var active := false
-var tree: Vector3
-var stop: Vector3
-@onready var model := $Model
-@onready var axe := $Model/Axe
-@onready var log_mesh := $Model/Log
+@onready var model := $Model as Node3D
+@onready var arm := $Model/RightArm as Node3D
+@onready var axe := $Model/Axe as Node3D
+@onready var log_mesh := $Model/Log as Node3D
+var goods := MeshInstance3D.new()
 
 func _ready() -> void:
-	position = HOME
-	axe.reparent($Model/RightArm)
+	axe.reparent(arm)
 	axe.rotation.z = PI
-	pose(0.0, false)
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.19
+	mesh.height = 0.34
+	mesh.radial_segments = 6
+	mesh.rings = 3
+	goods.mesh = mesh
+	goods.material_override = StandardMaterial3D.new()
+	goods.position = Vector3(0, 0.62, 0.32)
+	model.add_child(goods)
 
-func start(target: Vector3) -> void:
-	if active:
-		return
-	tree = target
-	stop = Vector3(tree.x + 0.237, 1.10, tree.z + 0.68)
-	elapsed = 0.0
-	active = true
-	_process(0.0)
+## Progress goes from 0 to 1 while the person covers the last confirmed step.
+func present(previous: Dictionary, current: Dictionary, progress: float) -> void:
+	var from := Grid.to_world(previous.cell)
+	var to := Grid.to_world(current.cell)
+	var moving: bool = previous.cell != current.cell
+	# Two people can share a cell, so each one keeps to a side.
+	var side := Vector3(-0.27 if current.id % 2 else 0.27, 0, 0.2)
+	position = from.lerp(to, progress) + side
+	var working: bool = not moving and previous.cargo == 0 and (current.work_done > 0 or current.cargo > 0)
+	var direction := Vector3.BACK
+	if moving:
+		direction = to - from
+	elif working:
+		var offset := Grid.towards_resource(current.cell, current.site)
+		direction = Vector3(offset.x, 0, offset.y)
+	rotation.y = atan2(direction.x, direction.z)
+	# The last cell before a delivery is still walked with the load.
+	var load_state := previous if moving else current
+	var carried: String = load_state.resource if load_state.cargo > 0 and not working else ""
+	_pose(sin(progress * TAU) if moving else 0.0, carried, not current.site.is_empty())
+	if working:
+		var swing := smoothstep(0.0, 0.68, progress) - smoothstep(0.68, 0.91, progress)
+		if current.site == "fruit":
+			$Model/LeftArm.rotation.x = -1.1 - 0.4 * swing
+			arm.rotation.x = -1.1 - (0.2 if reduced_motion else 0.7) * swing
+		else:
+			axe.rotation.x = 0.96
+			arm.rotation.x = -1.05 - (0.35 if reduced_motion else 1.65) * swing
 
-func pose(stride: float, carrying: bool) -> void:
+func _pose(stride: float, carried: String, has_job: bool) -> void:
+	var loaded := not carried.is_empty()
 	model.position.y = 0.0 if reduced_motion else absf(stride) * 0.045
 	$Model/LeftLeg.rotation.x = stride * 0.55
 	$Model/RightLeg.rotation.x = -stride * 0.55
-	$Model/RightArm.rotation.x = -1.55 if carrying else -0.25 + stride * 0.32
-	$Model/LeftArm.rotation.x = -1.55 if carrying else -stride * 0.32
-	axe.visible = not carrying
+	arm.rotation.x = -1.55 if loaded else stride * 0.32
+	$Model/LeftArm.rotation.x = -1.55 if loaded else -stride * 0.32
+	axe.visible = has_job and not loaded
 	axe.rotation.x = 0.0
-	log_mesh.visible = carrying
-
-func _process(delta: float) -> void:
-	if not active:
-		return
-	elapsed += delta
-	if elapsed >= END:
-		active = false
-		position = HOME
-		rotation = Vector3.ZERO
-		pose(0.0, false)
-		finished.emit()
-		return
-	if elapsed >= WALK and elapsed < WALK + CHOP:
-		position = stop
-		rotation.y = PI
-		pose(0.0, false)
-		axe.rotation.x = 0.96
-		var cycle := fmod((elapsed - WALK) * 3.0 / CHOP, 1.0)
-		var swing := smoothstep(0.0, 0.68, cycle) - smoothstep(0.68, 0.91, cycle)
-		$Model/RightArm.rotation.x = -1.05 - (0.35 if reduced_motion else 1.65) * swing
-		return
-	var carrying := elapsed >= WALK + CHOP
-	var t := END - elapsed if carrying else elapsed
-	var a := HOME if t < LEG else BEND
-	var b := BEND if t < LEG else stop
-	position = a.lerp(b, (t if t < LEG else t - LEG) / LEG)
-	var direction := a - b if carrying else b - a
-	look_at(position + Vector3(direction.x, 0, direction.z), Vector3.UP, true)
-	pose(sin(t * TAU * 2.0), carrying)
+	log_mesh.visible = carried == "wood"
+	goods.visible = loaded and carried != "wood"
+	if goods.visible:
+		goods.material_override.albedo_color = GOODS_COLORS[carried]

@@ -36,6 +36,38 @@ static func assign(state: WorldState, order_id: String, revision: int, site_id: 
 	state.processed_orders[order_id] = {"site": site_id, "count": count, "result": result}
 	return result.duplicate()
 
+## Facts for the site card. Reading them changes nothing.
+static func describe(state: WorldState, site_id: String) -> Dictionary:
+	var site := state.sites[site_id]
+	var workers := state.assigned_to(site_id)
+	var trip := Routes.distance(state.walkable, state.depot, site.access)
+	var next_delivery := -1
+	var waiting := ""
+	for villager in state.villagers:
+		if villager.site != site_id:
+			continue
+		if not villager.waiting.is_empty():
+			waiting = villager.waiting
+		var left := _steps_to_deliver(state, villager, site.access)
+		if left >= 0 and (next_delivery < 0 or left < next_delivery):
+			next_delivery = left
+	return {
+		"site": site_id, "assigned": workers.size(), "capacity": site.capacity,
+		"maximum": mini(site.capacity, workers.size() + state.free_people()),
+		"resource": site.resource, "yield": site.yield,
+		"trip_steps": trip * 2 + WORK_STEPS if trip >= 0 else -1,
+		"next_delivery": next_delivery, "waiting": waiting,
+	}
+
+static func _steps_to_deliver(state: WorldState, villager: WorldState.Villager, access: Vector2i) -> int:
+	if villager.cargo > 0:
+		return Routes.distance(state.walkable, villager.cell, state.depot)
+	var going := Routes.distance(state.walkable, villager.cell, access)
+	var returning := Routes.distance(state.walkable, access, state.depot)
+	if going < 0 or returning < 0:
+		return -1
+	return going + WORK_STEPS - villager.work_done + returning
+
 static func advance(state: WorldState) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	state.step += 1

@@ -89,4 +89,4 @@ Instala las plantillas de exportación de Godot 4.8 Standard desde el gestor de 
 
 El servidor escucha en 127.0.0.1. Solo sirve los archivos exportados y la revisión. Al guardar cambios en game/, main/, simulation/, project.godot o export_presets.cfg vuelve a exportar y recarga la escena desde el inicio. Detén el proceso con Ctrl+C. Si el puerto está ocupado, comprueba si la vista ya está abierta antes de iniciar otra copia.
 
-La exportación Web usa Compatibility sin hilos. El agua puede verse más oscura que en Mobile. Para verificarla gira la isla, pulsa Recentrar y después Probar tala. El leñador debe volver con el tronco y el botón debe cambiar a Repetir tala. Las pruebas físicas de F1 siguen pendientes.
+La exportación Web usa Compatibility sin hilos. El agua puede verse más oscura que en Mobile. Para verificarla gira la isla, pulsa Recentrar, asigna una persona al bosque y pulsa ×1. Debe volver con un tronco y la madera debe subir a 2. Las pruebas físicas de F1 siguen pendientes.

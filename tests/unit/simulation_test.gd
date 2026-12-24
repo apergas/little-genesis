@@ -163,7 +163,7 @@ func test_describe() -> void:
 		check(Sim.describe(state, "forest").next_delivery == left, "Next delivery in %d" % left)
 		run(state, 1)
 	check(Sim.describe(state, "fruit").maximum == 1, "One person left")
-	run(state, 3)
+	run(state, 1)
 	state.walkable.erase(Vector2i(5, 3))
 	run(state, 1)
 	report = Sim.describe(state, "forest")

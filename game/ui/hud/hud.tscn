@@ -1,8 +1,12 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/ui/hud/hud.gd" id="1"]
 
-[sub_resource type="StyleBoxFlat" id="ButtonStyle"]
+[sub_resource type="StyleBoxFlat" id="Normal"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
 bg_color = Color(0.14, 0.27, 0.31, 1)
 border_width_left = 1
 border_width_top = 1
@@ -14,72 +18,255 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="Hover"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.19, 0.34, 0.38, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.72, 0.67, 0.51, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="Active"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.96, 0.89, 0.74, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.96, 0.89, 0.74, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="Disabled"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.14, 0.27, 0.31, 0.75)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.47, 0.45, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.11, 0.22, 0.26, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.72, 0.67, 0.51, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="Theme" id="Theme"]
+default_font_size = 16
+Button/colors/font_color = Color(0.96, 0.89, 0.74, 1)
+Button/colors/font_hover_color = Color(0.96, 0.89, 0.74, 1)
+Button/colors/font_focus_color = Color(0.96, 0.89, 0.74, 1)
+Button/colors/font_disabled_color = Color(0.66, 0.68, 0.62, 1)
+Button/colors/font_pressed_color = Color(0.11, 0.22, 0.26, 1)
+Button/colors/font_hover_pressed_color = Color(0.11, 0.22, 0.26, 1)
+Button/styles/normal = SubResource("Normal")
+Button/styles/hover = SubResource("Hover")
+Button/styles/pressed = SubResource("Active")
+Button/styles/hover_pressed = SubResource("Active")
+Button/styles/disabled = SubResource("Disabled")
+CheckButton/colors/font_color = Color(0.96, 0.89, 0.74, 1)
+CheckButton/colors/font_hover_color = Color(0.96, 0.89, 0.74, 1)
+CheckButton/colors/font_focus_color = Color(0.96, 0.89, 0.74, 1)
+CheckButton/colors/font_disabled_color = Color(0.66, 0.68, 0.62, 1)
+CheckButton/colors/font_pressed_color = Color(0.96, 0.89, 0.74, 1)
+CheckButton/colors/font_hover_pressed_color = Color(0.96, 0.89, 0.74, 1)
+CheckButton/styles/normal = SubResource("Normal")
+CheckButton/styles/hover = SubResource("Hover")
+CheckButton/styles/pressed = SubResource("Normal")
+CheckButton/styles/hover_pressed = SubResource("Normal")
+CheckButton/styles/disabled = SubResource("Disabled")
+Label/colors/font_color = Color(0.96, 0.89, 0.74, 1)
+PanelContainer/styles/panel = SubResource("Panel")
+HBoxContainer/constants/separation = 6
+VBoxContainer/constants/separation = 8
+
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1")
 
-[node name="Caption" type="Label" parent="."]
-offset_left = 22
-offset_top = 16
-offset_right = 200
-offset_bottom = 48
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.96, 0.89, 0.74, 1)
-theme_override_colors/font_shadow_color = Color(0.14, 0.27, 0.31, 1)
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 22
-text = "LITTLE GENESIS"
-
-[node name="Recenter" type="Button" parent="."]
-anchor_left = 1.0
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
-offset_left = -144
-offset_top = 16
-offset_right = -16
-offset_bottom = 68
-grow_horizontal = 0
-theme_override_colors/font_color = Color(0.96, 0.89, 0.74, 1)
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("ButtonStyle")
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = SubResource("Theme")
+
+[node name="Top" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+mouse_filter = 2
+
+[node name="Stock" type="PanelContainer" parent="Root/Top"]
+layout_mode = 2
+
+[node name="Row" type="HBoxContainer" parent="Root/Top/Stock"]
+layout_mode = 2
+
+[node name="Food" type="Label" parent="Root/Top/Stock/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+
+[node name="Wood" type="Label" parent="Root/Top/Stock/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+
+[node name="Stone" type="Label" parent="Root/Top/Stock/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+
+[node name="People" type="Label" parent="Root/Top/Stock/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+
+[node name="Bar" type="HBoxContainer" parent="Root/Top"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Pause" type="Button" parent="Root/Top/Bar"]
+layout_mode = 2
+custom_minimum_size = Vector2(68, 48)
+toggle_mode = true
+text = "Pausa"
+
+[node name="Normal" type="Button" parent="Root/Top/Bar"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 48)
+toggle_mode = true
+text = "×1"
+
+[node name="Fast" type="Button" parent="Root/Top/Bar"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 48)
+toggle_mode = true
+text = "×2"
+
+[node name="Day" type="Label" parent="Root/Top/Bar"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+theme_override_colors/font_shadow_color = Color(0.07, 0.16, 0.2, 1)
+theme_override_constants/shadow_offset_y = 2
+
+[node name="Recenter" type="Button" parent="Root/Top/Bar"]
+layout_mode = 2
+custom_minimum_size = Vector2(100, 48)
 text = "Recentrar"
 
-[node name="Chop" type="Button" parent="."]
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -103
-offset_top = -84
-offset_right = 103
-offset_bottom = -28
-theme_override_colors/font_color = Color(0.96, 0.89, 0.74, 1)
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/disabled = SubResource("ButtonStyle")
-text = "Probar tala"
-
-[node name="Selection" type="Label" parent="."]
-visible = false
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -103
-offset_top = -134
-offset_right = 103
-offset_bottom = -92
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_font_sizes/font_size = 18
+[node name="Notice" type="Label" parent="Root/Top"]
+layout_mode = 2
+mouse_filter = 2
 horizontal_alignment = 1
-vertical_alignment = 1
+autowrap_mode = 3
+theme_override_colors/font_shadow_color = Color(0.07, 0.16, 0.2, 1)
+theme_override_constants/shadow_offset_y = 2
+
+[node name="Bottom" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_vertical = 0
 mouse_filter = 2
 
-[node name="Reduce" type="CheckButton" parent="."]
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 16
-offset_top = -68
-offset_right = 224
-offset_bottom = -16
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/pressed = SubResource("ButtonStyle")
-text = "  Menos movimiento"
+[node name="Card" type="PanelContainer" parent="Root/Bottom"]
+visible = false
+layout_mode = 2
+
+[node name="Column" type="VBoxContainer" parent="Root/Bottom/Card"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Root/Bottom/Card/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+
+[node name="Info" type="Label" parent="Root/Bottom/Card/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(200, 0)
+autowrap_mode = 3
+
+[node name="Draft" type="HBoxContainer" parent="Root/Bottom/Card/Column"]
+layout_mode = 2
+
+[node name="Less" type="Button" parent="Root/Bottom/Card/Column/Draft"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 48)
+text = "−"
+
+[node name="Count" type="Label" parent="Root/Bottom/Card/Column/Draft"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 0)
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+
+[node name="More" type="Button" parent="Root/Bottom/Card/Column/Draft"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 48)
+text = "+"
+
+[node name="Confirm" type="Button" parent="Root/Bottom/Card/Column/Draft"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(120, 48)
+text = "Confirmar"
+
+[node name="Jobs" type="HBoxContainer" parent="Root/Bottom"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Fruit" type="Button" parent="Root/Bottom/Jobs"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+
+[node name="Forest" type="Button" parent="Root/Bottom/Jobs"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+
+[node name="Rock" type="Button" parent="Root/Bottom/Jobs"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+
+[node name="Reduce" type="CheckButton" parent="Root/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(230, 48)
+text = "Menos movimiento"
