@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Grid := preload("res://game/world/grid.gd")
+
 var failures := 0
 
 func check(condition: bool, message: String) -> void:
@@ -7,29 +9,39 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 		failures += 1
 
+func person(cell: Vector2i, changes := {}) -> Dictionary:
+	var data := {"id": 1, "cell": cell, "site": "forest", "status": "assigned", "work_done": 0,
+		"cargo": 0, "resource": "", "waiting": ""}
+	data.merge(changes, true)
+	return data
+
 func _initialize() -> void:
-	var scene := preload("res://main/main.tscn").instantiate()
-	root.add_child(scene)
+	var worker = preload("res://game/worker/worker.tscn").instantiate()
+	root.add_child(worker)
 	await process_frame
-	var worker = scene.get_node("Worker")
-	var button := scene.get_node("HUD/Chop") as Button
-	worker.set_process(false)
-	worker._process(10.0)
-	check(not worker.active and worker.position == worker.HOME, "Wait for player")
-	for fps in [30, 60]:
-		button.pressed.emit()
-		check(worker.active and button.disabled, "Start once")
-		for i in 8 * fps:
-			worker._process(1.0 / fps)
-			if i == fps:
-				var elapsed: float = worker.elapsed
-				worker.start(Vector3.ZERO)
-				check(worker.elapsed == elapsed, "Ignore a second order")
-			if i == 3 * fps:
-				check(worker.position == worker.stop and worker.axe.visible, "Chop at the tree")
-			if i == 6 * fps:
-				check(worker.log_mesh.visible and not worker.axe.visible, "Return with a log")
-		check(not worker.active and not button.disabled, "Finish once")
-		check(worker.position == worker.HOME and not worker.log_mesh.visible, "Unload at home")
+	var a := Vector2i(5, 5)
+	var b := Vector2i(5, 4)
+	worker.present(person(a), person(b), 0.0)
+	var start: Vector3 = worker.position
+	worker.present(person(a), person(b), 1.0)
+	var end: Vector3 = worker.position
+	check((end - start).is_equal_approx(Grid.to_world(b) - Grid.to_world(a)), "Walk one cell")
+	worker.present(person(a), person(b), 0.5)
+	check(worker.position.distance_to(start.lerp(end, 0.5)) < 0.03, "Interpolate the step")
+	check(worker.axe.visible and not worker.log_mesh.visible, "Walk with the axe")
+	var loaded := {"cargo": 2, "resource": "wood"}
+	worker.present(person(b, loaded), person(a), 0.5)
+	check(worker.log_mesh.visible and not worker.axe.visible, "Carry the log until arrival")
+	worker.present(person(b, {"cargo": 2, "resource": "food"}), person(a, {"cargo": 2, "resource": "food"}), 0.5)
+	check(worker.goods.visible and not worker.log_mesh.visible, "Carry other goods")
+	var access := Vector2i(5, 3)
+	var swings := []
+	for reduced in [false, true]:
+		worker.reduced_motion = reduced
+		worker.present(person(access, {"work_done": 1}), person(access, {"work_done": 2}), 0.68)
+		swings.append(worker.arm.rotation.x)
+	check(swings[0] < swings[1], "Shorter swing with reduced motion")
+	worker.present(person(a, {"site": "", "status": "free"}), person(a, {"site": "", "status": "free"}), 0.7)
+	check(not worker.axe.visible and not worker.goods.visible, "Idle with empty hands")
 	print("Worker failures: ", failures)
 	quit(int(failures > 0))

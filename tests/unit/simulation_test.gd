@@ -29,6 +29,7 @@ func _initialize() -> void:
 	test_release_order()
 	test_blocked_route()
 	test_hunger()
+	test_describe()
 	test_conservation()
 	print("Simulation failures: ", failures)
 	quit(int(failures > 0))
@@ -151,6 +152,22 @@ func test_hunger() -> void:
 	order(state, "fruit", 2)
 	run(state, 60)
 	check(state.stock.food == 18 and state.missing_rations == 0, "Recover by gathering")
+
+func test_describe() -> void:
+	var state: RefCounted = World.new()
+	var report: Dictionary = Sim.describe(state, "forest")
+	check(report.trip_steps == 12 and report.yield == 2 and report.resource == "wood", "Describe the trip")
+	check(report.assigned == 0 and report.maximum == 2 and report.next_delivery == -1, "Nobody is coming")
+	order(state, "forest", 1)
+	for left in range(12, 0, -1):
+		check(Sim.describe(state, "forest").next_delivery == left, "Next delivery in %d" % left)
+		run(state, 1)
+	check(Sim.describe(state, "fruit").maximum == 1, "One person left")
+	run(state, 3)
+	state.walkable.erase(Vector2i(5, 3))
+	run(state, 1)
+	report = Sim.describe(state, "forest")
+	check(report.waiting == "no_route" and report.next_delivery == -1, "Explain the blocked trip")
 
 func test_conservation() -> void:
 	var state: RefCounted = World.new()
