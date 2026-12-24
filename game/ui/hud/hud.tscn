@@ -257,7 +257,7 @@ theme_override_font_sizes/font_size = 19
 layout_mode = 2
 theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 6
-columns = 2
+columns = 3
 
 [node name="Shelter" type="Button" parent="Root/Bottom/Card/Column/Kinds"]
 layout_mode = 2
@@ -286,6 +286,38 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(100, 48)
 toggle_mode = true
 text = "Cantera"
+
+[node name="Workshop" type="Button" parent="Root/Bottom/Card/Column/Kinds"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 48)
+toggle_mode = true
+text = "Taller"
+
+[node name="Upgrades" type="HBoxContainer" parent="Root/Bottom/Card/Column"]
+visible = false
+layout_mode = 2
+
+[node name="Axe" type="Button" parent="Root/Bottom/Card/Column/Upgrades"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 48)
+toggle_mode = true
+text = "Hacha"
+
+[node name="Irrigation" type="Button" parent="Root/Bottom/Card/Column/Upgrades"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 48)
+toggle_mode = true
+text = "Riego"
+
+[node name="Saddlebags" type="Button" parent="Root/Bottom/Card/Column/Upgrades"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 48)
+toggle_mode = true
+text = "Alforjas"
 
 [node name="Info" type="Label" parent="Root/Bottom/Card/Column"]
 layout_mode = 2
@@ -406,6 +438,13 @@ layout_mode = 2
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 52)
 text = "Objetivo"
+
+[node name="Improve" type="Button" parent="Root/Bottom/Options"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+text = "Mejoras"
 
 [node name="Game" type="Button" parent="Root/Bottom/Options"]
 layout_mode = 2

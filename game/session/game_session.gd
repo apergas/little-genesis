@@ -7,6 +7,7 @@ const WorldState := preload("res://simulation/world_state.gd")
 const Simulation := preload("res://simulation/simulation.gd")
 const Construction := preload("res://simulation/construction/construction.gd")
 const Community := preload("res://simulation/community/community.gd")
+const Research := preload("res://simulation/research/research.gd")
 const Goal := preload("res://simulation/community/goal.gd")
 const Advice := preload("res://simulation/community/advice.gd")
 const SaveStore := preload("res://persistence/save_store.gd")
@@ -49,6 +50,12 @@ func place(order_id: String, revision: int, kind: String, cell: Vector2i) -> Dic
 func cancel(order_id: String, revision: int, site_id: String, refund: Dictionary) -> Dictionary:
 	return Construction.cancel(_state, order_id, revision, site_id, refund)
 
+func start_research(order_id: String, revision: int, upgrade: String) -> Dictionary:
+	return Research.start(_state, order_id, revision, upgrade)
+
+func cancel_research(order_id: String, revision: int, refund: Dictionary) -> Dictionary:
+	return Research.cancel(_state, order_id, revision, refund)
+
 func invite(order_id: String, revision: int) -> Dictionary:
 	return Community.invite(_state, order_id, revision)
 
@@ -58,6 +65,9 @@ func advance(delta: float) -> void:
 
 func describe(site_id: String) -> Dictionary:
 	return Simulation.describe(_state, site_id)
+
+func describe_research() -> Dictionary:
+	return Research.describe(_state)
 
 func describe_goal() -> Dictionary:
 	return Goal.describe(_state)

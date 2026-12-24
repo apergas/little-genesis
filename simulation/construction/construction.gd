@@ -4,6 +4,7 @@ extends RefCounted
 const WorldState := preload("res://simulation/world_state.gd")
 const Routes := preload("res://simulation/routes/routes.gd")
 const Orders := preload("res://simulation/orders/orders.gd")
+const Effects := preload("res://simulation/research/effects.gd")
 
 const BUILDINGS := {
 	"shelter": {"cost": {"wood": 4}, "steps": 12, "housing": 2},
@@ -13,6 +14,8 @@ const BUILDINGS := {
 		"job": {"capacity": 2, "resource": "wood", "yield": 3, "water_bonus": 0}},
 	"quarry": {"cost": {"wood": 4, "stone": 3}, "steps": 20, "housing": 0,
 		"job": {"capacity": 2, "resource": "stone", "yield": 2, "water_bonus": 0}},
+	"workshop": {"cost": {"wood": 6, "stone": 4}, "steps": 24, "housing": 0,
+		"job": {"capacity": 1, "resource": "", "yield": 0, "water_bonus": 0}},
 }
 ## Steps of work in each trip of a job.
 const WORK_STEPS := 8
@@ -37,8 +40,8 @@ static func preview(state: WorldState, kind: String, cell: Vector2i) -> Dictiona
 	if rules.has("job"):
 		var trip := Routes.distance(_without(state, cell), state.depot, access)
 		plan.merge({"resource": rules.job.resource, "near_water": state.near_water(cell), "water_bonus": rules.job.water_bonus,
-			"yield": _yield(state, kind, cell),
-			"trip_steps": trip * 2 + WORK_STEPS if trip >= 0 else -1})
+			"yield": Effects.harvest(state.upgrades, kind, _yield(state, kind, cell), state.near_water(cell), trip),
+			"trip_steps": trip * 2 + Effects.work_steps(state.upgrades, kind, WORK_STEPS) if trip >= 0 else -1})
 	return plan
 
 ## The land around the plot decides the harvest.
@@ -131,12 +134,12 @@ static func _limit(state: WorldState, kind: String) -> String:
 	if BUILDINGS[kind].get("fertile", false):
 		var has_room := state.fertile.keys().any(func(cell: Vector2i) -> bool: return state.walkable.has(cell))
 		return "" if has_room else "no_fertile_land"
-	if WorldState.SOURCES.has(kind):
-		# A second one would share the same two places.
+	if WorldState.SOURCES.has(kind) or kind == "workshop":
+		# A second one would share the same places or the same upgrade.
 		for places: Dictionary in [state.sites, state.buildings]:
 			for id: String in places:
 				if places[id].get("kind", "") == kind:
-					return "already_built"
+					return "one_workshop" if kind == "workshop" else "already_built"
 	var planned := WorldState.FOUNDERS
 	for building_id in state.buildings:
 		planned += state.buildings[building_id].housing
