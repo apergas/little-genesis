@@ -7,7 +7,7 @@ Alcance aprobado el 24 de diciembre de 2026. Cada fila delimita una entrega comp
 | Fase | Pregunta que debe resolver | Estado |
 |---|---|---|
 | F0 · Base | ¿Puede otra máquina abrir la misma escena? | Prototipo en Mac. Falta contraste en Windows |
-| F1 · Dirección visual | ¿Es agradable mirar y manipular el mundo en un teléfono? | Pendiente |
+| F1 · Dirección visual | ¿Es agradable mirar y manipular el mundo en un teléfono? | [F1.1 comprobada](results/f1-1.md). Fase en curso |
 | F2 · Primera partida | ¿Puede el jugador fundar, abastecer y guardar un poblado? | Pendiente |
 | F3 · Mundo vivo | ¿Se entienden las consecuencias del trabajo sobre el terreno? | Pendiente |
 | F4 · Progresión manual | ¿Puede el jugador elegir y medir mejoras distintas? | Pendiente |
@@ -53,6 +53,6 @@ Alcance aprobado el 24 de diciembre de 2026. Cada fila delimita una entrega comp
 
 ## Método
 
-Tras aprobar la especificación se propone empezar por F1.1, extracción de la cámara y composición de la escena, cerrando las comprobaciones pendientes de F0 que estén disponibles. Usar Boost para redactar solo el siguiente plan, enlazar criterios con pruebas y ejecutar después de la revisión correspondiente. No adelantar los planes de fases que puedan cambiar con lo aprendido.
+F1.1 separó cámara, isla, vivienda e interfaz. Consultar los [planes](plans/README.md) y comprobar los criterios de fase pendientes antes de ampliar el prototipo. Usar Boost para redactar solo el siguiente plan, enlazar criterios con pruebas y ejecutar después de la revisión correspondiente. No adelantar los planes de fases que puedan cambiar con lo aprendido.
 
 Trabajar desde develop en feature/LG-F1-camera o equivalente. Mantener main para entregas y conservar release/*. Probar arranque, lógica, integración y dispositivos según el cambio. Revisar diferencias, registrar límites y cobertura disponible, integrar y retirar solo ramas de funcionalidad ya fusionadas. Distinguir versión de producto, formato de partida y reglas de simulación.

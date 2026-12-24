@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- La cámara admite pellizco con dos dedos y el botón Recentrar devuelve la isla al encuadre de partida.
+- La isla, la casa, la cámara y los controles se pueden abrir por separado en Godot.
+
 ## 0.0.0 (2026-12-24)
 
 - Maqueta inicial de la isla en Godot 4.8 con cámara giratoria y zoom.

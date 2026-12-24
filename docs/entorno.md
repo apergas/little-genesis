@@ -25,6 +25,7 @@ Con Godot en el PATH como godot, desde la raíz:
 ```powershell
 godot --headless --editor --import --path .
 godot --headless --path . --script res://tests/smoke.gd
+godot --headless --path . --script res://tests/unit/orbit_camera_test.gd
 godot --path .
 ```
 
