@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+## 0.1.0 (2026-12-24)
+
+Primera entrega visual de F1, comprobada en Mac y en un iPhone 12 Pro. Siguen pendientes el rendimiento con uso real en iPhone y todas las pruebas en Android.
+
 - Exportación de desarrollo para iPhone con icono provisional.
 - Vista local en el navegador con recarga automática al guardar cambios en el juego.
 - Un toque identifica la casa, el leñador o un pino. Menos movimiento detiene las ondas y reduce la animación del leñador.
@@ -11,6 +15,8 @@
 - La casa incorpora tejas, vigas, chimenea de piedra, carpintería, farol y jardineras. El modelo se puede editar en Blender.
 - La cámara admite pellizco con dos dedos y el botón Recentrar devuelve la isla al encuadre de partida.
 - La isla, la casa, la cámara y los controles se pueden abrir por separado en Godot.
+- Protocolo y primeros resultados de rendimiento en docs/mediciones.md.
+- Núcleo de simulación de F2 con asignación, entregas y consumo diario. Aún no aparece en el juego.
 
 ## 0.0.0 (2026-12-24)
 

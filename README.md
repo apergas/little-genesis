@@ -52,7 +52,8 @@ En la serie 0.x incrementar Y para cada nueva capacidad visible y reiniciar Z. I
 | Hito | Criterio |
 |---|---|
 | v0.0.0 | Base F0, maqueta inicial y prueba de arranque |
-| v0.1.0 prevista | Primera entrega visual de F1 |
+| v0.1.0 | Primera entrega visual de F1, instalada en un iPhone |
+| v0.2.0 prevista | Primera partida que se puede jugar, F2.2 |
 | Siguientes 0.x | Mecánicas, entorno y progresión según entregas comprobadas |
 | v1.0.0 | Primera versión jugable estable validada en Android e iPhone |
 
