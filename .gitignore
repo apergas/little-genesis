@@ -1,0 +1,17 @@
+.godot/
+.import/
+export_credentials.cfg
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+.env
+.env.*
+!.env.example
+*.blend[0-9]*
+build/
+exports/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

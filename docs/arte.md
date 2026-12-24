@@ -1,0 +1,28 @@
+# Dirección artística y rendimiento
+
+## Una sola escena para comparar estilos
+
+Componer la misma vista de tres cuartos en las cuatro pruebas. Una isla rodeada de agua turquesa, una casa junto a dos pinos, una parcela y un habitante que vuelve con madera. Repetir al mediodía y al anochecer. Comparar a tamaño de teléfono antes de escoger el estilo definitivo.
+
+| Opción | Lenguaje visual | Pregunta que debe resolver |
+|---|---|---|
+| A · Low poly | Siluetas geométricas y colores planos | ¿Se reconoce cada oficio con la cámara alejada? |
+| B · Diorama | Materiales de maqueta, biseles y sombras suaves | ¿Se aprecia la escala sin perder legibilidad? |
+| C · Cartoon | Volúmenes redondeados y poses expresivas | ¿Se entiende una acción por la postura? |
+| D · Fantasía acogedora | Tejados medievales, luz cálida y vegetación abundante | ¿Sigue viéndose el terreno disponible? |
+
+F0 utiliza geometría sencilla como referencia provisional. La hipótesis para F1 es combinar el diorama con la iluminación cálida. La decisión artística sigue abierta.
+
+## Producción
+
+- Usar generación de imágenes para explorar composición, paleta, iconos y materiales. Conservar referencias y procedencia de los recursos que se incorporen.
+- Modelar por módulos en Blender. Trabajar en metros, colocar el origen en la base y comprobar escala, orientación y animaciones al exportar a GLB. Guardar originales fuera de las carpetas de importación del juego o excluirlos mediante .gdignore.
+- Priorizar animaciones legibles de caminar, talar, transportar y construir. Mostrar las obras por etapas y conservar el mismo emplazamiento al terminar.
+- Empezar con texturas de 512 o 1024 píxeles, reutilizar materiales y medir instancias de vegetación. Probar agua y viento con sombreadores ligeros, nubes simuladas y partículas puntuales de humo. Reservar sombras dinámicas para elementos cercanos.
+- Para la noche, probar ventanas emisivas y una iluminación general fría. Usar luz precalculada donde la geometría permanezca fija. Evaluar efectos y música con OpenAI Sound en una fase posterior.
+
+## Prueba en dispositivos
+
+Partir del renderizador Mobile y estudiar Compatibility para hardware más modesto. Objetivos pendientes de medición: 60 FPS en gama media-alta y 30 FPS estables en equipos modestos. Presupuesto por fotograma aproximado de 16,7 y 33,3 ms respectivamente.
+
+Comparar una isla vacía y un poblado con diez habitantes. Girar y acercar la cámara, activar agua, sombras y partículas por separado y repetir una sesión larga. Anotar modelo, sistema, resolución, tiempos de CPU y GPU, caídas sostenidas, temperatura, batería y tamaño de descarga. Validar controles con una mano, áreas seguras y legibilidad en vertical y horizontal. El rendimiento del editor de escritorio no acredita estos objetivos.
