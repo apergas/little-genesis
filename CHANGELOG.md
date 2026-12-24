@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- La casa incorpora tejas, vigas, chimenea de piedra, carpintería, farol y jardineras. El modelo se puede editar en Blender.
 - La cámara admite pellizco con dos dedos y el botón Recentrar devuelve la isla al encuadre de partida.
 - La isla, la casa, la cámara y los controles se pueden abrir por separado en Godot.
 

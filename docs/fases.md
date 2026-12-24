@@ -7,7 +7,7 @@ Alcance aprobado el 24 de diciembre de 2026. Cada fila delimita una entrega comp
 | Fase | Pregunta que debe resolver | Estado |
 |---|---|---|
 | F0 · Base | ¿Puede otra máquina abrir la misma escena? | Prototipo en Mac. Falta contraste en Windows |
-| F1 · Dirección visual | ¿Es agradable mirar y manipular el mundo en un teléfono? | [F1.1 comprobada](results/f1-1.md). Fase en curso |
+| F1 · Dirección visual | ¿Es agradable mirar y manipular el mundo en un teléfono? | [F1.2 comprobada](results/f1-2.md). Fase en curso |
 | F2 · Primera partida | ¿Puede el jugador fundar, abastecer y guardar un poblado? | Pendiente |
 | F3 · Mundo vivo | ¿Se entienden las consecuencias del trabajo sobre el terreno? | Pendiente |
 | F4 · Progresión manual | ¿Puede el jugador elegir y medir mejoras distintas? | Pendiente |

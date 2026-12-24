@@ -26,14 +26,37 @@ Con Godot en el PATH como godot, desde la raíz:
 godot --headless --editor --import --path .
 godot --headless --path . --script res://tests/smoke.gd
 godot --headless --path . --script res://tests/unit/orbit_camera_test.gd
+godot --headless --path . --script res://tests/house_test.gd
 godot --path .
 ```
 
 Si usas el ZIP de Windows sin configurar el PATH, sustituye godot por la ruta del ejecutable de consola. En PowerShell, para una ruta con espacios usa el operador & seguido de la ruta entre comillas. Para abrir el juego desde el editor basta F5.
 
-## Herramientas previstas
+## Blender y Godot en macOS
 
-Blender producirá modelos y animaciones. Evaluar [Blender Lab MCP](https://www.blender.org/lab/mcp-server/) y un conector de Godot compatible con la versión elegida en una copia de prueba. Revisar origen, permisos y ejecución de código antes de habilitarlos. No guardar secretos ni rutas personales en Git. Los MCP son herramientas de desarrollo y quedan fuera del juego distribuido.
+En el Mac de desarrollo se instalaron Blender 5.3.1 y Godot 4.8 bajo ~/Applications. El [original editable](../art_source/house/house.blend) se exporta como [GLB](../game/buildings/house/house.glb) sin cámaras ni luces. Para regenerar los dos archivos desde cero, usar estos comandos desde la raíz en una copia de trabajo sin cambios manuales pendientes. El generador sobrescribe ambos archivos.
+
+```sh
+~/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python art_source/house/generate.py
+~/Applications/Godot.app/Contents/MacOS/Godot --headless --editor --import --path .
+python3 -m unittest discover -s tools
+```
+
+## MCP local opcional
+
+El [puente del proyecto](../tools/editor_mcp.py) es un proceso stdio de Python 3, sin dependencias externas. Ofrece blender_info, inspect_house, godot_import y godot_validate. Solo admite operaciones fijas sin parámetros. La importación actualiza la caché y las pruebas ejecutan código del proyecto. Revisar el repositorio antes de confiar en él. No ofrece control interactivo del editor ni requiere instalar complementos de terceros.
+
+En este Mac hay una configuración local ignorada por Git. En otro equipo, dentro de .codex/config.toml del repositorio, adaptar estas rutas absolutas y abrir Little Genesis en Codex como proyecto de confianza solo después de revisarlo. En Windows usar barras / y el ejecutable de Python. El puente busca Blender y Godot en ~/Applications y después en el PATH.
+
+```toml
+[mcp_servers.little_genesis]
+command = "/ruta/a/python3"
+args = ["-I", "/ruta/little-genesis/tools/editor_mcp.py"]
+cwd = "/ruta/little-genesis"
+tool_timeout_sec = 120
+```
+
+Verificar desde la raíz con `codex mcp get little_genesis`. [Configuración oficial de Codex](https://developers.openai.com/codex/mcp/).
 
 El primer arranque no requiere complementos. Evaluar GUT para las pruebas unitarias de GDScript y Git LFS antes de añadir modelos o texturas grandes. Al activar LFS, documentar las extensiones y verificar un clon desde cada equipo.
 

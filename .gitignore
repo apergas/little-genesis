@@ -15,3 +15,8 @@ exports/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local tooling
+__pycache__/
+*.pyc
+.codex/config.toml
