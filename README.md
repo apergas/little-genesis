@@ -59,6 +59,7 @@ En la serie 0.x incrementar Y para cada nueva capacidad visible y reiniciar Z. I
 | v0.2.1 | Versión web en GitHub Pages |
 | v0.3.0 | Construcción, habitantes, primer objetivo y guardado, F2.3 a F2.5. Pendiente de probar en teléfono |
 | v0.4.0 | Sugerencias para la primera partida y equilibrio de la comida, F2.6 y F2.7. Pendiente de probar en teléfono |
+| v0.4.1 | Flecha sobre las obras que esperan a alguien y retirada de Menos movimiento |
 | Siguientes 0.x | Mecánicas, entorno y progresión según entregas comprobadas |
 | v1.0.0 | Primera versión jugable estable validada en Android e iPhone |
 
