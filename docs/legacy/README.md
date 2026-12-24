@@ -16,4 +16,5 @@ Al cerrar cada plan, revisar su vigencia, mover con Git los archivos retirados a
 | F2 | [Plan F2.1](plans/2026-12-24-f2-1-simulation.md) | Ejecución cerrada. Consultar [resultados](../results/f2-1.md) |
 | F2 | [Plan F2.2](plans/2026-12-24-f2-2-playable-view.md) | Ejecución cerrada. Consultar [resultados](../results/f2-2.md) |
 | F2 | [Plan F2.3](plans/2026-12-24-f2-3-shelter-invitations.md) | Ejecución cerrada. Consultar [resultados](../results/f2-3.md) |
+| F2 | [Plan F2.4](plans/2026-12-24-f2-4-farm.md) | Ejecución cerrada. Consultar [resultados](../results/f2-4.md) |
 | F1 | [Vista web](plans/2026-12-24-web-preview.md) | Configuración terminada. Consultar [arranque local](../entorno.md#vista-web-local) |

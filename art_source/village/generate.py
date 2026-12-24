@@ -429,5 +429,77 @@ def details():
     export("world/models/details")
 
 
-for make in (island, pine, bush, rocks, hearth, cabin, worker, details):
+def furrow(piece, y, half, z, size):
+    """Loose earth heaped in a row."""
+    steps = 13
+    profile = [(0, -half - size * .6)]
+    for k in range(steps):
+        end = .72 if k in (0, steps - 1) else 1
+        profile.append((size * end * random.uniform(.86, 1.12), -half + 2 * half * k / (steps - 1)))
+    profile.append((0, half + size * .6))
+    row = lathe(profile, 10)
+    row.transform(Matrix.Diagonal((1, 1, .8, 1)) @ Matrix.Rotation(pi / 2, 4, 'Y'))
+    piece.add(row, "4C2F1E", "8B5C3C", at(0, y, z), mottle=.5)
+
+
+def sprout(piece, x, y, z):
+    for side in (-1, 1):
+        piece.add(ball(0, 0, 0, .012, .009, .03, 1), "5E9C3C", "A9DB5C", at(x + side * .014, y, z + .02, 0, side * .6))
+
+
+def soil():
+    """Fertile land without a farm. Low enough to keep the marks of the plots on top."""
+    piece = Piece()
+    piece.add(ball(0, 0, -.008, .45, .45, .034, 3), "4A2E1E", "5C3A26", mottle=.4)
+    for k in range(4):
+        y = -.255 + k * .17
+        furrow(piece, y, .33 if k in (1, 2) else .27, -.012, .056)
+        for n in range(3):
+            sprout(piece, -.2 + n * .2 + random.uniform(-.04, .04), y, .025)
+    piece.build("Soil", reach=.12, floor=True)
+    export("world/models/soil")
+
+
+def farm():
+    """Stages from the ground up: Soil, Fence, Crops and Scarecrow. The front has no fence."""
+    earth = Piece()
+    earth.add(block(0, 0, .02, .7, .7, .1, .045), "4A2E1E", "5F3C28", mottle=.4)
+    rows = (-.2, -.03, .14)
+    for y in rows:
+        furrow(earth, y, .26, .065, .066)
+    earth.build("Soil", reach=.12, floor=True)
+    fence = Piece()
+    posts = [(-.32, -.32), (-.32, 0), (-.32, .32), (0, .32), (.32, .32), (.32, 0), (.32, -.32)]
+    for x, y in posts:
+        fence.add(limb((x, y, .04), (x, y, .27), .03, .027, 12), "7A4A2E", "B98253")
+    for a, b in zip(posts, posts[1:]):
+        for z in (.13, .215):
+            fence.add(limb((*a, z), (*b, z), .017, .017, 8), "8A5636", "C08C5C")
+    fence.build("Fence", reach=.12)
+    crops = Piece()
+    for y in rows:
+        for k in range(6):
+            x = -.24 + k * .096 + random.uniform(-.012, .012)
+            for turn in range(2):
+                lean, high = random.uniform(-.03, .03), random.uniform(.25, .31)
+                foot = (x + turn * .03 - .015, y + turn * .04 - .02, .1)
+                tip = (foot[0] + lean, foot[1] + random.uniform(-.02, .02), high)
+                crops.add(limb(foot, tip, .009, .009, 5), "7FA03C", "D9B84A")
+                crops.add(ball(tip[0], tip[1], high + .035, .024, .024, .052, 2), "E0A02E", "FFDD6E")
+    crops.build("Crops", reach=.12, shade=.5)
+    figure = Piece()
+    x, y = .12, .235
+    figure.add(limb((x, y, .05), (x, y, .56), .022, .02, 10), "7A4A2E", "A56B41")
+    figure.add(limb((x - .19, y, .47), (x + .19, y, .47), .018, .018, 10), "7A4A2E", "A56B41")
+    figure.add(limb((x - .12, y, .47), (x + .12, y, .47), .048, .048, 14), "C9472F", "F0704A")
+    figure.add(lathe([(0, .27), (.085, .275), (.09, .33), (.07, .46), (.04, .51), (0, .515)], 18), "B53D2A", "F0704A", at(x, y, 0))
+    figure.add(ball(x, y - .005, .6, .078, .075, .078, 3), "E2BE7C", "FBE3AC")
+    for sign in (-1, 1):
+        figure.add(ball(x + sign * .028, y - .074, .612, .01, .007, .012, 2), "3A2620")
+    figure.add(lathe([(0, .635), (.13, .628), (.135, .64), (.08, .655), (.07, .71), (.03, .745), (0, .748)], 24), "8A5A34", "C99253", at(x, y, 0))
+    figure.build("Scarecrow", reach=.14)
+    export("buildings/farm/farm")
+
+
+for make in (island, pine, bush, rocks, hearth, cabin, worker, details, soil, farm):
     make()

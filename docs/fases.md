@@ -8,7 +8,7 @@ Alcance aprobado el 24 de diciembre de 2026. Cada fila delimita una entrega comp
 |---|---|---|
 | F0 · Base | ¿Se abre la misma escena desde un clon limpio? | Prototipo en Mac |
 | F1 · Dirección visual | ¿Es agradable mirar y manipular el mundo en un teléfono? | [F1.6 comprobada en Mac y, en parte, en iPhone](results/f1-6.md). Fase en curso |
-| F2 · Primera partida | ¿Puede el jugador fundar, abastecer y guardar un poblado? | [F2.3 comprobada en Mac](results/f2-3.md). Fase en curso |
+| F2 · Primera partida | ¿Puede el jugador fundar, abastecer y guardar un poblado? | [F2.4 comprobada en Mac](results/f2-4.md). Fase en curso |
 | F3 · Mundo vivo | ¿Se entienden las consecuencias del trabajo sobre el terreno? | Pendiente |
 | F4 · Progresión manual | ¿Puede el jugador elegir y medir mejoras distintas? | Pendiente |
 | F5 · Distribución | ¿La misma revisión se puede entregar en iOS y Android? | Pendiente |

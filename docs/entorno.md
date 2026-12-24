@@ -30,7 +30,9 @@ godot --headless --path . --script res://tests/selection_test.gd
 godot --headless --path . --script res://tests/unit/simulation_test.gd
 godot --headless --path . --script res://tests/unit/game_session_test.gd
 godot --headless --path . --script res://tests/unit/construction_test.gd
+godot --headless --path . --script res://tests/unit/farm_test.gd
 godot --headless --path . --script res://tests/build_test.gd
+godot --headless --path . --script res://tests/farm_view_test.gd
 godot --path .
 ```
 

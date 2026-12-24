@@ -7,7 +7,11 @@ const Orders := preload("res://simulation/orders/orders.gd")
 
 const BUILDINGS := {
 	"shelter": {"cost": {"wood": 4}, "steps": 12, "housing": 2},
+	"farm": {"cost": {"wood": 4, "stone": 1}, "steps": 16, "housing": 0, "fertile": true,
+		"job": {"capacity": 2, "resource": "food", "yield": 3, "water_bonus": 1}},
 }
+## Steps of work in each trip of a job.
+const WORK_STEPS := 8
 
 ## Facts and first problem of a building on a plot. Reserves nothing.
 static func preview(state: WorldState, kind: String, cell: Vector2i) -> Dictionary:
@@ -17,15 +21,26 @@ static func preview(state: WorldState, kind: String, cell: Vector2i) -> Dictiona
 	var access := _access(state, cell)
 	var reason := _limit(state, kind)
 	if reason.is_empty():
-		reason = _plot_problem(state, cell, access)
+		reason = _plot_problem(state, kind, cell, access)
 	if reason.is_empty() and state.villagers.any(func(villager: WorldState.Villager) -> bool: return villager.cell == cell):
 		reason = "occupied"
 	if reason.is_empty():
 		for resource: String in rules.cost:
 			if state.stock[resource] < rules.cost[resource]:
 				reason = "not_enough_materials"
-	return {"kind": kind, "cell": cell, "access": access, "reason": reason,
+	var plan := {"kind": kind, "cell": cell, "access": access, "reason": reason,
 		"cost": rules.cost.duplicate(), "steps": rules.steps, "housing": rules.housing}
+	if rules.has("job"):
+		var trip := Routes.distance(_without(state, cell), state.depot, access)
+		plan.merge({"near_water": state.near_water(cell), "water_bonus": rules.job.water_bonus,
+			"yield": _yield(state, kind, cell),
+			"trip_steps": trip * 2 + WORK_STEPS if trip >= 0 else -1})
+	return plan
+
+## The land around the plot decides the harvest.
+static func _yield(state: WorldState, kind: String, cell: Vector2i) -> int:
+	var job: Dictionary = BUILDINGS[kind].job
+	return job.yield + (job.water_bonus if state.near_water(cell) else 0)
 
 ## Plots where the ground allows the building, without looking at materials or passers-by.
 static func plots(state: WorldState, kind: String) -> Array[Vector2i]:
@@ -33,7 +48,7 @@ static func plots(state: WorldState, kind: String) -> Array[Vector2i]:
 	if not BUILDINGS.has(kind) or not _limit(state, kind).is_empty():
 		return found
 	for cell in state.walkable:
-		if _plot_problem(state, cell, _access(state, cell)).is_empty():
+		if _plot_problem(state, kind, cell, _access(state, cell)).is_empty():
 			found.append(cell)
 	return found
 
@@ -88,12 +103,17 @@ static func work(state: WorldState, site_id: String) -> void:
 		"housing": BUILDINGS[site.kind].housing, "active": false}
 	_close(state, site_id)
 
-## Buildings finished in the previous step start to count.
+## Buildings finished in the previous step start to count. Those with a job open it without workers.
 static func activate(state: WorldState, events: Array[Dictionary]) -> void:
 	for building_id in state.buildings:
 		var building := state.buildings[building_id]
 		if not building.active:
 			building.active = true
+			if BUILDINGS[building.kind].has("job"):
+				var job: Dictionary = BUILDINGS[building.kind].job
+				state.sites[building_id] = {"kind": building.kind, "cell": building.cell, "access": building.access,
+					"capacity": job.capacity, "resource": job.resource, "yield": _yield(state, building.kind, building.cell),
+					"near_water": state.near_water(building.cell), "water_bonus": job.water_bonus}
 			events.append({"type": "built", "site": building_id, "kind": building.kind})
 
 static func _close(state: WorldState, site_id: String) -> void:
@@ -104,6 +124,9 @@ static func _close(state: WorldState, site_id: String) -> void:
 
 ## Homes for more than the largest community would only use up the land.
 static func _limit(state: WorldState, kind: String) -> String:
+	if BUILDINGS[kind].get("fertile", false):
+		var has_room := state.fertile.keys().any(func(cell: Vector2i) -> bool: return state.walkable.has(cell))
+		return "" if has_room else "no_fertile_land"
 	var planned := WorldState.FOUNDERS
 	for building_id in state.buildings:
 		planned += state.buildings[building_id].housing
@@ -112,9 +135,12 @@ static func _limit(state: WorldState, kind: String) -> String:
 			planned += BUILDINGS[state.sites[site_id].kind].housing
 	return "community_limit" if BUILDINGS[kind].housing > 0 and planned >= WorldState.MAX_PEOPLE else ""
 
-static func _plot_problem(state: WorldState, cell: Vector2i, access: Vector2i) -> String:
+static func _plot_problem(state: WorldState, kind: String, cell: Vector2i, access: Vector2i) -> String:
 	if not state.walkable.has(cell) or cell == state.depot:
 		return "not_buildable"
+	var for_farm: bool = BUILDINGS[kind].get("fertile", false)
+	if for_farm != state.fertile.has(cell):
+		return "needs_fertile_land" if for_farm else "fertile_land"
 	var needed: Array[Vector2i] = []
 	for places: Dictionary in [state.sites, state.buildings]:
 		for id: String in places:
@@ -126,6 +152,12 @@ static func _plot_problem(state: WorldState, cell: Vector2i, access: Vector2i) -
 	for villager in state.villagers:
 		if villager.cell != cell:
 			needed.append(villager.cell)
+	if not for_farm:
+		# There is always a place left for the farms.
+		var open := Routes.reachable(state.walkable, state.depot)
+		for land in state.fertile:
+			if open.has(land):
+				needed.append(land)
 	var reached := Routes.reachable(_without(state, cell), state.depot)
 	for point in needed:
 		if not reached.has(point):

@@ -5,7 +5,8 @@ const INITIAL_FOOD := 8
 const FOUNDERS := 2
 const MAX_PEOPLE := 10
 const NO_CELL := Vector2i(-1, -1)
-## . grass, H hearth, ~ water, B berries, T forest, R rock. Only grass and hearth can be walked.
+## . grass, F fertile land, H hearth, ~ water, B berries, T forest, R rock.
+## Only grass, fertile land and hearth can be walked.
 const MAP: Array[String] = [
 	"~~~~~~~~~~~~",
 	"~~~.TTTT~~~~",
@@ -14,9 +15,9 @@ const MAP: Array[String] = [
 	"~..........~",
 	"~.B..H..R..~",
 	"~.B.....R..~",
-	"~..........~",
-	"~~.........~",
-	"~~........~~",
+	"~.FF.......~",
+	"~~FF.......~",
+	"~~FF......~~",
 	"~~~~....~~~~",
 	"~~~~~~~~~~~~",
 ]
@@ -44,9 +45,11 @@ var revision := 0
 var missing_rations := 0
 var depot := Vector2i.ZERO
 var walkable: Dictionary[Vector2i, bool] = {}
+## Land for farms, also under the ones already built.
+var fertile: Dictionary[Vector2i, bool] = {}
 var stock: Dictionary[String, int] = {"food": INITIAL_FOOD, "wood": 0, "stone": 0}
 ## Access is the walkable cell where people work, next to the resource or the plot.
-## A building work adds its kind, cell, reserved cost and progress.
+## A building work adds its kind, cell, reserved cost and progress. A farm adds its kind and cell.
 var sites: Dictionary[String, Dictionary] = {
 	"fruit": {"access": Vector2i(3, 5), "capacity": 2, "resource": "food", "yield": 2},
 	"forest": {"access": Vector2i(5, 3), "capacity": 2, "resource": "wood", "yield": 2},
@@ -63,7 +66,9 @@ func _init() -> void:
 	for y in MAP.size():
 		for x in MAP[y].length():
 			var tile := MAP[y][x]
-			if tile == "." or tile == "H":
+			if tile == "F":
+				fertile[Vector2i(x, y)] = true
+			if tile in [".", "F", "H"]:
 				walkable[Vector2i(x, y)] = true
 			if tile == "H":
 				depot = Vector2i(x, y)
@@ -76,6 +81,13 @@ func add_villager() -> Villager:
 	villager.cell = depot
 	villagers.append(villager)
 	return villager
+
+func near_water(cell: Vector2i) -> bool:
+	for offset: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+		var next := cell + offset
+		if next.y >= 0 and next.y < MAP.size() and next.x >= 0 and next.x < MAP[next.y].length() and MAP[next.y][next.x] == "~":
+			return true
+	return false
 
 func is_work(site_id: String) -> bool:
 	return sites.has(site_id) and sites[site_id].has("total")
@@ -107,7 +119,9 @@ func snapshot() -> Dictionary:
 			"id": villager.id, "cell": villager.cell, "site": villager.site, "status": status,
 			"work_done": villager.work_done, "cargo": villager.cargo, "resource": villager.resource,
 			"waiting": villager.waiting,
-			"plot": sites[villager.site].cell if is_work(villager.site) else NO_CELL,
+			"kind": sites[villager.site].get("kind", villager.site) if not villager.site.is_empty() else "",
+			"building": is_work(villager.site),
+			"plot": sites[villager.site].get("cell", NO_CELL) if not villager.site.is_empty() else NO_CELL,
 		})
 	var places := {}
 	var reserved := {}

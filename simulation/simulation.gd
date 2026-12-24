@@ -7,7 +7,6 @@ const Orders := preload("res://simulation/orders/orders.gd")
 const Construction := preload("res://simulation/construction/construction.gd")
 
 const STEPS_PER_DAY := 60
-const WORK_STEPS := 8
 
 ## Sets how many people work at a site. Applies the whole order or nothing.
 static func assign(state: WorldState, order_id: String, revision: int, site_id: String, count: int) -> Dictionary:
@@ -50,10 +49,12 @@ static func describe(state: WorldState, site_id: String) -> Dictionary:
 		if left >= 0 and (next_delivery < 0 or left < next_delivery):
 			next_delivery = left
 	return {
-		"site": site_id, "assigned": workers.size(), "capacity": site.capacity,
+		"site": site_id, "kind": site.get("kind", site_id), "near_water": site.get("near_water", false),
+		"water_bonus": site.get("water_bonus", 0),
+		"assigned": workers.size(), "capacity": site.capacity,
 		"maximum": mini(site.capacity, workers.size() + state.free_people()),
 		"resource": site.resource, "yield": site.yield,
-		"trip_steps": trip * 2 + WORK_STEPS if trip >= 0 else -1,
+		"trip_steps": trip * 2 + Construction.WORK_STEPS if trip >= 0 else -1,
 		"next_delivery": next_delivery, "waiting": waiting,
 	}
 
@@ -79,7 +80,7 @@ static func _steps_to_deliver(state: WorldState, villager: WorldState.Villager, 
 	var returning := Routes.distance(state.walkable, access, state.depot)
 	if going < 0 or returning < 0:
 		return -1
-	return going + WORK_STEPS - villager.work_done + returning
+	return going + Construction.WORK_STEPS - villager.work_done + returning
 
 static func advance(state: WorldState) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
@@ -123,7 +124,7 @@ static func _advance_villager(state: WorldState, villager: WorldState.Villager, 
 		if state.is_work(villager.site):
 			Construction.work(state, villager.site)
 			return
-		if villager.work_done == WORK_STEPS:
+		if villager.work_done == Construction.WORK_STEPS:
 			villager.work_done = 0
 			villager.cargo = site.yield
 			villager.resource = site.resource
