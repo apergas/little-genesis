@@ -29,15 +29,19 @@ func present(previous: Dictionary, current: Dictionary, progress: float) -> void
 	var from := Grid.to_world(previous.cell)
 	var to := Grid.to_world(current.cell)
 	var moving: bool = previous.cell != current.cell
-	# Two people can share a cell, so each one keeps to a side.
-	var side := Vector3(-0.27 if current.id % 2 else 0.27, 0, 0.2)
+	# Several people can share a cell, so each one keeps to a place in it.
+	var row: float = [0.2, -0.2, 0.0, 0.36, -0.36][((current.id - 1) / 2) % 5]
+	var side := Vector3(-0.27 if current.id % 2 else 0.27, 0, row)
 	position = from.lerp(to, progress) + side
 	var working: bool = not moving and previous.cargo == 0 and (current.work_done > 0 or current.cargo > 0)
 	var direction := Vector3.BACK
 	if moving:
 		direction = to - from
 	elif working:
-		var offset := Grid.towards_resource(current.cell, current.site)
+		var plot: Vector2i = current.get("plot", Grid.WorldState.NO_CELL)
+		var offset := plot - Vector2i(current.cell)
+		if plot == Grid.WorldState.NO_CELL:
+			offset = Grid.towards_resource(current.cell, current.site)
 		direction = Vector3(offset.x, 0, offset.y)
 	rotation.y = atan2(direction.x, direction.z)
 	# The last cell before a delivery is still walked with the load.

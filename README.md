@@ -1,10 +1,10 @@
 # Little Genesis
 
-![Escena de F2.2 en Godot](docs/results/f2-2-escritorio.png)
+![Escena de F2.3 en Godot](docs/results/f2-3-escritorio.png)
 
 Un mundo en miniatura para Android e iPhone. La idea es devolver la vida a una isla y acompañar a una pequeña comunidad mientras aprende a vivir en ella.
 
-**F2.2 · [Partida visible](docs/results/f2-2.md) en Godot 4.8 Standard.** La isla empieza en pausa con una hoguera y dos personas libres. Toca los frutos, el bosque o la roca, o usa los botones inferiores. Elige cuántas personas trabajan, pulsa **Confirmar** y después **×1**. Irán, recogerán y entregarán en la hoguera hasta que cambies la orden. Al cerrar cada día se come una ración por persona. Arrastra para girar, pellizca o usa la rueda para acercar y pulsa **Recentrar** para volver. **Menos movimiento** detiene las ondas y suaviza los golpes. La construcción, el crecimiento y el guardado están pendientes.
+**F2.3 · [Refugio e invitaciones](docs/results/f2-3.md) en Godot 4.8 Standard.** La isla empieza en pausa con una hoguera y dos personas libres. Toca los frutos, el bosque o la roca, o usa los botones inferiores. Elige cuántas personas trabajan, pulsa **Confirmar** y después **×1**. Irán, recogerán y entregarán en la hoguera hasta que cambies la orden. Al cerrar cada día se come una ración por persona. Con cuatro de madera, **Construir** coloca un refugio que alguien debe levantar. Con casa y comida para dos días, **Habitantes** permite invitar a una persona más. Arrastra para girar, pellizca o usa la rueda para acercar y pulsa **Recentrar** para volver. **Menos movimiento** detiene las ondas y suaviza los golpes. La granja y el guardado están pendientes.
 
 ## Probar en el navegador
 

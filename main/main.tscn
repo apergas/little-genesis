@@ -28,6 +28,10 @@ script = ExtResource("1")
 
 [node name="HUD" parent="." instance=ExtResource("4")]
 
+[node name="Plots" type="MultiMeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+
 [node name="Marker" type="MeshInstance3D" parent="."]
 visible = false
 cast_shadow = 0

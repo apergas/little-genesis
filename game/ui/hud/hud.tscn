@@ -246,6 +246,21 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(120, 48)
 text = "Confirmar"
 
+[node name="Actions" type="HBoxContainer" parent="Root/Bottom/Card/Column"]
+layout_mode = 2
+
+[node name="Secondary" type="Button" parent="Root/Bottom/Card/Column/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 48)
+text = "Salir"
+
+[node name="Primary" type="Button" parent="Root/Bottom/Card/Column/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(120, 48)
+text = "Construir aquí"
+
 [node name="Jobs" type="HBoxContainer" parent="Root/Bottom"]
 layout_mode = 2
 mouse_filter = 2
@@ -264,6 +279,22 @@ custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 52)
+
+[node name="Growth" type="HBoxContainer" parent="Root/Bottom"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Build" type="Button" parent="Root/Bottom/Growth"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+text = "Construir"
+
+[node name="People" type="Button" parent="Root/Bottom/Growth"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+text = "Habitantes"
 
 [node name="Reduce" type="CheckButton" parent="Root/Bottom"]
 layout_mode = 2

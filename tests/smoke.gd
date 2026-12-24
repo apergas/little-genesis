@@ -3,6 +3,7 @@ extends SceneTree
 const SCENES := [
 	"res://game/world/island.tscn",
 	"res://game/buildings/house/house.tscn",
+	"res://game/buildings/shelter/shelter.tscn",
 	"res://game/ui/hud/hud.tscn",
 	"res://main/main.tscn",
 ]
