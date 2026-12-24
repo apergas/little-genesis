@@ -8,6 +8,7 @@ const Simulation := preload("res://simulation/simulation.gd")
 const Construction := preload("res://simulation/construction/construction.gd")
 const Community := preload("res://simulation/community/community.gd")
 const Goal := preload("res://simulation/community/goal.gd")
+const Advice := preload("res://simulation/community/advice.gd")
 const SaveStore := preload("res://persistence/save_store.gd")
 const GameClock := preload("res://game/session/game_clock.gd")
 
@@ -60,6 +61,10 @@ func describe(site_id: String) -> Dictionary:
 
 func describe_goal() -> Dictionary:
 	return Goal.describe(_state)
+
+## Next suggestion for a new player. Empty when there is none.
+func describe_advice() -> Dictionary:
+	return Advice.describe(_state)
 
 func describe_community() -> Dictionary:
 	return Community.describe(_state)

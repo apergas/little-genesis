@@ -34,6 +34,22 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="Suggested"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.19, 0.34, 0.38, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.82, 0.36, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="StyleBoxFlat" id="Active"]
 content_margin_left = 10.0
 content_margin_top = 6.0
@@ -113,6 +129,7 @@ VBoxContainer/constants/separation = 8
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1")
+suggested_style = SubResource("Suggested")
 
 [node name="Root" type="Control" parent="."]
 layout_mode = 3
@@ -188,7 +205,27 @@ layout_mode = 2
 custom_minimum_size = Vector2(100, 48)
 text = "Recentrar"
 
+[node name="Tip" type="PanelContainer" parent="Root/Top"]
+visible = false
+layout_mode = 2
+
+[node name="Row" type="HBoxContainer" parent="Root/Top/Tip"]
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Root/Top/Tip/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+autowrap_mode = 3
+
+[node name="Skip" type="Button" parent="Root/Top/Tip/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+custom_minimum_size = Vector2(76, 48)
+text = "Omitir"
+
 [node name="Notice" type="Label" parent="Root/Top"]
+visible = false
 layout_mode = 2
 mouse_filter = 2
 horizontal_alignment = 1
@@ -246,6 +283,11 @@ layout_mode = 2
 layout_mode = 2
 custom_minimum_size = Vector2(230, 48)
 text = "Menos movimiento"
+
+[node name="Tips" type="CheckButton" parent="Root/Bottom/Card/Column/Menu"]
+layout_mode = 2
+custom_minimum_size = Vector2(230, 48)
+text = "Sugerencias"
 
 [node name="Games" type="HBoxContainer" parent="Root/Bottom/Card/Column/Menu"]
 layout_mode = 2

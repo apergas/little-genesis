@@ -1,19 +1,19 @@
 extends "res://tests/build_test.gd"
 ## Closes and opens the game as a player would, in a folder of its own.
 
-const FOLDER := "user://prueba-vista"
+var folder := "user://prueba-vista"
 
 func clean() -> void:
-	for entry in DirAccess.get_files_at(FOLDER) if DirAccess.dir_exists_absolute(FOLDER) else PackedStringArray():
-		DirAccess.remove_absolute(FOLDER.path_join(entry))
-	DirAccess.remove_absolute(FOLDER)
+	for entry in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
+		DirAccess.remove_absolute(folder.path_join(entry))
+	DirAccess.remove_absolute(folder)
 
 func open() -> void:
 	if is_instance_valid(scene):
 		scene.queue_free()
 		await process_frame
 	scene = load("res://main/main.tscn").instantiate()
-	scene.save_folder = FOLDER
+	scene.save_folder = folder
 	root.add_child(scene)
 	scene.set_process(false)
 	await process_frame
@@ -90,25 +90,25 @@ func play() -> void:
 
 	hud.primary.pressed.emit()
 	for file_name: String in ["partida-a.json", "partida-b.json"]:
-		DirAccess.remove_absolute(FOLDER.path_join(file_name))
-		DirAccess.make_dir_absolute(FOLDER.path_join(file_name))
+		DirAccess.remove_absolute(folder.path_join(file_name))
+		DirAccess.make_dir_absolute(folder.path_join(file_name))
 	hud.assignment_requested.emit("rock", 1)
 	check(hud.notice.text.contains("No se ha podido guardar") or scene.save_problem == "write_failed", "Tell that it is not saved")
 	hud.game.pressed.emit()
 	check(hud.info.text.contains("Libera espacio") and not hud.primary.disabled, "Offer another try")
 	await check_layout("Problem")
 	for file_name: String in ["partida-a.json", "partida-b.json"]:
-		DirAccess.remove_absolute(FOLDER.path_join(file_name))
+		DirAccess.remove_absolute(folder.path_join(file_name))
 	hud.primary.pressed.emit()
 	check(hud.notice.text == "Partida guardada." and hud.info.text.contains("Se guarda sola"), "Save on the second try")
 	clean()
 
-	DirAccess.make_dir_recursive_absolute(FOLDER)
-	var file := FileAccess.open(FOLDER.path_join("partida-a.json"), FileAccess.WRITE)
+	DirAccess.make_dir_recursive_absolute(folder)
+	var file := FileAccess.open(folder.path_join("partida-a.json"), FileAccess.WRITE)
 	file.store_string('{"format": 9}')
 	file.close()
 	await open()
 	check(hud.notice.text.contains("más nueva") and scene.session.snapshot().step == 0, "Explain a newer game")
 	hud.assignment_requested.emit("rock", 1)
-	check(FileAccess.get_file_as_string(FOLDER.path_join("partida-a.json")) == '{"format": 9}', "Leave it untouched")
+	check(FileAccess.get_file_as_string(folder.path_join("partida-a.json")) == '{"format": 9}', "Leave it untouched")
 	clean()
