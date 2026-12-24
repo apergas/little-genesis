@@ -16,7 +16,7 @@ Registro único de rendimiento en teléfonos físicos para LG-13 y LG-50. El edi
 | ID | Prueba | Duración | Qué hacer |
 |---|---|---|---|
 | M1 | Reposo | 12 s | Abrir la escena y no tocar la pantalla |
-| M2 | Uso | 47 s | Tocar casa y pino, girar, pellizcar, recentrar, tocar el mar, probar la tala y repetirla con Menos movimiento |
+| M2 | Uso | 47 s | Asignar una persona a frutos y otra al bosque, pulsar ×2, girar, pellizcar, recentrar, tocar una persona y el mar y repetir con Menos movimiento. En v0.1.0, tocar la casa y usar Probar tala |
 | M3 | Memoria | 12 s | Repetir M1 con la plantilla de publicación y comparar con la de depuración |
 | M4 | Sesión larga | 20 min | Repetir M2 de forma continua. Anotar batería al empezar y terminar, estado térmico y caídas sostenidas |
 

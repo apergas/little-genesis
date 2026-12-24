@@ -36,13 +36,13 @@ func _initialize() -> void:
 				push_error("Missing stepping stones")
 				quit(1)
 				return
-			if not instance.has_node("House"):
-				push_error("Island does not contain its house")
+			if not instance.has_node("Hearth"):
+				push_error("Island does not contain its hearth")
 				quit(1)
 				return
 		if path == "res://main/main.tscn":
 			var camera := instance.get_node_or_null("OrbitCamera") as Camera3D
-			var button := instance.get_node_or_null("HUD/Recenter") as Button
+			var button := instance.get_node_or_null("HUD/Root/Top/Bar/Recenter") as Button
 			if camera == null or button == null or root.get_camera_3d() != camera:
 				push_error("Missing active camera or recenter button")
 				quit(1)
@@ -61,7 +61,7 @@ func _initialize() -> void:
 			camera.set("zoom", 12.0)
 			camera.call("_update_view")
 			button.pressed.emit()
-			if not camera.transform.is_equal_approx(initial) or not is_equal_approx(float(camera.get("zoom")), 19.0):
+			if not camera.transform.is_equal_approx(initial) or not is_equal_approx(float(camera.get("zoom")), 15.0):
 				push_error("Recenter did not restore camera")
 				quit(1)
 				return

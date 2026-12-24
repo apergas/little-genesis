@@ -1,11 +1,8 @@
 extends "res://game/world/geometry.gd"
 
-const HOUSE := preload("res://game/buildings/house/house.tscn")
 const PINE := preload("res://game/world/pine/pine.glb")
-const TREE_SITES := [
-	Vector2(-3.2, -1.7), Vector2(-2.2, -2.8), Vector2(0, -3.1),
-	Vector2(2.4, -2.3), Vector2(3.6, -0.6), Vector2(-3.5, 0.6), Vector2(3.3, 1.8),
-]
+const Grid := preload("res://game/world/grid.gd")
+
 var rng := RandomNumberGenerator.new()
 var pine_transforms: Array[Transform3D] = []
 
@@ -14,10 +11,9 @@ func _ready() -> void:
 	make_environment()
 	make_water()
 	make_island()
-	var house := HOUSE.instantiate() as Node3D
-	house.position = Vector3(0.5, 1.19, 0.2)
-	add_child(house)
 	make_trees()
+	make_hearth()
+	make_resources()
 	make_details()
 
 func rock(pos: Vector3, scale_value: Vector3, color: Color) -> void:
@@ -135,17 +131,18 @@ func add_triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, color: Co
 
 func make_trees() -> void:
 	var model := PINE.instantiate()
+	var cells := Grid.cells(Grid.TILES.forest)
 	var trees := MultiMesh.new()
 	trees.transform_format = MultiMesh.TRANSFORM_3D
 	trees.mesh = (model.find_child("Pine", true, false) as MeshInstance3D).mesh
 	model.free()
-	trees.instance_count = TREE_SITES.size()
-	for i in TREE_SITES.size():
-		var site: Vector2 = TREE_SITES[i]
-		var height := rng.randf_range(0.8, 1.2)
+	trees.instance_count = cells.size()
+	for i in cells.size():
+		var height := rng.randf_range(0.6, 0.8)
 		var orientation := Basis(Vector3.UP, i * 2.4).scaled(Vector3.ONE * height)
+		var spot := Grid.to_world(cells[i])
 		# Sink the foot into the sloped grass at the island edge.
-		var pose := Transform3D(orientation, Vector3(site.x, 1.02, site.y))
+		var pose := Transform3D(orientation, Vector3(spot.x + rng.randf_range(-0.1, 0.1), 1.02, spot.z))
 		pine_transforms.append(pose)
 		trees.set_instance_transform(i, pose)
 	var grove := MultiMeshInstance3D.new()
@@ -153,21 +150,45 @@ func make_trees() -> void:
 	grove.multimesh = trees
 	add_child(grove)
 
+func make_hearth() -> void:
+	var hearth := Node3D.new()
+	hearth.name = "Hearth"
+	add_child(hearth)
+	hearth.position = Grid.to_world(Grid.cells("H")[0])
+	for i in 7:
+		var angle := TAU * i / 7
+		cone(Vector3(cos(angle) * 0.21, 0.04, sin(angle) * 0.21), 0.075, 0.05, 0.1, Color("#8d8a86"), hearth, 5)
+	for i in 3:
+		var stick := cone(Vector3(0, 0.08, 0), 0.035, 0.035, 0.32, Color("#6b3a22"), hearth, 5)
+		stick.rotation = Vector3(PI / 2, i * PI / 3, 0)
+	for flame: Array in [[0.12, 0.34, Color("#f0782c")], [0.07, 0.22, Color("#ffd35a")]]:
+		var fire := cone(Vector3(0, 0.1 + flame[1] / 2.0, 0), flame[0], 0.0, flame[1], flame[2], hearth, 5)
+		fire.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+func make_resources() -> void:
+	for cell in Grid.cells(Grid.TILES.fruit):
+		var spot := Grid.to_world(cell)
+		rock(spot + Vector3(0, 0.17, 0), Vector3(0.31, 0.29, 0.31), Color("#5f9a3c"))
+		for i in 6:
+			var angle := TAU * i / 6
+			rock(spot + Vector3(cos(angle) * 0.26, 0.2 + 0.1 * (i % 2), sin(angle) * 0.26), Vector3.ONE * 0.055, Color("#d8433b"))
+	for cell in Grid.cells(Grid.TILES.rock):
+		var spot := Grid.to_world(cell)
+		rock(spot + Vector3(0, 0.18, 0), Vector3(0.36, 0.5, 0.34), Color("#94979a"))
+		rock(spot + Vector3(0.2, 0.08, 0.16), Vector3(0.19, 0.21, 0.19), Color("#b0b2b1"))
+
 func make_details() -> void:
 	var path := Node3D.new()
 	path.name = "Path"
 	add_child(path)
 	var stones := [Color("#cf995d"), Color("#dfa96c"), Color("#c99358")]
 	for i in 6:
-		var z := 1.72 + i * 0.36
-		var x := 0.18 - sin(i * 0.6) * 0.42
-		var height := 1.17 - maxf(z - 2.55, 0.0) * 0.09
-		var stone := cone(Vector3(x, height, z), 0.30, 0.28, 0.08, stones[i % 3], path, 7)
-		stone.scale.z = 0.57
+		var flat := Vector2(-0.3 + sin(i * 0.9) * 0.16, 0.75 + i * 0.48)
+		var stone := cone(Vector3(flat.x, Grid.ground(flat), flat.y), 0.24, 0.22, 0.05, stones[i % 3], path, 7)
+		stone.scale.z = 0.62
 		stone.rotation.y = sin(i * 1.6) * 0.22
-		stone.rotation.x = 0.09 if z > 2.55 else 0.0
-	for i in range(25):
-		var x := rng.randf_range(-3.6, 3.6)
-		var z := rng.randf_range(-2.5, 2.5)
-		if abs(x-0.5) < 1.5 and abs(z-0.2) < 1.4: continue
-		cone(Vector3(x, 1.24, z), 0.075, 0.035, 0.13, Color("#f4cd69"), null, 5)
+	for i in 25:
+		var flat := Vector2(rng.randf_range(-3.4, 3.4), rng.randf_range(-1.6, 2.7))
+		if flat.length() < 0.9 or (absf(flat.x) < 0.7 and flat.y > 0):
+			continue
+		cone(Vector3(flat.x, Grid.ground(flat) + 0.05, flat.y), 0.06, 0.03, 0.1, Color("#f4cd69"), null, 5)
