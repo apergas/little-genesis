@@ -6,6 +6,7 @@ const SCENES := [
 	"res://game/buildings/farm/farm.tscn",
 	"res://game/buildings/sawmill/sawmill.tscn",
 	"res://game/buildings/quarry/quarry.tscn",
+	"res://game/buildings/workshop/workshop.tscn",
 	"res://game/ui/hud/hud.tscn",
 	"res://main/main.tscn",
 ]

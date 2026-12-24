@@ -4,7 +4,7 @@
 
 Un mundo en miniatura para Android e iPhone. La idea es devolver la vida a una isla y acompañar a una pequeña comunidad mientras aprende a vivir en ella.
 
-**F2.8 · [Aserradero y cantera](docs/results/f2-8.md) en Godot 4.8 Standard.** La isla empieza en pausa con una hoguera y dos personas libres. Toca los frutos, el bosque o la roca, o usa los botones inferiores. Elige cuántas personas trabajan, pulsa **Confirmar** y después **×1**. Irán, recogerán y entregarán en la hoguera hasta que cambies la orden. Al cerrar cada día se comen dos raciones por persona. **Construir** permite elegir entre un refugio, que da casa a dos personas más, una granja en la tierra fértil, un aserradero junto al bosque y una cantera junto a la roca. Alguien debe levantar cada obra. Con casa y comida para dos días, **Habitantes** permite invitar a una persona más. Arrastra para girar, pellizca o usa la rueda para acercar y pulsa **Recentrar** para volver. **Objetivo** muestra el progreso hacia una comunidad estable de cuatro personas. La partida se guarda sola en el dispositivo y **Partida** permite empezar otra o volver a la anterior. Las sugerencias superiores acompañan la primera partida y se pueden omitir o recuperar en **Partida**.
+**F4.1 · [Taller y primeras mejoras](docs/results/f4-1.md) en Godot 4.8 Standard.** La isla empieza en pausa con una hoguera y dos personas libres. Toca los frutos, el bosque o la roca, o usa los botones inferiores. Elige cuántas personas trabajan, pulsa **Confirmar** y después **×1**. Irán, recogerán y entregarán en la hoguera hasta que cambies la orden. Al cerrar cada día se comen dos raciones por persona. **Construir** permite elegir entre un refugio, que da casa a dos personas más, una granja en la tierra fértil, un aserradero junto al bosque, una cantera junto a la roca y un taller, donde **Mejoras** permite elegir qué preparar. Alguien debe levantar cada obra. Con casa y comida para dos días, **Habitantes** permite invitar a una persona más. Arrastra para girar, pellizca o usa la rueda para acercar y pulsa **Recentrar** para volver. **Objetivo** muestra el progreso hacia una comunidad estable de cuatro personas. La partida se guarda sola en el dispositivo y **Partida** permite empezar otra o volver a la anterior. Las sugerencias superiores acompañan la primera partida y se pueden omitir o recuperar en **Partida**.
 
 ## Probar en el navegador
 
@@ -61,6 +61,7 @@ En la serie 0.x incrementar Y para cada nueva capacidad visible y reiniciar Z. I
 | v0.4.0 | Sugerencias para la primera partida y equilibrio de la comida, F2.6 y F2.7. Pendiente de probar en teléfono |
 | v0.4.1 | Flecha sobre las obras que esperan a alguien y retirada de Menos movimiento |
 | v0.5.0 | Aserradero y cantera, F2.8. Pendiente de probar en teléfono |
+| v0.6.0 | Taller y primeras mejoras, F4.1. Pendiente de probar en teléfono |
 | Siguientes 0.x | Mecánicas, entorno y progresión según entregas comprobadas |
 | v1.0.0 | Primera versión jugable estable validada en Android e iPhone |
 

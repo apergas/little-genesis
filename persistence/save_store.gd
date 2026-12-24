@@ -4,9 +4,9 @@ extends RefCounted
 const WorldState := preload("res://simulation/world_state.gd")
 const SaveFormat := preload("res://persistence/save_format.gd")
 
-## Format 2 adds the sawmill and the quarry. Games in format 1 need no change, but older versions
-## of the game must not open the new ones.
-const FORMAT := 2
+## Format 2 adds the sawmill and the quarry, and format 3 the workshop. SaveFormat completes the older ones.
+## Older versions of the game must not open the new ones, so any new content needs a new number.
+const FORMAT := 3
 const COPIES: Array[String] = ["partida-a.json", "partida-b.json"]
 const PREVIOUS := "anterior.json"
 ## The previous game is written apart and takes its place once it can be read.
@@ -106,7 +106,7 @@ func _read(file_name: String) -> Dictionary:
 		return {"status": "future"}
 	if not data.get("content") is String or not data.get("generation") is float or data.content.sha256_text() != data.get("checksum"):
 		return {"status": "damaged"}
-	var state := SaveFormat.decode(_parse(data.content))
+	var state := SaveFormat.decode(_parse(data.content), int(data.format))
 	if state == null:
 		return {"status": "damaged"}
 	return {"status": "ok", "state": state, "generation": int(data.generation)}

@@ -4,6 +4,7 @@ const World := preload("res://simulation/world_state.gd")
 const Sim := preload("res://simulation/simulation.gd")
 const Build := preload("res://simulation/construction/construction.gd")
 const Community := preload("res://simulation/community/community.gd")
+const Research := preload("res://simulation/research/research.gd")
 const SaveFormat := preload("res://persistence/save_format.gd")
 const SaveStore := preload("res://persistence/save_store.gd")
 const FOLDER := "user://prueba-guardado"
@@ -22,7 +23,7 @@ func _initialize() -> void:
 	test_two_copies()
 	test_damaged()
 	test_future_version()
-	test_first_format()
+	test_older_formats()
 	test_no_space()
 	test_previous()
 	test_refused_data()
@@ -59,8 +60,17 @@ func play(state: World, random: RandomNumberGenerator, order_id: String) -> void
 			var ids := state.sites.keys()
 			ids.sort()
 			Sim.assign(state, order_id, state.revision, ids[pick % ids.size()], amount)
-		2: Build.place(state, order_id, state.revision, ["shelter", "farm", "sawmill", "quarry"][pick % 4], cell)
+		2:
+			var building: String = ["shelter", "farm", "sawmill", "quarry", "workshop"][pick % 5]
+			var plots := Build.plots(state, building)
+			if building != "shelter" and not plots.is_empty():
+				cell = plots[pick % plots.size()]
+			Build.place(state, order_id, state.revision, building, cell)
 		3: Community.invite(state, order_id, state.revision)
+		5: Research.start(state, order_id, state.revision, ["axe", "irrigation", "saddlebags"][pick % 3])
+		6:
+			if pick < 8 and not state.research.is_empty():
+				Research.cancel(state, order_id, state.revision, Build.refund(state.research))
 		4:
 			for id: String in state.sites.keys():
 				if pick < 8 and state.is_work(id):
@@ -72,7 +82,7 @@ func everything(state: World) -> Dictionary:
 	all["placed"] = state.placed
 	all["walkable"] = state.walkable
 	all["orders"] = state.processed_orders
-	all["details"] = state.villagers.map(func(person: World.Villager) -> Array: return [person.retiring, person.work_done])
+	all["details"] = state.villagers.map(func(person: World.Villager) -> Array: return [person.retiring, person.work_done, person.trip_work, person.trip_yield, person.trip_start])
 	return all
 
 ## A restored game goes on exactly like the one that was never closed.
@@ -81,17 +91,20 @@ func test_same_future() -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = 4207
 	# Enough for a growing community whatever the orders are.
-	state.stock = {"food": 900, "wood": 90, "stone": 30} as Dictionary[String, int]
+	state.stock = {"food": 900, "wood": 150, "stone": 60} as Dictionary[String, int]
 	var store := SaveStore.new(FOLDER)
-	var seen := {"work": 0, "cargo": 0, "farm": 0, "sawmill": 0, "quarry": 0, "retiring": 0}
+	var seen := {"work": 0, "cargo": 0, "farm": 0, "sawmill": 0, "quarry": 0, "workshop": 0, "research": 0, "upgrades": 0, "records": 0, "retiring": 0}
 	for i in 2500:
 		play(state, random, "a-%d" % i)
 		Sim.advance(state)
 		seen.work += int(not state.snapshot().reserved.is_empty())
 		seen.cargo += int(state.villagers.any(func(person: World.Villager) -> bool: return person.cargo > 0))
-		for kind: String in ["farm", "sawmill", "quarry"]:
+		for kind: String in ["farm", "sawmill", "quarry", "workshop"]:
 			seen[kind] += int(state.buildings.keys().any(func(id: String) -> bool: return id.begins_with(kind)))
 		seen.retiring += int(state.villagers.any(func(person: World.Villager) -> bool: return person.retiring))
+		seen.research += int(state.research.get("done", 0) > 0)
+		seen.upgrades += int(not state.upgrades.is_empty())
+		seen.records += int(state.records.values().any(func(record: Dictionary) -> bool: return record.old_steps > 0))
 		if i % 25 == 0:
 			var copy: World
 			if i % 250 == 0:
@@ -164,7 +177,7 @@ func test_damaged() -> void:
 func test_future_version() -> void:
 	var store := SaveStore.new(FOLDER)
 	store.save_game(World.new())
-	var text := '{"format": 3, "anything": true}'
+	var text := '{"format": 4, "anything": true}'
 	write("partida-b.json", text)
 	var opened := SaveStore.new(FOLDER)
 	check(opened.load_game().status == "future", "Do not open a newer format")
@@ -172,20 +185,31 @@ func test_future_version() -> void:
 	check(FileAccess.get_file_as_string(FOLDER.path_join("partida-b.json")) == text, "Keep the newer game")
 	clean()
 
-## The games of 0.3.0 to 0.4.1 say format 1 and have the same content.
-func test_first_format() -> void:
-	var state := World.new()
-	Sim.assign(state, "tap", 0, "forest", 1)
-	for i in 5:
-		Sim.advance(state)
-	SaveStore.new(FOLDER).save_game(state)
-	var text := FileAccess.get_file_as_string(FOLDER.path_join("partida-a.json"))
-	write("partida-a.json", text.replace('"format":2', '"format":1'))
-	var opened := SaveStore.new(FOLDER)
-	var result := opened.load_game()
-	check(result.status == "ok" and everything(result.state) == everything(state), "Open the first format")
-	check(opened.save_game(result.state) == "" and FileAccess.get_file_as_string(FOLDER.path_join("partida-b.json")).contains('"format":2'), "Save it in the current one")
-	clean()
+## Games of 0.3.0 to 0.4.1 say format 1 and those of 0.5.0 format 2. None of them knows the workshop.
+func test_older_formats() -> void:
+	for format: int in [1, 2]:
+		var state := World.new()
+		Sim.assign(state, "tap", 0, "forest", 1)
+		for i in 5:
+			Sim.advance(state)
+		var data := SaveFormat.encode(state)
+		for field: String in ["upgrades", "research", "records"]:
+			data.erase(field)
+		for person: Dictionary in data.villagers:
+			for field: String in ["trip_work", "trip_yield", "trip_start"]:
+				person.erase(field)
+		var content := JSON.stringify(data, "", false)
+		DirAccess.make_dir_recursive_absolute(FOLDER)
+		write("partida-a.json", JSON.stringify({"format": format, "generation": 1, "checksum": content.sha256_text(), "content": content}))
+		var opened := SaveStore.new(FOLDER)
+		var result := opened.load_game()
+		check(result.status == "ok" and result.state.step == 5, "Open format %d" % format)
+		if result.state == null:
+			continue
+		for i in 90:
+			check(Sim.advance(result.state) == Sim.advance(state), "Go on as before from format %d" % format)
+		check(opened.save_game(result.state) == "" and FileAccess.get_file_as_string(FOLDER.path_join("partida-b.json")).contains('"format":3'), "Save it in the current one")
+		clean()
 
 func test_no_space() -> void:
 	var store := SaveStore.new(FOLDER)
@@ -255,6 +279,13 @@ func test_refused_data() -> void:
 			data.villagers.append(data.villagers[1].duplicate().merged({"id": 3.0}, true))
 			for person: Dictionary in data.villagers:
 				person.merge({"site": "sawmill-9", "work_done": 0.0, "cargo": 0.0, "resource": "", "retiring": false}, true),
+		"unknown upgrade": func(data: Dictionary) -> void: data.upgrades = ["wheel"],
+		"upgrade twice": func(data: Dictionary) -> void: data.upgrades = ["axe", "axe"],
+		"upgrade before its need": func(data: Dictionary) -> void: data.upgrades = ["saddlebags"],
+		"research without workshop": func(data: Dictionary) -> void:
+			data.research = {"upgrade": "axe", "cost": {"wood": 8.0, "stone": 2.0}, "done": 1.0, "total": 20.0},
+		"record of nowhere": func(data: Dictionary) -> void:
+			data.records["castle"] = {"steps": 12.0, "amount": 2.0, "old_steps": 0.0, "old_amount": 0.0},
 		"list instead of people": func(data: Dictionary) -> void: data.villagers = {},
 	}
 	for name: String in changes:

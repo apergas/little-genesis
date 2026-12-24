@@ -3,10 +3,14 @@ extends RefCounted
 
 const WorldState := preload("res://simulation/world_state.gd")
 const Construction := preload("res://simulation/construction/construction.gd")
+const Research := preload("res://simulation/research/research.gd")
 
 const NUMBERS: Array[String] = ["step", "revision", "missing_rations", "placed", "goal_streak"]
 const PERSON := {"id": TYPE_INT, "cell": TYPE_VECTOR2I, "site": TYPE_STRING, "work_done": TYPE_INT,
-	"cargo": TYPE_INT, "resource": TYPE_STRING, "retiring": TYPE_BOOL, "waiting": TYPE_STRING}
+	"cargo": TYPE_INT, "resource": TYPE_STRING, "retiring": TYPE_BOOL, "waiting": TYPE_STRING,
+	"trip_work": TYPE_INT, "trip_yield": TYPE_INT, "trip_start": TYPE_INT}
+const RESEARCH := {"upgrade": TYPE_STRING, "cost": TYPE_DICTIONARY, "done": TYPE_INT, "total": TYPE_INT}
+const RECORD := {"steps": TYPE_INT, "amount": TYPE_INT, "old_steps": TYPE_INT, "old_amount": TYPE_INT}
 const PLOT := {"kind": TYPE_STRING, "cell": TYPE_VECTOR2I, "access": TYPE_VECTOR2I}
 const WORK := {"capacity": TYPE_INT, "cost": TYPE_DICTIONARY, "done": TYPE_INT, "total": TYPE_INT}
 const JOB := {"capacity": TYPE_INT, "resource": TYPE_STRING, "yield": TYPE_INT, "near_water": TYPE_BOOL, "water_bonus": TYPE_INT}
@@ -14,7 +18,8 @@ const BUILDING := {"housing": TYPE_INT, "active": TYPE_BOOL}
 
 static func encode(state: WorldState) -> Dictionary:
 	var data := {"goal_reached": state.goal_reached, "stock": state.stock,
-		"buildings": state.buildings, "orders": state.processed_orders}
+		"buildings": state.buildings, "orders": state.processed_orders,
+		"upgrades": state.upgrades, "research": state.research, "records": state.records}
 	for field in NUMBERS:
 		data[field] = state.get(field)
 	# The sites of the map come from the rules, so only the ones of the player are kept.
@@ -33,30 +38,63 @@ static func encode(state: WorldState) -> Dictionary:
 	return _pack(data)
 
 ## State of the saved game or null when the data makes no sense.
-static func decode(packed: Variant) -> WorldState:
+static func decode(packed: Variant, format := 3) -> WorldState:
 	var data: Variant = _unpack(packed)
 	if not data is Dictionary:
 		return null
+	if format < 3:
+		_add_workshop(data)
 	var state := WorldState.new()
 	for field in NUMBERS:
 		if not data.get(field) is int or data[field] < 0:
 			return null
 		state.set(field, data[field])
 	if not _has(data, {"goal_reached": TYPE_BOOL, "stock": TYPE_DICTIONARY, "buildings": TYPE_DICTIONARY,
-			"sites": TYPE_DICTIONARY, "orders": TYPE_DICTIONARY, "villagers": TYPE_ARRAY}):
+			"sites": TYPE_DICTIONARY, "orders": TYPE_DICTIONARY, "villagers": TYPE_ARRAY,
+			"upgrades": TYPE_ARRAY, "research": TYPE_DICTIONARY, "records": TYPE_DICTIONARY}):
 		return null
 	state.goal_reached = data.goal_reached
 	if data.stock.size() != state.stock.size() or not _is_goods(data.stock):
 		return null
 	for resource: String in data.stock:
 		state.stock[resource] = data.stock[resource]
-	if not _read_places(state, data) or not _read_people(state, data.villagers):
+	if not _read_places(state, data) or not _read_research(state, data) or not _read_people(state, data.villagers):
 		return null
 	for order_id: Variant in data.orders:
 		if not order_id is String or not _has(data.orders[order_id], {"content": TYPE_ARRAY, "result": TYPE_DICTIONARY}):
 			return null
 		state.processed_orders[order_id] = data.orders[order_id]
 	return state
+
+## Games before the workshop. Trips already started take their conditions again, which are still the basic ones.
+static func _add_workshop(data: Dictionary) -> void:
+	data.merge({"upgrades": [], "research": {}, "records": {}}, true)
+	if data.get("villagers") is Array:
+		for person: Variant in data.villagers:
+			if person is Dictionary:
+				person.merge({"trip_work": 0, "trip_yield": 0, "trip_start": -1}, true)
+
+static func _read_research(state: WorldState, data: Dictionary) -> bool:
+	for id: Variant in data.upgrades:
+		if not id is String or not _is_next(state, id):
+			return false
+		state.upgrades.append(id)
+	if not data.research.is_empty():
+		if not _has(data.research, RESEARCH) or not _is_goods(data.research.cost) or not _is_next(state, data.research.upgrade):
+			return false
+		if state.workshop().is_empty() or data.research.done < 0 or data.research.done >= data.research.total:
+			return false
+		state.research = data.research
+	for site_id: Variant in data.records:
+		if not site_id is String or not state.sites.has(site_id) or not _has(data.records[site_id], RECORD):
+			return false
+		state.records[site_id] = data.records[site_id]
+	return true
+
+## An upgrade that could be chosen with the ones already read.
+static func _is_next(state: WorldState, id: String) -> bool:
+	return Research.UPGRADES.has(id) and not state.upgrades.has(id) \
+		and (Research.UPGRADES[id].needs.is_empty() or state.upgrades.has(Research.UPGRADES[id].needs))
 
 static func _read_places(state: WorldState, data: Dictionary) -> bool:
 	var taken := {}
@@ -74,7 +112,7 @@ static func _read_places(state: WorldState, data: Dictionary) -> bool:
 			if not _has(site, WORK) or not _is_goods(site.cost) or taken.has(site.cell) or site.done < 0 or site.done >= site.total:
 				return false
 			taken[site.cell] = site_id
-		elif not _has(site, JOB) or not state.stock.has(site.resource) or taken.get(site.cell) != site_id:
+		elif not _has(site, JOB) or (site.kind != "workshop" and not state.stock.has(site.resource)) or taken.get(site.cell) != site_id:
 			return false
 		state.sites[site_id] = site
 	for building_id in state.buildings:
@@ -97,6 +135,8 @@ static func _read_people(state: WorldState, people: Array) -> bool:
 		if not person.site.is_empty() and not state.sites.has(person.site):
 			return false
 		if person.cargo < 0 or person.work_done < 0 or (person.cargo > 0) != state.stock.has(person.resource):
+			return false
+		if person.trip_work < 0 or person.trip_yield < 0 or person.trip_start > state.step:
 			return false
 		if person.site.is_empty() and (person.cargo > 0 or person.retiring):
 			return false

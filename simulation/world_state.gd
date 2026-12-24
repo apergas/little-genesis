@@ -42,8 +42,19 @@ class Villager extends RefCounted:
 	## Delivers the current cargo and then becomes free.
 	var retiring := false
 	var waiting := ""
+	## Conditions of the current trip, fixed when it starts. No work steps means that it has not started.
+	var trip_work := 0
+	var trip_yield := 0
+	## Step in which the trip left the hearth, or -1 when it started elsewhere and says nothing of its length.
+	var trip_start := -1
+
+	func end_trip() -> void:
+		trip_work = 0
+		trip_yield = 0
+		trip_start = -1
 
 	func release() -> void:
+		end_trip()
 		site = ""
 		work_done = 0
 		retiring = false
@@ -70,6 +81,12 @@ var sites: Dictionary[String, Dictionary] = {
 ## Finished buildings. They count from the step after the last work.
 var buildings: Dictionary[String, Dictionary] = {}
 var placed := 0
+## Finished upgrades, in order.
+var upgrades: Array[String] = []
+## Upgrade in preparation with its reserved cost and progress. Empty without one.
+var research := {}
+## Last measured trip of each job, and the one before it changed.
+var records: Dictionary[String, Dictionary] = {}
 var villagers: Array[Villager] = []
 ## Accepted orders by ID, so that a retry returns its first result.
 var processed_orders: Dictionary[String, Dictionary] = {}
@@ -106,6 +123,13 @@ func near(cell: Vector2i, tile: String) -> bool:
 
 func is_work(site_id: String) -> bool:
 	return sites.has(site_id) and sites[site_id].has("total")
+
+## Site of the workshop once it is open, or empty.
+func workshop() -> String:
+	for site_id in sites:
+		if sites[site_id].get("kind", "") == "workshop" and not is_work(site_id):
+			return site_id
+	return ""
 
 ## Places to live in the hearth and in active buildings.
 func housing() -> int:
@@ -145,6 +169,9 @@ func partners(site_id: String) -> Array[String]:
 
 ## Places left for a job once the people on the same resource are counted.
 func places(site_id: String) -> int:
+	# Without a chosen upgrade there is nothing to do at the workshop.
+	if research.is_empty() and site_id == workshop():
+		return 0
 	var others := 0
 	for other in partners(site_id):
 		others += assigned_to(other).size()
@@ -174,7 +201,10 @@ func snapshot() -> Dictionary:
 		if is_work(site_id):
 			for resource: String in sites[site_id].cost:
 				reserved[resource] = reserved.get(resource, 0) + sites[site_id].cost[resource]
+	for resource: String in research.get("cost", {}):
+		reserved[resource] = reserved.get(resource, 0) + research.cost[resource]
 	return {
+		"upgrades": upgrades.duplicate(), "research": research.duplicate(true), "records": records.duplicate(true),
 		"step": step, "revision": revision, "missing_rations": missing_rations,
 		"goal_streak": goal_streak, "goal_reached": goal_reached, "goal_days": GOAL_DAYS, "depot": depot,
 		"stock": stock.duplicate(), "daily_food": daily_food(), "reserved": reserved, "buildings": buildings.duplicate(true),
