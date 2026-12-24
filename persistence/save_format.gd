@@ -103,7 +103,7 @@ static func _read_people(state: WorldState, people: Array) -> bool:
 		for field: String in PERSON:
 			state.villagers[i].set(field, person[field])
 	return state.sites.keys().all(func(site_id: String) -> bool:
-		return state.assigned_to(site_id).size() <= state.sites[site_id].capacity)
+		return state.assigned_to(site_id).size() <= state.places(site_id))
 
 static func _is_plot(state: WorldState, place: Variant) -> bool:
 	return _has(place, PLOT) and Construction.BUILDINGS.has(place.kind) and place.cell != state.depot \

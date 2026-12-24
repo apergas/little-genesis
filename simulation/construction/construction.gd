@@ -9,6 +9,10 @@ const BUILDINGS := {
 	"shelter": {"cost": {"wood": 4}, "steps": 12, "housing": 2},
 	"farm": {"cost": {"wood": 4, "stone": 1}, "steps": 16, "housing": 0, "fertile": true,
 		"job": {"capacity": 2, "resource": "food", "yield": 3, "water_bonus": 1}},
+	"sawmill": {"cost": {"wood": 6, "stone": 2}, "steps": 20, "housing": 0,
+		"job": {"capacity": 2, "resource": "wood", "yield": 3, "water_bonus": 0}},
+	"quarry": {"cost": {"wood": 4, "stone": 3}, "steps": 20, "housing": 0,
+		"job": {"capacity": 2, "resource": "stone", "yield": 2, "water_bonus": 0}},
 }
 ## Steps of work in each trip of a job.
 const WORK_STEPS := 8
@@ -32,7 +36,7 @@ static func preview(state: WorldState, kind: String, cell: Vector2i) -> Dictiona
 		"cost": rules.cost.duplicate(), "steps": rules.steps, "housing": rules.housing}
 	if rules.has("job"):
 		var trip := Routes.distance(_without(state, cell), state.depot, access)
-		plan.merge({"near_water": state.near_water(cell), "water_bonus": rules.job.water_bonus,
+		plan.merge({"resource": rules.job.resource, "near_water": state.near_water(cell), "water_bonus": rules.job.water_bonus,
 			"yield": _yield(state, kind, cell),
 			"trip_steps": trip * 2 + WORK_STEPS if trip >= 0 else -1})
 	return plan
@@ -127,6 +131,12 @@ static func _limit(state: WorldState, kind: String) -> String:
 	if BUILDINGS[kind].get("fertile", false):
 		var has_room := state.fertile.keys().any(func(cell: Vector2i) -> bool: return state.walkable.has(cell))
 		return "" if has_room else "no_fertile_land"
+	if WorldState.SOURCES.has(kind):
+		# A second one would share the same two places.
+		for places: Dictionary in [state.sites, state.buildings]:
+			for id: String in places:
+				if places[id].get("kind", "") == kind:
+					return "already_built"
 	var planned := WorldState.FOUNDERS
 	for building_id in state.buildings:
 		planned += state.buildings[building_id].housing
@@ -141,6 +151,8 @@ static func _plot_problem(state: WorldState, kind: String, cell: Vector2i, acces
 	var for_farm: bool = BUILDINGS[kind].get("fertile", false)
 	if for_farm != state.fertile.has(cell):
 		return "needs_fertile_land" if for_farm else "fertile_land"
+	if WorldState.SOURCES.has(kind) and not state.near(cell, WorldState.TILES[WorldState.SOURCES[kind]]):
+		return "needs_" + WorldState.SOURCES[kind]
 	var needed: Array[Vector2i] = []
 	for places: Dictionary in [state.sites, state.buildings]:
 		for id: String in places:
@@ -162,7 +174,20 @@ static func _plot_problem(state: WorldState, kind: String, cell: Vector2i, acces
 	for point in needed:
 		if not reached.has(point):
 			return "blocks_path"
+	for other: String in WorldState.SOURCES:
+		if other != kind and state.near(cell, WorldState.TILES[WorldState.SOURCES[other]]) and _takes_last_plot(state, other, cell, access):
+			return "last_" + other
 	return ""
+
+## Buildings stay for ever, so there is always a plot left for the sawmill and the quarry.
+static func _takes_last_plot(state: WorldState, kind: String, cell: Vector2i, access: Vector2i) -> bool:
+	if not _limit(state, kind).is_empty():
+		return false
+	var walkable := state.walkable
+	state.walkable = _without(state, cell)
+	var left := plots(state, kind).filter(func(plot: Vector2i) -> bool: return plot != access)
+	state.walkable = walkable
+	return left.is_empty()
 
 ## Neighbour with the shortest way to the hearth once the plot is taken.
 static func _access(state: WorldState, cell: Vector2i) -> Vector2i:
