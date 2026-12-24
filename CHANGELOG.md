@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+## 0.2.1 (2026-12-24)
+
+Publicación de la versión web. El juego no cambia respecto a 0.2.0.
+
 - Flujo de GitHub Actions que prueba, exporta y publica la versión web desde main en GitHub Pages.
 - El repositorio pasa a ser público.
 
