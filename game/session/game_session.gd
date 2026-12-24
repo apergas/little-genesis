@@ -23,5 +23,12 @@ func advance(delta: float) -> void:
 	for i in _clock.advance(delta):
 		stepped.emit(Simulation.advance(_state))
 
+func describe(site_id: String) -> Dictionary:
+	return Simulation.describe(_state, site_id)
+
+## Part of the next step already elapsed, from 0 to 1.
+func step_progress() -> float:
+	return _clock.progress()
+
 func snapshot() -> Dictionary:
 	return _state.snapshot()

@@ -19,3 +19,6 @@ func advance(delta: float) -> int:
 	var steps := floori(_pending)
 	_pending -= steps
 	return steps
+
+func progress() -> float:
+	return _pending

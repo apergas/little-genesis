@@ -24,12 +24,12 @@ func run() -> void:
 	check(camera is Camera3D and camera.projection == Camera3D.PROJECTION_ORTHOGONAL, "Orthographic camera")
 	root.size = Vector2i(1100, 760)
 	await process_frame
-	check(is_equal_approx(camera.size, 19.0), "Landscape initial size")
+	check(is_equal_approx(camera.size, 15.0), "Landscape initial size")
 	root.size = Vector2i(390, 844)
 	await process_frame
 	var visible := root.get_visible_rect().size
-	check(is_equal_approx(camera.size, 19.0 * visible.y / visible.x), "Portrait viewport framing")
-	check(absf(camera.size * 390.0 / 844.0 - 19.0) < 0.02, "Portrait short-axis framing")
+	check(is_equal_approx(camera.size, 15.0 * visible.y / visible.x), "Portrait viewport framing")
+	check(absf(camera.size * 390.0 / 844.0 - 15.0) < 0.02, "Portrait short-axis framing")
 	var initial_yaw: float = camera.yaw
 	var initial_pitch: float = camera.pitch
 	var press := InputEventMouseButton.new()
@@ -69,7 +69,7 @@ func run() -> void:
 	drag.position = Vector2(240, 100)
 	drag.relative = Vector2(40, 0)
 	camera._unhandled_input(drag)
-	check(camera.zoom < 19.0 and is_equal_approx(camera.yaw, initial_yaw), "Pinch zoom without rotation")
+	check(camera.zoom < 15.0 and is_equal_approx(camera.yaw, initial_yaw), "Pinch zoom without rotation")
 	touch.pressed = false
 	camera._unhandled_input(touch)
 	drag.index = 0
@@ -92,7 +92,7 @@ func run() -> void:
 	check(is_equal_approx(camera.yaw, canceled_yaw), "Canceled touch stops drag")
 	camera.reset_view()
 	check(taps == 0, "Drag, pinch and cancellation must not select")
-	check(is_equal_approx(camera.yaw, initial_yaw) and is_equal_approx(camera.pitch, initial_pitch) and is_equal_approx(camera.zoom, 19.0), "Reset view")
+	check(is_equal_approx(camera.yaw, initial_yaw) and is_equal_approx(camera.pitch, initial_pitch) and is_equal_approx(camera.zoom, 15.0), "Reset view")
 	camera.queue_free()
 	if failures == 0:
 		print("Orbit camera tests passed")

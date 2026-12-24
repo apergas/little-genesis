@@ -1,10 +1,10 @@
 # Little Genesis
 
-![Escena de F1.6 en Godot](docs/results/f1-6-escritorio.png)
+![Escena de F2.2 en Godot](docs/results/f2-2-escritorio.png)
 
 Un mundo en miniatura para Android e iPhone. La idea es devolver la vida a una isla y acompañar a una pequeña comunidad mientras aprende a vivir en ella.
 
-**F1.6 · [Selección táctil](docs/results/f1-6.md) en Godot 4.8 Standard.** La primera escena muestra una isla 3D con [siete pinos](docs/results/f1-3.md), agua y una casa. Arrastra para girar la cámara. Usa la rueda del ratón o el gesto de pellizco para cambiar el zoom. Pulsa **Recentrar** para recuperar el encuadre inicial. Toca un objeto para identificarlo o el mar para quitar la selección. Activa **Menos movimiento** para detener las ondas y suavizar los golpes. Pulsa **Probar tala** para ver al leñador ir al pino 6 y volver con madera. Es una prueba visual. La construcción, los oficios controlados por el jugador y la economía están pendientes.
+**F2.2 · [Partida visible](docs/results/f2-2.md) en Godot 4.8 Standard.** La isla empieza en pausa con una hoguera y dos personas libres. Toca los frutos, el bosque o la roca, o usa los botones inferiores. Elige cuántas personas trabajan, pulsa **Confirmar** y después **×1**. Irán, recogerán y entregarán en la hoguera hasta que cambies la orden. Al cerrar cada día se come una ración por persona. Arrastra para girar, pellizca o usa la rueda para acercar y pulsa **Recentrar** para volver. **Menos movimiento** detiene las ondas y suaviza los golpes. La construcción, el crecimiento y el guardado están pendientes.
 
 ## Probar en el navegador
 
@@ -53,7 +53,7 @@ En la serie 0.x incrementar Y para cada nueva capacidad visible y reiniciar Z. I
 |---|---|
 | v0.0.0 | Base F0, maqueta inicial y prueba de arranque |
 | v0.1.0 | Primera entrega visual de F1, instalada en un iPhone |
-| v0.2.0 prevista | Primera partida que se puede jugar, F2.2 |
+| v0.2.0 | Primera partida que se puede jugar, F2.2 |
 | Siguientes 0.x | Mecánicas, entorno y progresión según entregas comprobadas |
 | v1.0.0 | Primera versión jugable estable validada en Android e iPhone |
 

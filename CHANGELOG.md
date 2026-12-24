@@ -2,6 +2,16 @@
 
 ## Sin publicar
 
+## 0.2.0 (2026-12-24)
+
+Primera partida que se puede jugar, comprobada en Mac y en la vista web local. Falta probarla en un teléfono. Todavía no se guarda el progreso.
+
+- Primera partida jugable. Asigna personas a frutos, bosque o roca, confirma y observa cómo trabajan y entregan en la hoguera.
+- Saldos de comida, madera y piedra, personas libres, día en curso, pausa y velocidades ×1 y ×2.
+- Ficha con plazas, duración del viaje y próxima entrega. Tocar a una persona muestra su tarea y su carga.
+- La isla empieza con una hoguera. La casa volverá con la construcción y desaparece Probar tala.
+- El encuadre inicial está más cerca y la partida se pausa al dejar la aplicación.
+
 ## 0.1.0 (2026-12-24)
 
 Primera entrega visual de F1, comprobada en Mac y en un iPhone 12 Pro. Siguen pendientes el rendimiento con uso real en iPhone y todas las pruebas en Android.

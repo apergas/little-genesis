@@ -5,7 +5,7 @@ signal tapped(point: Vector2)
 const TAP_LIMIT := 8.0
 const INITIAL_YAW := 0.65
 const INITIAL_PITCH := 0.62
-const INITIAL_ZOOM := 19.0
+const INITIAL_ZOOM := 15.0
 const MIN_ZOOM := 11.0
 const MAX_ZOOM := 30.0
 const MIN_PITCH := 0.30

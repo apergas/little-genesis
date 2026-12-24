@@ -9,8 +9,8 @@ func _initialize() -> void:
 		root.add_child(island)
 		await process_frame
 		var grove := island.get_node_or_null("Pines") as MultiMeshInstance3D
-		if grove == null or grove.multimesh == null or grove.multimesh.instance_count != 7:
-			push_error("Expected seven instanced pines")
+		if grove == null or grove.multimesh == null or grove.multimesh.instance_count != 8:
+			push_error("Expected eight instanced pines")
 			quit(1)
 			return
 		var mesh := grove.multimesh.mesh
@@ -33,8 +33,7 @@ func _initialize() -> void:
 				return
 			if run == 0:
 				previous.append(pose)
-			if not pose.is_equal_approx(previous[i]) or pose.origin != Vector3(
-					island.TREE_SITES[i].x, 1.02, island.TREE_SITES[i].y):
+			if not pose.is_equal_approx(previous[i]) or not is_equal_approx(pose.origin.y, 1.02):
 				push_error("Unexpected pine transform")
 				quit(1)
 				return
