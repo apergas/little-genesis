@@ -1,5 +1,8 @@
 extends Camera3D
 
+signal tapped(point: Vector2)
+
+const TAP_LIMIT := 8.0
 const INITIAL_YAW := 0.65
 const INITIAL_PITCH := 0.62
 const INITIAL_ZOOM := 19.0
@@ -12,6 +15,8 @@ const TARGET := Vector3(0, 0.55, 0)
 var yaw := INITIAL_YAW
 var pitch := INITIAL_PITCH
 var zoom := INITIAL_ZOOM
+var _travel := 0.0
+var _press := Vector2.ZERO
 var _dragging := false
 var _touches: Dictionary = {}
 var _pinched := false
@@ -55,6 +60,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				_press = event.position
+				_travel = 0.0
+			elif _dragging and not event.canceled and _is_tap(event.position):
+				tapped.emit(event.position)
 			_dragging = event.pressed and not event.canceled
 		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			zoom = clampf(zoom - event.factor, MIN_ZOOM, MAX_ZOOM)
@@ -64,13 +74,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			_update_view()
 	elif event is InputEventMouseMotion:
 		if _dragging:
-			_rotate_view(event.relative)
+			_track_drag(event.relative)
 	elif event is InputEventScreenTouch:
 		if event.pressed and not event.canceled:
+			if _touches.is_empty():
+				_press = event.position
+				_travel = 0.0
 			_touches[event.index] = event.position
 			if _touches.size() >= 2:
 				_pinched = true
 		else:
+			if _touches.has(event.index) and not _pinched and not event.canceled and _is_tap(event.position):
+				tapped.emit(event.position)
 			_touches.erase(event.index)
 			if _touches.is_empty():
 				_pinched = false
@@ -87,8 +102,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_touches[event.index] = event.position
 			if _touches.size() == 1 and not _pinched:
-				_rotate_view(event.relative)
+				_track_drag(event.relative)
 	elif event is InputEventMagnifyGesture:
 		if event.factor > 0.0:
 			zoom = clampf(zoom / event.factor, MIN_ZOOM, MAX_ZOOM)
 			_update_view()
+
+func _is_tap(point: Vector2) -> bool:
+	return _travel <= TAP_LIMIT and point.distance_to(_press) <= TAP_LIMIT
+
+func _track_drag(delta: Vector2) -> void:
+	_travel += delta.length()
+	if _travel > TAP_LIMIT:
+		_rotate_view(delta)

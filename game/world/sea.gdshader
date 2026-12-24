@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 
+uniform float motion = 1.0;
 varying vec2 point;
 
 void vertex() {
@@ -15,7 +16,7 @@ void fragment() {
 	vec2 local = fract(cell);
 	float facet = step(local.x, local.y);
 	float variation = fract(dot(tile, vec2(0.381, 0.613)) + tile.x * tile.y * 0.137 + facet * 0.27);
-	float ripple = sin(point.x * 2.4 + point.y * 4.0 + TIME * 0.65);
+	float ripple = sin(point.x * 2.4 + point.y * 4.0 + TIME * 0.65 * motion);
 	float distance_out = UV.x + ripple * 0.035;
 	vec3 sea = mix(vec3(0.008, 0.46, 0.46), vec3(0.004, 0.14, 0.22),
 		smoothstep(0.2, 6.5, distance_out));

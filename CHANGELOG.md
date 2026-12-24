@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Un toque identifica la casa, el leñador o un pino. Menos movimiento detiene las ondas y reduce la animación del leñador.
 - Probar tala inicia un viaje de ida y vuelta con tres golpes de hacha y transporte de un tronco.
 - El agua cambia de tono junto a la isla, con espuma animada, acantilados de piedra y una senda de seis losas.
 - Los siete pinos comparten un modelo de Blender con tronco facetado y tres pisos de follaje.
