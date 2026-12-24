@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+## 0.4.1 (2026-12-24)
+
+Ajustes de las sugerencias. Comprobada en Mac y en la versión web local. Falta probarla en un teléfono.
+
+- Una flecha señala en la isla la obra que espera a una persona cuando la sugerencia habla de ella.
+- Se retira la opción Menos movimiento.
+
 ## 0.4.0 (2026-12-24)
 
 Sugerencias para la primera partida y comida más exigente. Comprobada en Mac y en la versión web local. Falta probarla en un teléfono y con alguien que no conozca el juego. Las partidas de la 0.3.0 se conservan y adoptan las cifras nuevas de comida.

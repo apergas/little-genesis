@@ -19,7 +19,6 @@ signal save_requested()
 signal change_requested(change: String)
 signal new_game_requested()
 signal previous_requested()
-signal motion_reduced(enabled: bool)
 signal tips_changed(enabled: bool)
 
 const MAX_WIDTH := 520.0
@@ -102,7 +101,6 @@ const SAVE_PROBLEMS := {
 @onready var goal := $Root/Bottom/Options/Goal as Button
 @onready var game := $Root/Bottom/Options/Game as Button
 @onready var menu := $Root/Bottom/Card/Column/Menu as Control
-@onready var reduce := $Root/Bottom/Card/Column/Menu/Reduce as CheckButton
 @onready var tips := $Root/Bottom/Card/Column/Menu/Tips as CheckButton
 @onready var new_game := $Root/Bottom/Card/Column/Menu/Games/New as Button
 @onready var previous := $Root/Bottom/Card/Column/Menu/Games/Previous as Button
@@ -119,7 +117,6 @@ var _suggested: Button
 func _ready() -> void:
 	get_viewport().size_changed.connect(layout)
 	recenter.pressed.connect(reset_requested.emit)
-	reduce.toggled.connect(motion_reduced.emit)
 	tips.toggled.connect(tips_changed.emit)
 	skip.pressed.connect(tips_changed.emit.bind(false))
 	for entry: Array in [[pause, 0], [normal, 1], [fast, 2]]:
@@ -209,7 +206,7 @@ func show_tip(advice: Dictionary, speed: int) -> void:
 				tip_text.text = "Pulsa Granja, elige una persona más con + y confirma."
 			else:
 				where = "la obra de la granja" if advice.kind == "farm" else where
-				tip_text.text = "Toca %s, elige una persona con + y confirma." % where
+				tip_text.text = "Toca %s bajo la flecha, elige una persona con + y confirma." % where
 			if advice.hungry:
 				tip_text.text = "La comida no alcanza. " + tip_text.text
 		"release":

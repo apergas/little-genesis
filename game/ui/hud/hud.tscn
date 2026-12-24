@@ -279,11 +279,6 @@ autowrap_mode = 3
 visible = false
 layout_mode = 2
 
-[node name="Reduce" type="CheckButton" parent="Root/Bottom/Card/Column/Menu"]
-layout_mode = 2
-custom_minimum_size = Vector2(230, 48)
-text = "Menos movimiento"
-
 [node name="Tips" type="CheckButton" parent="Root/Bottom/Card/Column/Menu"]
 layout_mode = 2
 custom_minimum_size = Vector2(230, 48)

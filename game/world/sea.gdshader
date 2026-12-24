@@ -1,7 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 
-uniform float motion = 1.0;
 uniform sampler2D cells : repeat_enable, filter_linear_mipmap;
 
 varying vec2 point;
@@ -16,7 +15,7 @@ void vertex() {
 }
 
 void fragment() {
-	float time = TIME * motion;
+	float time = TIME;
 	vec2 round_point = vec2(point.x, point.y / 0.82);
 	float edge = coast(atan(round_point.y, round_point.x)) * 1.145;
 	float out_distance = length(round_point) - edge;

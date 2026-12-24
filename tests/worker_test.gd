@@ -38,11 +38,10 @@ func _initialize() -> void:
 	check(worker.goods.visible and not worker.log_mesh.visible, "Carry other goods")
 	var access := Vector2i(5, 3)
 	var swings := []
-	for reduced in [false, true]:
-		worker.reduced_motion = reduced
-		worker.present(person(access, {"work_done": 1}), person(access, {"work_done": 2}), 0.68)
+	for progress: float in [0.68, 0.0]:
+		worker.present(person(access, {"work_done": 1}), person(access, {"work_done": 2}), progress)
 		swings.append(worker.arm.rotation.x)
-	check(swings[0] < swings[1], "Shorter swing with reduced motion")
+	check(swings[0] < swings[1] - 1.0, "Swing the axe")
 	worker.present(person(a, {"site": "", "status": "free"}), person(a, {"site": "", "status": "free"}), 0.7)
 	check(not worker.axe.visible and not worker.goods.visible, "Idle with empty hands")
 	print("Worker failures: ", failures)
