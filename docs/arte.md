@@ -1,17 +1,12 @@
 # Dirección artística y rendimiento
 
-## Una sola escena para comparar estilos
+## A · Low poly premium
 
-Componer la misma vista de tres cuartos en las cuatro pruebas. Una isla rodeada de agua turquesa, una casa junto a dos pinos, una parcela y un habitante que vuelve con madera. Repetir al mediodía y al anochecer. Comparar a tamaño de teléfono antes de escoger el estilo definitivo.
+[Imagen conceptual elegida](specs/referencia-a.png) · [Captura real de F0](isla.png)
 
-| Opción | Lenguaje visual | Pregunta que debe resolver |
-|---|---|---|
-| A · Low poly | Siluetas geométricas y colores planos | ¿Se reconoce cada oficio con la cámara alejada? |
-| B · Diorama | Materiales de maqueta, biseles y sombras suaves | ¿Se aprecia la escala sin perder legibilidad? |
-| C · Cartoon | Volúmenes redondeados y poses expresivas | ¿Se entiende una acción por la postura? |
-| D · Fantasía acogedora | Tejados medievales, luz cálida y vegetación abundante | ¿Sigue viéndose el terreno disponible? |
+Usar planos facetados de color, pinos escalonados, tejados naranja, paredes crema, praderas luminosas y agua turquesa con espuma clara. Reservar el mayor contraste para manos, herramientas, puertas y cargas. Mantener sombras legibles, bordes claros entre parcelas y siluetas distintas al rotar. Usar pequeños detalles como macetas o faroles en los puntos de interés.
 
-F0 utiliza geometría sencilla como referencia provisional. La hipótesis para F1 es combinar el diorama con la iluminación cálida. La decisión artística sigue abierta.
+Comparar en pantalla de teléfono el encuadre general y el acercamiento de un trabajador. Desde lejos debe distinguirse qué está haciendo. Al acercarse deben verse la herramienta y la carga. El concepto orienta el estilo, sin exigir el coste de representar cada teja o brizna de trigo. Las alternativas de maqueta artesanal, cartoon y fantasía medieval quedan archivadas.
 
 ## Producción
 
@@ -25,4 +20,4 @@ F0 utiliza geometría sencilla como referencia provisional. La hipótesis para F
 
 Partir del renderizador Mobile y estudiar Compatibility para hardware más modesto. Objetivos pendientes de medición: 60 FPS en gama media-alta y 30 FPS estables en equipos modestos. Presupuesto por fotograma aproximado de 16,7 y 33,3 ms respectivamente.
 
-Comparar una isla vacía y un poblado con diez habitantes. Girar y acercar la cámara, activar agua, sombras y partículas por separado y repetir una sesión larga. Anotar modelo, sistema, resolución, tiempos de CPU y GPU, caídas sostenidas, temperatura, batería y tamaño de descarga. Validar controles con una mano, áreas seguras y legibilidad en vertical y horizontal. El rendimiento del editor de escritorio no acredita estos objetivos.
+Comparar una isla vacía y un poblado con diez habitantes. Girar y acercar la cámara, activar agua, sombras y partículas por separado y repetir una sesión larga. Anotar modelo, sistema, resolución, tiempos de CPU y GPU, caídas sostenidas, temperatura, batería y tamaño de descarga. Validar controles con una mano, áreas seguras y legibilidad en vertical y en ventanas de escritorio redimensionables. El rendimiento del editor de escritorio no acredita estos objetivos.
