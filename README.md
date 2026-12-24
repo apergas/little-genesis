@@ -1,10 +1,10 @@
 # Little Genesis
 
-![Escena de F1.1 en Godot](docs/results/f1-1-escritorio.png)
+![Escena de F1.2 en Godot](docs/results/f1-2-escritorio.png)
 
 Un mundo en miniatura para Android e iPhone. La idea es devolver la vida a una isla y acompañar a una pequeña comunidad mientras aprende a vivir en ella.
 
-**F1.1 · Exploración de la isla en Godot 4.8 Standard.** La primera escena muestra una isla 3D con árboles, agua y una casa. Arrastra para girar la cámara. Usa la rueda del ratón o el gesto de pellizco para cambiar el zoom. Pulsa **Recentrar** para recuperar el encuadre inicial. Es una prueba visual. La construcción, los oficios controlados por el jugador y la economía están pendientes.
+**F1.2 · Primera vivienda en Godot 4.8 Standard.** La primera escena muestra una isla 3D con árboles, agua y una casa. Arrastra para girar la cámara. Usa la rueda del ratón o el gesto de pellizco para cambiar el zoom. Pulsa **Recentrar** para recuperar el encuadre inicial. Es una prueba visual. La construcción, los oficios controlados por el jugador y la economía están pendientes.
 
 ## Abrir en Windows
 
@@ -26,7 +26,7 @@ Para seguir desarrollando desde Windows, conviene clonar el repositorio en lugar
 | [Entorno](docs/entorno.md) | Windows, Mac, Git, herramientas, pruebas y exportación |
 | [Fases](docs/fases.md) | Secuencia de desarrollo y criterios para avanzar |
 
-El proyecto se puede abrir sin Blender, MCP, SDK móviles ni credenciales de IA. Los recursos de la escena inicial se generan en Godot. Este repositorio contiene el proyecto fuente. Aún no se distribuyen aplicaciones instalables para móvil.
+El proyecto se puede abrir sin Blender, MCP, SDK móviles ni credenciales de IA. La isla se genera en Godot y la [vivienda de Blender](docs/results/f1-2.md) se incluye en formato GLB. Este repositorio contiene el proyecto fuente. Aún no se distribuyen aplicaciones instalables para móvil.
 
 ## Ramas y versiones
 
