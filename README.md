@@ -61,6 +61,7 @@ En la serie 0.x incrementar Y para cada nueva capacidad visible y reiniciar Z. I
 | v0.4.0 | Sugerencias para la primera partida y equilibrio de la comida, F2.6 y F2.7. Pendiente de probar en teléfono |
 | v0.4.1 | Flecha sobre las obras que esperan a alguien y retirada de Menos movimiento |
 | v0.5.0 | Aserradero y cantera, F2.8. Pendiente de probar en teléfono |
+| v0.6.0 | Taller y primeras mejoras, F4.1. Pendiente de probar en teléfono |
 | Siguientes 0.x | Mecánicas, entorno y progresión según entregas comprobadas |
 | v1.0.0 | Primera versión jugable estable validada en Android e iPhone |
 
