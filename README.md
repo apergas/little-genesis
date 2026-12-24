@@ -1,10 +1,10 @@
 # Little Genesis
 
-![Escena de F2.2 en Godot](docs/results/f2-2-escritorio.png)
+![Escena de F2.4 en Godot](docs/results/f2-4-escritorio.png)
 
 Un mundo en miniatura para Android e iPhone. La idea es devolver la vida a una isla y acompañar a una pequeña comunidad mientras aprende a vivir en ella.
 
-**F2.2 · [Partida visible](docs/results/f2-2.md) en Godot 4.8 Standard.** La isla empieza en pausa con una hoguera y dos personas libres. Toca los frutos, el bosque o la roca, o usa los botones inferiores. Elige cuántas personas trabajan, pulsa **Confirmar** y después **×1**. Irán, recogerán y entregarán en la hoguera hasta que cambies la orden. Al cerrar cada día se come una ración por persona. Arrastra para girar, pellizca o usa la rueda para acercar y pulsa **Recentrar** para volver. **Menos movimiento** detiene las ondas y suaviza los golpes. La construcción, el crecimiento y el guardado están pendientes.
+**F2.5 · [Objetivo y guardado](docs/results/f2-5.md) en Godot 4.8 Standard.** La isla empieza en pausa con una hoguera y dos personas libres. Toca los frutos, el bosque o la roca, o usa los botones inferiores. Elige cuántas personas trabajan, pulsa **Confirmar** y después **×1**. Irán, recogerán y entregarán en la hoguera hasta que cambies la orden. Al cerrar cada día se come una ración por persona. **Construir** permite elegir entre un refugio, que da casa a dos personas más, y una granja en la tierra fértil. Alguien debe levantar cada obra. Con casa y comida para dos días, **Habitantes** permite invitar a una persona más. Arrastra para girar, pellizca o usa la rueda para acercar y pulsa **Recentrar** para volver. **Objetivo** muestra el progreso hacia una comunidad estable de cuatro personas. La partida se guarda sola en el dispositivo y **Partida** permite empezar otra, volver a la anterior o activar **Menos movimiento**. El tutorial, el aserradero y la cantera están pendientes.
 
 ## Probar en el navegador
 
@@ -26,12 +26,12 @@ Con Godot 4.8, las plantillas web y Python 3, ejecuta `python3 tools/web_preview
 | [Arquitectura Godot](docs/specs/2026-12-24-arquitectura-godot.md) | Escenas, carpetas, contratos, persistencia y pruebas |
 | [Planes](docs/plans/README.md) | Entregas y comprobaciones |
 | [Archivo histórico](docs/legacy/README.md) | Documentos concluidos que ya no guían el desarrollo |
-| [Arte y rendimiento](docs/arte.md) | Estética low poly premium, Blender, presupuesto móvil y prueba de cámara |
+| [Arte y rendimiento](docs/arte.md) | Estética de formas suaves, Blender, presupuesto móvil y prueba de cámara |
 | [Entorno](docs/entorno.md) | Mac, Git, herramientas, pruebas y exportación |
 | [Mediciones](docs/mediciones.md) | Protocolo y resultados de rendimiento en dispositivos |
 | [Fases](docs/fases.md) | Secuencia de desarrollo y criterios para avanzar |
 
-El proyecto se puede abrir sin Blender, MCP, SDK móviles ni credenciales de IA. La isla se genera en Godot y la [vivienda de Blender](docs/results/f1-2.md) se incluye en formato GLB. Este repositorio contiene el proyecto fuente. Aún no se distribuyen aplicaciones instalables para móvil.
+El proyecto se puede abrir sin Blender, MCP, SDK móviles ni credenciales de IA. Los [modelos de Blender](docs/arte.md) se incluyen en formato GLB. Este repositorio contiene el proyecto fuente. Aún no se distribuyen aplicaciones instalables para móvil.
 
 ## Ramas y versiones
 
@@ -57,6 +57,7 @@ En la serie 0.x incrementar Y para cada nueva capacidad visible y reiniciar Z. I
 | v0.1.0 | Primera entrega visual de F1, instalada en un iPhone |
 | v0.2.0 | Primera partida que se puede jugar, F2.2 |
 | v0.2.1 | Versión web en GitHub Pages |
+| v0.3.0 | Construcción, habitantes, primer objetivo y guardado, F2.3 a F2.5. Pendiente de probar en teléfono |
 | Siguientes 0.x | Mecánicas, entorno y progresión según entregas comprobadas |
 | v1.0.0 | Primera versión jugable estable validada en Android e iPhone |
 

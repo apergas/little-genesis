@@ -12,7 +12,7 @@ class ProtocolTests(unittest.TestCase):
 
     def test_list_and_reject_arguments(self):
         reply = mcp.dispatch({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-        self.assertEqual(len(reply["result"]["tools"]), 4)
+        self.assertEqual(len(reply["result"]["tools"]), 3)
         with patch.object(mcp, "run_tool") as run:
             reply = mcp.dispatch({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
                                   "params": {"name": "blender_info", "arguments": {"path": "/tmp"}}})
@@ -27,7 +27,7 @@ class ProtocolTests(unittest.TestCase):
 
     def test_fixed_commands(self):
         for name in mcp.TOOLS:
-            with patch.object(mcp, "binary", return_value="/fixed/bin"), patch.object(mcp.HOUSE.__class__, "is_file", return_value=True), patch.object(mcp.subprocess, "run") as run:
+            with patch.object(mcp, "binary", return_value="/fixed/bin"), patch.object(mcp.subprocess, "run") as run:
                 run.return_value.returncode = 0
                 run.return_value.stdout = "ok"
                 run.return_value.stderr = ""

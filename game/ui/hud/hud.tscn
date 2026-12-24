@@ -216,10 +216,51 @@ layout_mode = 2
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
 
+[node name="Kinds" type="HBoxContainer" parent="Root/Bottom/Card/Column"]
+layout_mode = 2
+
+[node name="Shelter" type="Button" parent="Root/Bottom/Card/Column/Kinds"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 48)
+toggle_mode = true
+text = "Refugio"
+
+[node name="Farm" type="Button" parent="Root/Bottom/Card/Column/Kinds"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 48)
+toggle_mode = true
+text = "Granja"
+
 [node name="Info" type="Label" parent="Root/Bottom/Card/Column"]
 layout_mode = 2
 custom_minimum_size = Vector2(200, 0)
 autowrap_mode = 3
+
+[node name="Menu" type="VBoxContainer" parent="Root/Bottom/Card/Column"]
+visible = false
+layout_mode = 2
+
+[node name="Reduce" type="CheckButton" parent="Root/Bottom/Card/Column/Menu"]
+layout_mode = 2
+custom_minimum_size = Vector2(230, 48)
+text = "Menos movimiento"
+
+[node name="Games" type="HBoxContainer" parent="Root/Bottom/Card/Column/Menu"]
+layout_mode = 2
+
+[node name="New" type="Button" parent="Root/Bottom/Card/Column/Menu/Games"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 48)
+text = "Nueva partida"
+
+[node name="Previous" type="Button" parent="Root/Bottom/Card/Column/Menu/Games"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 48)
+text = "Ir a la anterior"
 
 [node name="Draft" type="HBoxContainer" parent="Root/Bottom/Card/Column"]
 layout_mode = 2
@@ -246,6 +287,21 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(120, 48)
 text = "Confirmar"
 
+[node name="Actions" type="HBoxContainer" parent="Root/Bottom/Card/Column"]
+layout_mode = 2
+
+[node name="Secondary" type="Button" parent="Root/Bottom/Card/Column/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 48)
+text = "Salir"
+
+[node name="Primary" type="Button" parent="Root/Bottom/Card/Column/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(120, 48)
+text = "Construir aquí"
+
 [node name="Jobs" type="HBoxContainer" parent="Root/Bottom"]
 layout_mode = 2
 mouse_filter = 2
@@ -265,8 +321,40 @@ layout_mode = 2
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 52)
 
-[node name="Reduce" type="CheckButton" parent="Root/Bottom"]
+[node name="Growth" type="HBoxContainer" parent="Root/Bottom"]
 layout_mode = 2
-size_flags_horizontal = 4
-custom_minimum_size = Vector2(230, 48)
-text = "Menos movimiento"
+mouse_filter = 2
+
+[node name="Build" type="Button" parent="Root/Bottom/Growth"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+text = "Construir"
+
+[node name="Farm" type="Button" parent="Root/Bottom/Growth"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+
+[node name="People" type="Button" parent="Root/Bottom/Growth"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+text = "Habitantes"
+
+[node name="Options" type="HBoxContainer" parent="Root/Bottom"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Goal" type="Button" parent="Root/Bottom/Options"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+text = "Objetivo"
+
+[node name="Game" type="Button" parent="Root/Bottom/Options"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+text = "Partida"

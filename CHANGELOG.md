@@ -2,6 +2,23 @@
 
 ## Sin publicar
 
+## 0.3.0 (2026-12-24)
+
+Refugios, granjas, habitantes nuevos, primer objetivo y partida guardada, con un aspecto más suave. Comprobada en Mac y en la versión web local. Falta probarla en un teléfono, incluidos el guardado al suspender la aplicación y la fluidez.
+
+- La partida se guarda sola en el dispositivo y se puede continuar al volver. Si una copia se daña, se recupera la anterior.
+- Nueva partida con confirmación. La que dejas se conserva y puedes volver a ella.
+- Primer objetivo opcional. Cuatro personas, una granja y tres días seguidos con comida para todos.
+- Menos movimiento pasa a la ficha Partida.
+- Construcción de refugios. Elige una casilla, revisa coste y entrada, confirma y envía a una persona. Una obra se puede cancelar con la devolución a la vista.
+- Granjas en la tierra fértil del oeste. Dan 3 comidas por viaje, o 4 junto al agua, y admiten a dos personas.
+- Al construir se elige entre refugio y granja, y la ficha ya no tapa la isla.
+- Invitación de habitantes con casa y comida para dos días, hasta diez personas.
+- [Aspecto nuevo](docs/results/aspecto-suave.md) con formas redondeadas en toda la isla, playa, hierba, flores, humo, luz de cielo y sombras suaves.
+- Las sombras del sol se ven completas y los colores de la versión web se acercan a los de la aplicación.
+- Quien recoge frutos ya no lleva el hacha.
+- Botones Construir y Habitantes. Menos movimiento se oculta mientras hay una ficha abierta.
+
 ## 0.2.1 (2026-12-24)
 
 Publicación de la versión web. El juego no cambia respecto a 0.2.0.

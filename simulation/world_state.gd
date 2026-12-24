@@ -3,7 +3,12 @@ extends RefCounted
 
 const INITIAL_FOOD := 8
 const FOUNDERS := 2
-## . grass, H hearth, ~ water, B berries, T forest, R rock. Only grass and hearth can be walked.
+const MAX_PEOPLE := 10
+## Closes in a row that complete the first goal.
+const GOAL_DAYS := 3
+const NO_CELL := Vector2i(-1, -1)
+## . grass, F fertile land, H hearth, ~ water, B berries, T forest, R rock.
+## Only grass, fertile land and hearth can be walked.
 const MAP: Array[String] = [
 	"~~~~~~~~~~~~",
 	"~~~.TTTT~~~~",
@@ -12,9 +17,9 @@ const MAP: Array[String] = [
 	"~..........~",
 	"~.B..H..R..~",
 	"~.B.....R..~",
-	"~..........~",
-	"~~.........~",
-	"~~........~~",
+	"~.FF.......~",
+	"~~FF.......~",
+	"~~FF......~~",
 	"~~~~....~~~~",
 	"~~~~~~~~~~~~",
 ]
@@ -40,15 +45,24 @@ class Villager extends RefCounted:
 var step := 0
 var revision := 0
 var missing_rations := 0
+## Days in a row that met the first goal.
+var goal_streak := 0
+var goal_reached := false
 var depot := Vector2i.ZERO
 var walkable: Dictionary[Vector2i, bool] = {}
+## Land for farms, also under the ones already built.
+var fertile: Dictionary[Vector2i, bool] = {}
 var stock: Dictionary[String, int] = {"food": INITIAL_FOOD, "wood": 0, "stone": 0}
-## Access is the walkable cell where people work, next to the resource.
+## Access is the walkable cell where people work, next to the resource or the plot.
+## A building work adds its kind, cell, reserved cost and progress. A farm adds its kind and cell.
 var sites: Dictionary[String, Dictionary] = {
 	"fruit": {"access": Vector2i(3, 5), "capacity": 2, "resource": "food", "yield": 2},
 	"forest": {"access": Vector2i(5, 3), "capacity": 2, "resource": "wood", "yield": 2},
 	"rock": {"access": Vector2i(7, 5), "capacity": 1, "resource": "stone", "yield": 1},
 }
+## Finished buildings. They count from the step after the last work.
+var buildings: Dictionary[String, Dictionary] = {}
+var placed := 0
 var villagers: Array[Villager] = []
 ## Accepted orders by ID, so that a retry returns its first result.
 var processed_orders: Dictionary[String, Dictionary] = {}
@@ -57,15 +71,39 @@ func _init() -> void:
 	for y in MAP.size():
 		for x in MAP[y].length():
 			var tile := MAP[y][x]
-			if tile == "." or tile == "H":
+			if tile == "F":
+				fertile[Vector2i(x, y)] = true
+			if tile in [".", "F", "H"]:
 				walkable[Vector2i(x, y)] = true
 			if tile == "H":
 				depot = Vector2i(x, y)
 	for i in FOUNDERS:
-		var villager := Villager.new()
-		villager.id = i + 1
-		villager.cell = depot
-		villagers.append(villager)
+		add_villager()
+
+func add_villager() -> Villager:
+	var villager := Villager.new()
+	villager.id = villagers.size() + 1
+	villager.cell = depot
+	villagers.append(villager)
+	return villager
+
+func near_water(cell: Vector2i) -> bool:
+	for offset: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+		var next := cell + offset
+		if next.y >= 0 and next.y < MAP.size() and next.x >= 0 and next.x < MAP[next.y].length() and MAP[next.y][next.x] == "~":
+			return true
+	return false
+
+func is_work(site_id: String) -> bool:
+	return sites.has(site_id) and sites[site_id].has("total")
+
+## Places to live in the hearth and in active buildings.
+func housing() -> int:
+	var places := FOUNDERS
+	for building_id in buildings:
+		if buildings[building_id].active:
+			places += buildings[building_id].housing
+	return places
 
 func free_people() -> int:
 	return villagers.filter(func(villager: Villager) -> bool: return villager.site.is_empty()).size()
@@ -86,12 +124,21 @@ func snapshot() -> Dictionary:
 			"id": villager.id, "cell": villager.cell, "site": villager.site, "status": status,
 			"work_done": villager.work_done, "cargo": villager.cargo, "resource": villager.resource,
 			"waiting": villager.waiting,
+			"kind": sites[villager.site].get("kind", villager.site) if not villager.site.is_empty() else "",
+			"building": is_work(villager.site),
+			"plot": sites[villager.site].get("cell", NO_CELL) if not villager.site.is_empty() else NO_CELL,
 		})
 	var places := {}
+	var reserved := {}
 	for site_id in sites:
-		places[site_id] = sites[site_id].duplicate()
+		places[site_id] = sites[site_id].duplicate(true)
 		places[site_id]["assigned"] = assigned_to(site_id).size()
+		if is_work(site_id):
+			for resource: String in sites[site_id].cost:
+				reserved[resource] = reserved.get(resource, 0) + sites[site_id].cost[resource]
 	return {
-		"step": step, "revision": revision, "missing_rations": missing_rations, "depot": depot,
-		"stock": stock.duplicate(), "population": population, "sites": places, "villagers": people,
+		"step": step, "revision": revision, "missing_rations": missing_rations,
+		"goal_streak": goal_streak, "goal_reached": goal_reached, "goal_days": GOAL_DAYS, "depot": depot,
+		"stock": stock.duplicate(), "reserved": reserved, "buildings": buildings.duplicate(true),
+		"population": population, "housing": housing(), "sites": places, "villagers": people,
 	}

@@ -2,26 +2,46 @@ shader_type spatial;
 render_mode unshaded, cull_disabled;
 
 uniform float motion = 1.0;
+uniform sampler2D cells : repeat_enable, filter_linear_mipmap;
+
 varying vec2 point;
 
+// Same outline as art_source/village/generate.py, measured at the waterline.
+float coast(float angle) {
+	return 5.35 + 0.2 * sin(2.0 * angle + 0.6) + 0.16 * sin(3.0 * angle + 2.1) + 0.1 * sin(5.0 * angle + 0.4);
+}
+
 void vertex() {
-	point = VERTEX.xz;
+	point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 }
 
 void fragment() {
-	vec2 cell = point * vec2(0.76, 1.22);
-	cell.x += cell.y * 0.42 + sin(point.y * 1.8) * 0.34;
-	cell.y += sin(point.x * 1.64 + point.y * 0.8) * 0.32;
-	vec2 tile = floor(cell);
-	vec2 local = fract(cell);
-	float facet = step(local.x, local.y);
-	float variation = fract(dot(tile, vec2(0.381, 0.613)) + tile.x * tile.y * 0.137 + facet * 0.27);
-	float ripple = sin(point.x * 2.4 + point.y * 4.0 + TIME * 0.65 * motion);
-	float distance_out = UV.x + ripple * 0.035;
-	vec3 sea = mix(vec3(0.008, 0.46, 0.46), vec3(0.004, 0.14, 0.22),
-		smoothstep(0.2, 6.5, distance_out));
-	sea *= 0.89 + variation * 0.19 + ripple * 0.025;
-	float foam = 1.0 - smoothstep(0.08, 0.13, distance_out);
-	foam += 0.42 * step(0.65, variation) * (1.0 - smoothstep(0.018, 0.04, abs(distance_out - 0.28)));
-	ALBEDO = mix(sea, vec3(0.58, 0.98, 0.90), clamp(foam, 0.0, 1.0));
+	float time = TIME * motion;
+	vec2 round_point = vec2(point.x, point.y / 0.82);
+	float edge = coast(atan(round_point.y, round_point.x)) * 1.145;
+	float out_distance = length(round_point) - edge;
+	// Two slow layers of soft cells give the look of light moving under water.
+	vec2 drift = vec2(sin(time * 0.21), cos(time * 0.17)) * 0.03;
+	float first = texture(cells, point * 0.085 + drift + vec2(time * 0.004, 0.0)).r;
+	float second = texture(cells, point * 0.061 - drift.yx + vec2(0.37, time * 0.005)).r;
+	float light = smoothstep(0.7, 1.05, first * 0.55 + second * 0.55);
+	float swell = sin(point.x * 0.55 + point.y * 0.9 + time * 0.5) * 0.5 + 0.5;
+
+	vec3 shallow = vec3(0.13, 0.66, 0.60);
+	vec3 middle = vec3(0.022, 0.40, 0.46);
+	vec3 deep = vec3(0.008, 0.17, 0.27);
+	vec3 sea = mix(shallow, middle, smoothstep(0.0, 1.9, out_distance));
+	sea = mix(sea, deep, smoothstep(1.2, 9.0, out_distance));
+	sea *= 0.94 + swell * 0.1;
+	sea += vec3(0.16, 0.34, 0.30) * light * mix(0.75, 0.16, smoothstep(0.0, 6.0, out_distance));
+
+	float wobble = (first - 0.5) * 0.3 + sin(atan(point.y, point.x) * 9.0 + time * 0.6) * 0.03;
+	float line = out_distance + wobble;
+	float foam = 1.0 - smoothstep(0.02, 0.16, line);
+	float wave = fract(time * 0.09);
+	float second_line = 1.0 - smoothstep(0.0, 0.07, abs(line - 0.28 - 0.3 * wave));
+	foam += second_line * 0.55 * (1.0 - wave) * smoothstep(0.0, 0.15, wave);
+	ALBEDO = mix(sea, vec3(0.86, 1.0, 0.96), clamp(foam, 0.0, 1.0) * 0.92);
+	// The sand shows through the shallowest water.
+	ALPHA = mix(0.72, 1.0, smoothstep(0.0, 0.9, out_distance));
 }

@@ -12,4 +12,7 @@
 | [F1.6](../legacy/plans/2026-12-24-f1-6-selection.md) | Selección táctil | [Completado](../results/f1-6.md) |
 | [F2.1](../legacy/plans/2026-12-24-f2-1-simulation.md) | Núcleo de simulación | [Completado](../results/f2-1.md) |
 | [F2.2](../legacy/plans/2026-12-24-f2-2-playable-view.md) | Partida visible y asignación táctil | [Completado](../results/f2-2.md) |
+| [F2.3](../legacy/plans/2026-12-24-f2-3-shelter-invitations.md) | Refugio e invitaciones | [Completado](../results/f2-3.md) |
+| [F2.4](../legacy/plans/2026-12-24-f2-4-farm.md) | Granja | [Completado](../results/f2-4.md) |
+| [F2.5](../legacy/plans/2026-12-24-f2-5-goal-and-save.md) | Objetivo y guardado | [Completado](../results/f2-5.md) |
 | [Vista web](../legacy/plans/2026-12-24-web-preview.md) | Exportación y recarga local | [Completado](../entorno.md#vista-web-local) |

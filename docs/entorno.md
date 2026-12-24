@@ -24,30 +24,36 @@ Con Godot en el PATH como godot, desde la raíz:
 godot --headless --editor --import --path .
 godot --headless --path . --script res://tests/smoke.gd
 godot --headless --path . --script res://tests/unit/orbit_camera_test.gd
-godot --headless --path . --script res://tests/house_test.gd
-godot --headless --path . --script res://tests/pine_test.gd
+godot --headless --path . --script res://tests/models_test.gd
 godot --headless --path . --script res://tests/worker_test.gd
 godot --headless --path . --script res://tests/selection_test.gd
 godot --headless --path . --script res://tests/unit/simulation_test.gd
 godot --headless --path . --script res://tests/unit/game_session_test.gd
+godot --headless --path . --script res://tests/unit/construction_test.gd
+godot --headless --path . --script res://tests/unit/farm_test.gd
+godot --headless --path . --script res://tests/unit/goal_test.gd
+godot --headless --path . --script res://tests/unit/save_test.gd
+godot --headless --path . --script res://tests/build_test.gd
+godot --headless --path . --script res://tests/farm_view_test.gd
+godot --headless --path . --script res://tests/save_view_test.gd
 godot --path .
 ```
 
-Para abrir el juego desde el editor basta F5.
+Para abrir el juego desde el editor basta F5. La partida se guarda en la carpeta partida de los datos de usuario del proyecto. Al instanciar main.tscn en una prueba, asignar antes save_folder a una cadena vacía o a una carpeta propia para no tocar esa partida.
 
 ## Blender y Godot en macOS
 
-En el Mac de desarrollo se instalaron Blender 5.3.1 y Godot 4.8 bajo ~/Applications. El [original editable](../art_source/house/house.blend) se exporta como [GLB](../game/buildings/house/house.glb) sin cámaras ni luces. Para regenerar los dos archivos desde cero, usar estos comandos desde la raíz en una copia de trabajo sin cambios manuales pendientes. El generador sobrescribe ambos archivos.
+En el Mac de desarrollo se instalaron Blender 5.3.1 y Godot 4.8 bajo ~/Applications. El [generador](../art_source/village/generate.py) crea todos los modelos del juego en formato GLB, sin cámaras ni luces. Usar estos comandos desde la raíz en una copia de trabajo sin cambios pendientes, porque sobrescribe los GLB.
 
 ```sh
-~/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python art_source/house/generate.py
+~/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python art_source/village/generate.py
 ~/Applications/Godot.app/Contents/MacOS/Godot --headless --editor --import --path .
 python3 -m unittest discover -s tools
 ```
 
 ## MCP local opcional
 
-El [puente del proyecto](../tools/editor_mcp.py) es un proceso stdio de Python 3, sin dependencias externas. Ofrece blender_info, inspect_house, godot_import y godot_validate. Solo admite operaciones fijas sin parámetros. La importación actualiza la caché y las pruebas ejecutan código del proyecto. Revisar el repositorio antes de confiar en él. No ofrece control interactivo del editor ni requiere instalar complementos de terceros.
+El [puente del proyecto](../tools/editor_mcp.py) es un proceso stdio de Python 3, sin dependencias externas. Ofrece blender_info, godot_import y godot_validate. Solo admite operaciones fijas sin parámetros. La importación actualiza la caché y las pruebas ejecutan código del proyecto. Revisar el repositorio antes de confiar en él. No ofrece control interactivo del editor ni requiere instalar complementos de terceros.
 
 En este Mac hay una configuración local ignorada por Git. En otro equipo, dentro de .codex/config.toml del repositorio, adaptar estas rutas absolutas y abrir Little Genesis en Codex como proyecto de confianza solo después de revisarlo. El puente busca Blender y Godot en ~/Applications y después en el PATH.
 
@@ -87,7 +93,7 @@ El preset lleva un equipo ficticio. El real se indica al compilar y no se guarda
 
 Instala las plantillas de exportación de Godot 4.8 Standard desde el gestor de plantillas del editor. Usa Python 3.9 o posterior y deja Godot en el PATH como godot o en ~/Applications/Godot.app. Desde la raíz ejecuta `python3 tools/web_preview.py` y abre [localhost:8080](http://localhost:8080/) en Chrome o en el navegador de Codex con WebGL 2.
 
-El servidor escucha en 127.0.0.1. Solo sirve los archivos exportados y la revisión. Al guardar cambios en game/, main/, simulation/, project.godot o export_presets.cfg vuelve a exportar y recarga la escena desde el inicio. Detén el proceso con Ctrl+C. Si el puerto está ocupado, comprueba si la vista ya está abierta antes de iniciar otra copia.
+El servidor escucha en 127.0.0.1. Solo sirve los archivos exportados y la revisión. Al guardar cambios en game/, main/, simulation/, persistence/, project.godot o export_presets.cfg vuelve a exportar y recarga la escena desde el inicio. Detén el proceso con Ctrl+C. Si el puerto está ocupado, comprueba si la vista ya está abierta antes de iniciar otra copia.
 
 La exportación Web usa Compatibility sin hilos. El agua puede verse más oscura que en Mobile. Para verificarla gira la isla, pulsa Recentrar, asigna una persona al bosque y pulsa ×1. Debe volver con un tronco y la madera debe subir a 2. Las pruebas físicas de F1 siguen pendientes.
 

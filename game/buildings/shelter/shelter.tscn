@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/buildings/building.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/buildings/shelter/shelter.glb" id="2"]
+
+[node name="Shelter" type="Node3D"]
+script = ExtResource("1")
+stages = Array[String](["Base", "Frame", "Walls", "Roof"])
+size = 1.2
+
+[node name="Model" parent="." instance=ExtResource("2")]

@@ -30,6 +30,7 @@ func _initialize() -> void:
 	for size in [Vector2i(390, 844), Vector2i(1100, 760)]:
 		root.size = size
 		scene = preload("res://main/main.tscn").instantiate()
+		scene.save_folder = ""
 		root.add_child(scene)
 		scene.set_process(false)
 		await process_frame
@@ -45,6 +46,10 @@ func _initialize() -> void:
 func play() -> void:
 	var card: Control = hud.card
 	check(hud.pause.button_pressed and not card.visible, "Start paused without a card")
+	hud.game.pressed.emit()
+	await process_frame
+	await process_frame
+	check(hud.reduce.is_visible_in_tree() and root.get_visible_rect().encloses(hud.reduce.get_global_rect()) and hud.reduce.size.y >= 48, "Offer less motion")
 	check(hud.food.text.contains("8") and hud.people.text.contains("2"), "Show the opening stock")
 	for i in 30:
 		scene._process(0.1)
@@ -66,7 +71,7 @@ func play() -> void:
 
 	var view := root.get_visible_rect()
 	var controls: Array = [hud.pause, hud.normal, hud.fast, hud.recenter, hud.less, hud.more, hud.confirm,
-		hud.fruit, hud.forest, hud.rock, hud.reduce]
+		hud.fruit, hud.forest, hud.rock, hud.build, hud.people_button]
 	for control: Control in controls:
 		check(view.encloses(control.get_global_rect()), "%s is clipped" % control.name)
 		check(control.size.x >= 48 and control.size.y >= 48, "%s is too small" % control.name)
