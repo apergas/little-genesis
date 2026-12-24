@@ -1,29 +1,35 @@
 # Little Genesis
 
-![Primera escena renderizada en Godot](docs/isla.png)
+![Escena de F1.6 en Godot](docs/results/f1-6-escritorio.png)
 
 Un mundo en miniatura para Android e iPhone. La idea es devolver la vida a una isla y acompañar a una pequeña comunidad mientras aprende a vivir en ella.
 
-**F0 · Proyecto inicial de Godot 4.8 Standard.** La primera escena muestra una isla 3D con árboles, agua y una casa. Arrastra para girar la cámara y usa la rueda del ratón para acercarte. Es una prueba visual. La construcción, los habitantes autónomos y la economía están pendientes.
+**F1.6 · [Selección táctil](docs/results/f1-6.md) en Godot 4.8 Standard.** La primera escena muestra una isla 3D con [siete pinos](docs/results/f1-3.md), agua y una casa. Arrastra para girar la cámara. Usa la rueda del ratón o el gesto de pellizco para cambiar el zoom. Pulsa **Recentrar** para recuperar el encuadre inicial. Toca un objeto para identificarlo o el mar para quitar la selección. Activa **Menos movimiento** para detener las ondas y suavizar los golpes. Pulsa **Probar tala** para ver al leñador ir al pino 6 y volver con madera. Es una prueba visual. La construcción, los oficios controlados por el jugador y la economía están pendientes.
 
-## Abrir en Windows
+## Probar en el navegador
 
-1. Instala [Godot 4.8 Standard para Windows x86_64](https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip). Extrae el ZIP y abre el ejecutable. No necesitas .NET.
-2. Con la sesión de GitHub iniciada, [descarga el proyecto](https://github.com/apergas/little-genesis/archive/refs/heads/main.zip) y extrae la carpeta completa.
-3. En el gestor de proyectos de Godot pulsa **Importar**, selecciona el archivo `project.godot` y abre el proyecto. Pulsa **F5**.
+Con Godot 4.8, las plantillas web y Python 3, ejecuta `python3 tools/web_preview.py` desde la raíz y abre [Little Genesis](http://localhost:8080/). Consulta la [guía de configuración](docs/entorno.md#vista-web-local).
 
-Para seguir desarrollando desde Windows, conviene clonar el repositorio en lugar de bajar el ZIP. Consulta la [guía de trabajo entre equipos](docs/entorno.md).
+## Abrir en el editor
+
+1. Instala [Godot 4.8 Standard](https://godotengine.org/download/archive/4.8-stable/). No necesitas .NET.
+2. Clona el repositorio y cambia a develop. Consulta la [guía de entorno](docs/entorno.md).
+3. En el gestor de proyectos de Godot pulsa **Importar**, selecciona `project.godot` y abre el proyecto. Pulsa **F5**.
 
 ## Documentación
 
 | Documento | Contenido |
 |---|---|
-| [Diseño de juego](docs/diseno.md) | Experiencia, mecánicas, autonomía y límites del primer prototipo |
-| [Arte y rendimiento](docs/arte.md) | Estéticas candidatas, Blender, presupuesto móvil y prueba de cámara |
-| [Entorno](docs/entorno.md) | Windows, Mac, Git, herramientas, pruebas y exportación |
+| [Especificación general](docs/specs/2026-12-24-little-genesis.md) | Aprobada. Control humano por oficio, economía y progresión |
+| [Arquitectura Godot](docs/specs/2026-12-24-arquitectura-godot.md) | Escenas, carpetas, contratos, persistencia y pruebas |
+| [Planes](docs/plans/README.md) | Entregas y comprobaciones |
+| [Archivo histórico](docs/legacy/README.md) | Documentos concluidos que ya no guían el desarrollo |
+| [Arte y rendimiento](docs/arte.md) | Estética low poly premium, Blender, presupuesto móvil y prueba de cámara |
+| [Entorno](docs/entorno.md) | Mac, Git, herramientas, pruebas y exportación |
+| [Mediciones](docs/mediciones.md) | Protocolo y resultados de rendimiento en dispositivos |
 | [Fases](docs/fases.md) | Secuencia de desarrollo y criterios para avanzar |
 
-El proyecto se puede abrir sin Blender, MCP, SDK móviles ni credenciales de IA. Los recursos de la escena inicial se generan en Godot. Este repositorio contiene el proyecto fuente. Aún no se distribuyen aplicaciones instalables para móvil.
+El proyecto se puede abrir sin Blender, MCP, SDK móviles ni credenciales de IA. La isla se genera en Godot y la [vivienda de Blender](docs/results/f1-2.md) se incluye en formato GLB. Este repositorio contiene el proyecto fuente. Aún no se distribuyen aplicaciones instalables para móvil.
 
 ## Ramas y versiones
 
@@ -46,7 +52,8 @@ En la serie 0.x incrementar Y para cada nueva capacidad visible y reiniciar Z. I
 | Hito | Criterio |
 |---|---|
 | v0.0.0 | Base F0, maqueta inicial y prueba de arranque |
-| v0.1.0 prevista | Primera entrega visual de F1 |
+| v0.1.0 | Primera entrega visual de F1, instalada en un iPhone |
+| v0.2.0 prevista | Primera partida que se puede jugar, F2.2 |
 | Siguientes 0.x | Mecánicas, entorno y progresión según entregas comprobadas |
 | v1.0.0 | Primera versión jugable estable validada en Android e iPhone |
 
