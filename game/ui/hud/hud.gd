@@ -247,7 +247,7 @@ func show_community(report: Dictionary) -> void:
 	_report = {}
 	title.text = "Habitantes · %d de %d plazas" % [report.population, report.housing]
 	var lines: Array[String] = ["Con una persona más se comerán %d raciones al día. Hay %d." % [
-		report.population + 1, report.food]]
+		report.daily_food, report.food]]
 	if report.reason == "not_enough_food":
 		lines.append("Hacen falta %d de comida, para dos días." % report.needed_food)
 	elif not report.reason.is_empty():

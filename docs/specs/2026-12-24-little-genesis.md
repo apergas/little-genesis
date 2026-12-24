@@ -56,11 +56,11 @@ Ciclo de trabajo: desplazarse al destino, trabajar, recoger, regresar, entregar 
 
 ## 5. Economía inicial propuesta para probar en F2
 
-Un segundo a ×1 equivale a un paso. Un día tiene 60 pasos. Empezar con dos personas, 8 de comida, 0 de madera y 0 de piedra. Cada habitante consume una unidad de comida al cierre de día. La hoguera admite las dos personas fundadoras. Limitar la primera comunidad a diez. Almacén sin límite inicial. No hay moneda ni compras.
+Un segundo a ×1 equivale a un paso. Un día tiene 60 pasos. Empezar con dos personas, 8 de comida, 0 de madera y 0 de piedra. Cada habitante consume dos unidades de comida al cierre de día. El [ajuste de comida](../results/f2-6.md) explica el cambio desde la cifra inicial de una. La hoguera admite las dos personas fundadoras. Limitar la primera comunidad a diez. Almacén sin límite inicial. No hay moneda ni compras.
 
 | Trabajo o edificio | Requisito y coste | Resultado base |
 |---|---|---|
-| Recoger frutos | Acceso gratuito, dos plazas | 2 comidas por persona y viaje |
+| Recoger frutos | Acceso gratuito, dos plazas | 1 comida por persona y viaje |
 | Talar | Bosque, dos plazas | 2 maderas por viaje |
 | Recoger piedra | Afloramiento, una plaza | 1 piedra por viaje |
 | Refugio | 4 maderas, 12 pasos de trabajo | 2 plazas adicionales |
@@ -71,7 +71,7 @@ Un segundo a ×1 equivale a un paso. Un día tiene 60 pasos. Empezar con dos per
 
 Cada trabajador tarda un paso por arista y ocho pasos de trabajo por viaje básico. Al llegar al depósito entrega en ese mismo paso. El viaje siguiente comienza en el próximo paso. Resolver las retiradas antes de iniciar otro viaje. La vuelta sigue una ruta válida. Los valores de construcción son jornadas de una persona medidas en pasos, con una plaza por obra inicialmente. El constructor camina primero al acceso de la obra y después aporta un paso de trabajo por segundo simulado. La granja, el aserradero y la cantera utilizan el mismo tiempo base por viaje. Un puesto mejorado requiere asignación explícita. Un bosque admite dos plazas compartidas entre tala directa y aserradero. Una roca admite una plaza directa o hasta dos con cantera, con un máximo conjunto de dos. El taller se habilita junto con las mejoras.
 
-**Ejemplo de arranque.** Con frutos y bosque a dos pasos de la hoguera, un viaje dura 12 pasos. Si se asigna al inicio una persona a cada recurso, al paso 24 hay 12 comidas y 4 maderas. Reservar un refugio deja cero madera libre. Retirar al leñador justo tras la entrega y asignarlo a la obra contigua permite terminarla antes del primer consumo. Si se mantienen ambos oficios todo el día, cinco viajes por persona dejan 16 comidas después del consumo y 10 maderas. El orden de resolución está en la arquitectura.
+**Ejemplo de arranque.** Con frutos y bosque a dos pasos de la hoguera, un viaje dura 12 pasos. Si se asigna al inicio una persona a cada recurso, al paso 24 hay 10 comidas y 4 maderas. Reservar un refugio deja cero madera libre. Retirar al leñador justo tras la entrega y asignarlo a la obra contigua permite terminarla antes del primer consumo. Si se mantienen ambos oficios todo el día, cinco viajes por persona dejan 9 comidas después del consumo y 10 maderas. El orden de resolución está en la arquitectura.
 
 **Construcción.** Una obra pasa de vista previa a reserva, trabajo y entrega. Reserva todo el coste al confirmar. Cada unidad sale del saldo libre una sola vez. Al terminar consume la reserva y activa el edificio al paso siguiente. Cancelar antes del primer trabajo devuelve todo. Con trabajo iniciado devuelve la parte no empleada de cada material, redondeada hacia abajo en proporción a los pasos restantes. Mostrar la devolución exacta antes de confirmar. En F2 se pueden cancelar obras, sin demolición de edificios terminados. Reservar en el diseño del mapa ubicaciones suficientes para el objetivo y rechazar un emplazamiento que elimine la última posibilidad de completarlo.
 

@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- La comida importa más. Cada persona come dos raciones al día y los frutos dan una por viaje. La granja no cambia y pasa a ser la forma de mantener a una comunidad que crece.
+- Aviso al cerrar el día cuando no queda comida para el siguiente.
+
 ## 0.3.0 (2026-12-24)
 
 Refugios, granjas, habitantes nuevos, primer objetivo y partida guardada, con un aspecto más suave. Comprobada en Mac y en la versión web local. Falta probarla en un teléfono, incluidos el guardado al suspender la aplicación y la fluidez.
