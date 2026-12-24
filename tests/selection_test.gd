@@ -49,7 +49,7 @@ func play() -> void:
 	hud.game.pressed.emit()
 	await process_frame
 	await process_frame
-	check(hud.reduce.is_visible_in_tree() and root.get_visible_rect().encloses(hud.reduce.get_global_rect()) and hud.reduce.size.y >= 48, "Offer less motion")
+	check(hud.tips.is_visible_in_tree() and root.get_visible_rect().encloses(hud.tips.get_global_rect()) and hud.tips.size.y >= 48, "Offer the suggestions")
 	check(hud.food.text.contains("8") and hud.people.text.contains("2"), "Show the opening stock")
 	for i in 30:
 		scene._process(0.1)
@@ -99,8 +99,6 @@ func play() -> void:
 
 	tap(scene.workers[1].global_position + Vector3.UP * 0.4)
 	check(hud.title.text.contains("Habitante 2") and not hud.draft.visible, "Inspect a person")
-	hud.reduce.button_pressed = true
-	check(scene.workers.all(func(worker) -> bool: return worker.reduced_motion), "Reduce motion")
 	camera.tapped.emit(Vector2(4, view.size.y / 2.0))
 	check(not card.visible and not scene.marker.visible, "Tap the sea to close")
 

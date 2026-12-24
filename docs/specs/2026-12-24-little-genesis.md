@@ -34,7 +34,7 @@ El tutorial sugiere acciones, admite omisión y nunca las confirma. Pausa permit
 
 - Una isla 3D con cámara ortográfica en tres cuartos. Arrastrar rota. Pellizcar modifica distancia aparente. Tocar selecciona. Un gesto que exceda el umbral de arrastre cancela la pulsación. La interfaz consume primero el toque. En escritorio se conserva arrastre y rueda.
 - Vista vertical preferente. Parte superior para comida, madera, piedra, población y pausa. Parte inferior para Construir, Oficios y, desde F4, Mejoras. Una ficha contextual inferior muestra nombre, ocupación, plazas, próxima entrega, motivo de espera y controles de cantidad. El mapa sigue visible. Cerrar la ficha no descarta órdenes confirmadas.
-- Previsualización, confirmación y resultado deben distinguirse. Usar texto o iconos además del color. Botones de al menos 48 unidades lógicas como punto de partida, respetando áreas seguras y escalado. Recentrar devuelve al encuadre general. Ofrecer reducción de movimiento, volumen y silencio.
+- Previsualización, confirmación y resultado deben distinguirse. Usar texto o iconos además del color. Botones de al menos 48 unidades lógicas como punto de partida, respetando áreas seguras y escalado. Recentrar devuelve al encuadre general. Ofrecer volumen y silencio.
 - Un toque en una persona muestra tarea, destino, ruta y carga. La reasignación se realiza desde el grupo. El jugador puede ver de inmediato dónde están los trabajadores y por qué falta producción.
 
 ## 4. Mundo y autoridad sobre los oficios

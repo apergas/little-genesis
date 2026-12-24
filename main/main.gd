@@ -51,7 +51,6 @@ var _entrance := MeshInstance3D.new()
 ## Plot under the silhouette while the player places a building.
 var _plot := Vector2i.ZERO
 var _kind := "shelter"
-var _reduced_motion := false
 var _previous: Array = []
 var _state := {}
 ## Selected target as [kind, id]. Empty without selection.
@@ -80,7 +79,6 @@ func _ready() -> void:
 	hud.people_requested.connect(func() -> void: _select(["people"]))
 	hud.invite_requested.connect(_invite)
 	hud.close_requested.connect(func() -> void: _select([]))
-	hud.motion_reduced.connect(_reduce_motion)
 	hud.tips_changed.connect(_show_tips)
 	if not save_folder.is_empty():
 		settings = Settings.new(save_folder)
@@ -228,7 +226,6 @@ func _sync_people() -> void:
 	for i in range(workers.size(), _state.villagers.size()):
 		var worker := WORKER_SCENE.instantiate() as Worker
 		worker.scale = Vector3.ONE * PERSON_SCALE
-		worker.reduced_motion = _reduced_motion
 		add_child(worker)
 		workers.append(worker)
 	for i in range(_previous.size(), _state.villagers.size()):
@@ -401,12 +398,6 @@ func _show_tips(enabled: bool) -> void:
 	_refresh()
 	if not enabled:
 		hud.notify("Puedes recuperar las sugerencias en Partida.")
-
-func _reduce_motion(enabled: bool) -> void:
-	_reduced_motion = enabled
-	island.reduced_motion = enabled
-	for worker in workers:
-		worker.reduced_motion = enabled
 
 func _select(target: Array) -> void:
 	_selection = target

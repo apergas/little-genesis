@@ -32,7 +32,7 @@ func play() -> void:
 	hud.secondary.pressed.emit()
 	check(not hud.card.visible and hud.options.visible, "Close the goal")
 	hud.game.pressed.emit()
-	check(hud.info.text.contains("Se guarda sola") and hud.reduce.is_visible_in_tree() and not hud.previous.visible, "Show the game card")
+	check(hud.info.text.contains("Se guarda sola") and hud.new_game.is_visible_in_tree() and not hud.previous.visible, "Show the game card")
 	await check_layout("Game")
 	hud.secondary.pressed.emit()
 
