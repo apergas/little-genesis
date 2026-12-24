@@ -22,6 +22,7 @@ func _initialize() -> void:
 	test_two_copies()
 	test_damaged()
 	test_future_version()
+	test_first_format()
 	test_no_space()
 	test_previous()
 	test_refused_data()
@@ -58,7 +59,7 @@ func play(state: World, random: RandomNumberGenerator, order_id: String) -> void
 			var ids := state.sites.keys()
 			ids.sort()
 			Sim.assign(state, order_id, state.revision, ids[pick % ids.size()], amount)
-		2: Build.place(state, order_id, state.revision, "farm" if pick % 2 else "shelter", cell)
+		2: Build.place(state, order_id, state.revision, ["shelter", "farm", "sawmill", "quarry"][pick % 4], cell)
 		3: Community.invite(state, order_id, state.revision)
 		4:
 			for id: String in state.sites.keys():
@@ -80,15 +81,16 @@ func test_same_future() -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = 4207
 	# Enough for a growing community whatever the orders are.
-	state.stock = {"food": 900, "wood": 60, "stone": 9} as Dictionary[String, int]
+	state.stock = {"food": 900, "wood": 90, "stone": 30} as Dictionary[String, int]
 	var store := SaveStore.new(FOLDER)
-	var seen := {"work": 0, "cargo": 0, "farm": 0, "retiring": 0}
+	var seen := {"work": 0, "cargo": 0, "farm": 0, "sawmill": 0, "quarry": 0, "retiring": 0}
 	for i in 2500:
 		play(state, random, "a-%d" % i)
 		Sim.advance(state)
 		seen.work += int(not state.snapshot().reserved.is_empty())
 		seen.cargo += int(state.villagers.any(func(person: World.Villager) -> bool: return person.cargo > 0))
-		seen.farm += int(state.buildings.keys().any(func(id: String) -> bool: return id.begins_with("farm")))
+		for kind: String in ["farm", "sawmill", "quarry"]:
+			seen[kind] += int(state.buildings.keys().any(func(id: String) -> bool: return id.begins_with(kind)))
 		seen.retiring += int(state.villagers.any(func(person: World.Villager) -> bool: return person.retiring))
 		if i % 25 == 0:
 			var copy: World
@@ -162,12 +164,27 @@ func test_damaged() -> void:
 func test_future_version() -> void:
 	var store := SaveStore.new(FOLDER)
 	store.save_game(World.new())
-	var text := '{"format": 2, "anything": true}'
+	var text := '{"format": 3, "anything": true}'
 	write("partida-b.json", text)
 	var opened := SaveStore.new(FOLDER)
 	check(opened.load_game().status == "future", "Do not open a newer format")
 	check(opened.save_game(World.new()) == "future" and not opened.keep_as_previous(World.new()), "Do not write over it")
 	check(FileAccess.get_file_as_string(FOLDER.path_join("partida-b.json")) == text, "Keep the newer game")
+	clean()
+
+## The games of 0.3.0 to 0.4.1 say format 1 and have the same content.
+func test_first_format() -> void:
+	var state := World.new()
+	Sim.assign(state, "tap", 0, "forest", 1)
+	for i in 5:
+		Sim.advance(state)
+	SaveStore.new(FOLDER).save_game(state)
+	var text := FileAccess.get_file_as_string(FOLDER.path_join("partida-a.json"))
+	write("partida-a.json", text.replace('"format":2', '"format":1'))
+	var opened := SaveStore.new(FOLDER)
+	var result := opened.load_game()
+	check(result.status == "ok" and everything(result.state) == everything(state), "Open the first format")
+	check(opened.save_game(result.state) == "" and FileAccess.get_file_as_string(FOLDER.path_join("partida-b.json")).contains('"format":2'), "Save it in the current one")
 	clean()
 
 func test_no_space() -> void:
@@ -230,6 +247,14 @@ func test_refused_data() -> void:
 		"farm without job": func(data: Dictionary) -> void: data.sites.erase("farm-1"),
 		"two on a plot": func(data: Dictionary) -> void: data.sites["shelter-2"].cell = {"x": 3.0, "y": 7.0},
 		"finished work": func(data: Dictionary) -> void: data.sites["shelter-2"].done = 12.0,
+		"three at the forest": func(data: Dictionary) -> void:
+			data.buildings["sawmill-9"] = {"kind": "sawmill", "cell": {"x": 4.0, "y": 3.0}, "access": {"x": 4.0, "y": 4.0}, "housing": 0.0, "active": true}
+			data.sites["sawmill-9"] = {"kind": "sawmill", "cell": {"x": 4.0, "y": 3.0}, "access": {"x": 4.0, "y": 4.0}, "capacity": 9.0,
+				"resource": "wood", "yield": 3.0, "near_water": false, "water_bonus": 0.0}
+			data.buildings["shelter-9"] = {"kind": "shelter", "cell": {"x": 6.0, "y": 7.0}, "access": {"x": 6.0, "y": 6.0}, "housing": 2.0, "active": true}
+			data.villagers.append(data.villagers[1].duplicate().merged({"id": 3.0}, true))
+			for person: Dictionary in data.villagers:
+				person.merge({"site": "sawmill-9", "work_done": 0.0, "cargo": 0.0, "resource": "", "retiring": false}, true),
 		"list instead of people": func(data: Dictionary) -> void: data.villagers = {},
 	}
 	for name: String in changes:

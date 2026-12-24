@@ -23,7 +23,10 @@ signal tips_changed(enabled: bool)
 
 const MAX_WIDTH := 520.0
 const NOTICE_SECONDS := 6.0
-const SITES := {"fruit": "Frutos", "forest": "Bosque", "rock": "Roca", "shelter": "Refugio", "farm": "Granja"}
+const SITES := {"fruit": "Frutos", "forest": "Bosque", "rock": "Roca", "shelter": "Refugio", "farm": "Granja",
+	"sawmill": "Aserradero", "quarry": "Cantera"}
+## The same with its article, to complete a sentence.
+const WORKS := {"shelter": "el refugio", "farm": "la granja", "sawmill": "el aserradero", "quarry": "la cantera"}
 const RESOURCES := {"food": "comida", "wood": "madera", "stone": "piedra"}
 const REASONS := {
 	"stale_revision": "La situación ha cambiado. Revisa la cantidad y confirma otra vez.",
@@ -35,6 +38,12 @@ const REASONS := {
 	"fertile_land": "La tierra fértil se guarda para las granjas.",
 	"needs_fertile_land": "La granja necesita tierra fértil. Elige una casilla marcada.",
 	"no_fertile_land": "Ya hay una granja en cada casilla fértil.",
+	"needs_forest": "El aserradero va junto al bosque. Elige una casilla marcada.",
+	"needs_rock": "La cantera va junto a la roca. Elige una casilla marcada.",
+	"already_built": "Ya tienes uno. Otro compartiría las mismas dos plazas.",
+	"last_sawmill": "Es la última casilla para un aserradero.",
+	"last_quarry": "Es la última casilla para una cantera.",
+	"shared_places": "Solo caben dos personas en total. Retira antes a alguien.",
 	"needed_access": "Esta casilla da paso a un puesto o a un edificio.",
 	"no_route": "No hay camino hasta esta casilla.",
 	"blocks_path": "Aquí cortaría el paso a alguien.",
@@ -46,7 +55,8 @@ const REASONS := {
 }
 
 ## Where each job is, to complete a sentence.
-const PLACES := {"fruit": "los frutos", "forest": "el bosque", "rock": "la roca", "shelter": "la obra del refugio", "farm": "la granja"}
+const PLACES := {"fruit": "los frutos", "forest": "el bosque", "rock": "la roca", "farm": "la granja",
+	"sawmill": "el aserradero", "quarry": "la cantera", "shelter": "la obra del refugio"}
 ## Cards that need the whole screen or an answer first.
 const WITHOUT_TIP: Array[String] = ["placing", "cancelling", "new", "previous", "welcome"]
 
@@ -81,6 +91,8 @@ const SAVE_PROBLEMS := {
 @onready var kinds := $Root/Bottom/Card/Column/Kinds as Control
 @onready var shelter_kind := $Root/Bottom/Card/Column/Kinds/Shelter as Button
 @onready var farm_kind := $Root/Bottom/Card/Column/Kinds/Farm as Button
+@onready var sawmill_kind := $Root/Bottom/Card/Column/Kinds/Sawmill as Button
+@onready var quarry_kind := $Root/Bottom/Card/Column/Kinds/Quarry as Button
 @onready var draft := $Root/Bottom/Card/Column/Draft as Control
 @onready var less := $Root/Bottom/Card/Column/Draft/Less as Button
 @onready var count := $Root/Bottom/Card/Column/Draft/Count as Label
@@ -107,12 +119,15 @@ const SAVE_PROBLEMS := {
 
 var _report := {}
 var _farms: Array[String] = []
+## Jobs that each button of the bar opens in turn.
+var _jobs: Dictionary[Button, Array] = {}
 var _wanted := 0
 ## What the action buttons answer to: "", "placing", "work", "cancelling", "people",
 ## "goal", "game", "new", "previous" or "welcome".
 var _mode := ""
 var _notice_left := 0.0
 var _suggested: Button
+var _suggested_site := ""
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(layout)
@@ -121,16 +136,16 @@ func _ready() -> void:
 	skip.pressed.connect(tips_changed.emit.bind(false))
 	for entry: Array in [[pause, 0], [normal, 1], [fast, 2]]:
 		(entry[0] as Button).pressed.connect(speed_requested.emit.bind(entry[1]))
-	for entry: Array in [[fruit, "fruit"], [forest, "forest"], [rock, "rock"]]:
-		(entry[0] as Button).pressed.connect(site_requested.emit.bind(entry[1]))
+	for button: Button in [fruit, forest, rock]:
+		button.pressed.connect(_open_job.bind(button))
 	less.pressed.connect(_change_draft.bind(-1))
 	more.pressed.connect(_change_draft.bind(1))
 	confirm.pressed.connect(_confirm)
 	primary.pressed.connect(_act.bind(true))
 	secondary.pressed.connect(_act.bind(false))
 	build.pressed.connect(build_requested.emit)
-	shelter_kind.pressed.connect(kind_requested.emit.bind("shelter"))
-	farm_kind.pressed.connect(kind_requested.emit.bind("farm"))
+	for entry: Array in [[shelter_kind, "shelter"], [farm_kind, "farm"], [sawmill_kind, "sawmill"], [quarry_kind, "quarry"]]:
+		(entry[0] as Button).pressed.connect(kind_requested.emit.bind(entry[1]))
 	farm.pressed.connect(_open_next_farm)
 	goal.pressed.connect(goal_requested.emit)
 	game.pressed.connect(game_requested.emit)
@@ -173,8 +188,16 @@ func show_state(state: Dictionary, speed: int, steps_per_day: int) -> void:
 	normal.set_pressed_no_signal(speed == 1)
 	fast.set_pressed_no_signal(speed == 2)
 	for entry: Array in [[fruit, "fruit"], [forest, "forest"], [rock, "rock"]]:
-		var site: Dictionary = state.sites[entry[1]]
-		(entry[0] as Button).text = "%s %d/%d" % [SITES[entry[1]], site.assigned, site.capacity]
+		var ids: Array[String] = [entry[1]]
+		var assigned: int = state.sites[entry[1]].assigned
+		var places: int = state.sites[entry[1]].capacity
+		for site_id: String in state.sites:
+			if site_id != entry[1] and state.sites[site_id].source == entry[1]:
+				ids.push_front(site_id)
+				assigned += state.sites[site_id].assigned
+				places = maxi(places, state.sites[site_id].capacity)
+		_jobs[entry[0]] = ids
+		(entry[0] as Button).text = "%s %d/%d" % [SITES[entry[1]], assigned, places]
 	_farms.clear()
 	var farmers := 0
 	var places := 0
@@ -190,6 +213,8 @@ func show_state(state: Dictionary, speed: int, steps_per_day: int) -> void:
 ## Suggests the next action without giving it. An empty advice hides the panel.
 func show_tip(advice: Dictionary, speed: int) -> void:
 	var target: Button = null
+	var bar := {"fruit": fruit, "forest": forest, "sawmill": forest, "rock": rock, "quarry": rock, "farm": farm}
+	_suggested_site = advice.get("site", "")
 	var id: String = advice.get("id", "")
 	if speed == 0 and (id == "hold" or id.begins_with("wait")):
 		id = "resume"
@@ -197,22 +222,18 @@ func show_tip(advice: Dictionary, speed: int) -> void:
 		id = ""
 	match id:
 		"send":
-			target = {"fruit": fruit, "forest": forest, "rock": rock}.get(advice.site)
-			var where: String = PLACES[advice.kind]
-			if target != null:
-				tip_text.text = "Pulsa %s, elige una persona más con + y confirma." % SITES[advice.kind]
-			elif _farms.has(advice.site):
-				target = farm
-				tip_text.text = "Pulsa Granja, elige una persona más con + y confirma."
+			if advice.kind == "shelter" or (advice.kind == "farm" and not _farms.has(advice.site)):
+				tip_text.text = "Toca la obra %s bajo la flecha, elige una persona con + y confirma." % (
+					"del refugio" if advice.kind == "shelter" else "de la granja")
 			else:
-				where = "la obra de la granja" if advice.kind == "farm" else where
-				tip_text.text = "Toca %s bajo la flecha, elige una persona con + y confirma." % where
+				target = bar[advice.kind]
+				tip_text.text = "Pulsa %s, elige una persona más con + y confirma." % _label(target)
 			if advice.hungry:
 				tip_text.text = "La comida no alcanza. " + tip_text.text
 		"release":
-			target = {"fruit": fruit, "forest": forest, "rock": rock}[advice.site]
+			target = bar[advice.kind]
 			tip_text.text = "%s Pulsa %s, baja a %d con − y confirma." % [
-				"La comida no alcanza." if advice.hungry else "Hace falta alguien en %s." % PLACES[advice.target], SITES[advice.site], advice.left]
+				"La comida no alcanza." if advice.hungry else "Hace falta alguien en %s." % PLACES[advice.target], _label(target), advice.left]
 		"build":
 			target = build
 			tip_text.text = "Ya puedes levantar %s. Pulsa Construir y elige una casilla." % ("un refugio" if advice.kind == "shelter" else "una granja")
@@ -232,9 +253,13 @@ func show_tip(advice: Dictionary, speed: int) -> void:
 		"wait_release": tip_text.text = "Alguien quedará libre al entregar su carga."
 		"wait_food": tip_text.text = "Para invitar hacen falta %d de comida. Hay %d." % [advice.need, advice.have]
 		"hold": tip_text.text = "Mantén a todos alimentados. Llevas %d de %d días." % [advice.streak, advice.days]
+		"wait_soon": tip_text.text = "El edificio nuevo se abre en un segundo."
 		_: tip_text.text = ""
 	_mark(target)
 	_place_tip()
+
+func _label(button: Button) -> String:
+	return SITES[{fruit: "fruit", forest: "forest", rock: "rock", farm: "farm"}[button]]
 
 func _place_tip() -> void:
 	tip.visible = not tip_text.text.is_empty() and _mode not in WITHOUT_TIP
@@ -249,9 +274,20 @@ func _mark(target: Button) -> void:
 			target.add_theme_stylebox_override(state, suggested_style)
 	_suggested = target
 
-## With several farms, each press shows the next one.
+## Opens the building of the forest or the rock first and the direct job with another press.
+func _open_job(button: Button) -> void:
+	_open_next(button, _jobs[button])
+
 func _open_next_farm() -> void:
-	site_requested.emit(_farms[(_farms.find(_report.get("site", "")) + 1) % _farms.size()])
+	_open_next(farm, _farms)
+
+## Each press shows the next one, starting with the one that the suggestion talks about.
+func _open_next(button: Button, sites: Array) -> void:
+	var open: String = _report.get("site", "")
+	if button == _suggested and _suggested_site in sites and open != _suggested_site:
+		site_requested.emit(_suggested_site)
+	else:
+		site_requested.emit(sites[(sites.find(open) + 1) % sites.size()])
 
 ## Refreshes the card and keeps the amount being edited while the site is the same.
 func show_site(report: Dictionary) -> void:
@@ -274,6 +310,9 @@ func show_site(report: Dictionary) -> void:
 			report.yield, RESOURCES[report.resource], report.trip_steps])
 	if report.kind == "farm":
 		lines.append(_water_text(report))
+	if not report.partner.is_empty():
+		lines.append("Comparte dos plazas con %s, que ocupa %d. Pulsa %s otra vez para verlo." % [
+			PLACES[report.partner], report.partner_assigned, SITES[report.source]])
 	if report.waiting == "no_route":
 		lines.append("En espera porque no hay camino. La orden sigue vigente.")
 	elif report.next_delivery >= 0:
@@ -307,13 +346,15 @@ func _show_work() -> void:
 func show_placing(plan: Dictionary) -> void:
 	_report = {}
 	title.text = "Construir · %s" % SITES[plan.kind]
-	shelter_kind.set_pressed_no_signal(plan.kind == "shelter")
-	farm_kind.set_pressed_no_signal(plan.kind == "farm")
+	for entry: Array in [[shelter_kind, "shelter"], [farm_kind, "farm"], [sawmill_kind, "sawmill"], [quarry_kind, "quarry"]]:
+		(entry[0] as Button).set_pressed_no_signal(plan.kind == entry[1])
 	var lines: Array[String] = ["%s, %d s de trabajo." % [_amounts(plan.cost), plan.steps]]
 	if plan.housing > 0:
 		lines.append("Da casa a %d personas más." % plan.housing)
 	elif plan.reason in ["", "not_enough_materials"]:
-		lines.append("%d de comida cada %d s. %s" % [plan.yield, plan.trip_steps, _water_text(plan)])
+		var extra := _water_text(plan) if plan.kind == "farm" else "Comparte las dos plazas %s." % (
+			"del bosque" if plan.kind == "sawmill" else "de la roca")
+		lines.append("%d de %s cada %d s. %s" % [plan.yield, RESOURCES[plan.resource], plan.trip_steps, extra])
 	lines.append("Toca otra casilla para cambiar de sitio." if plan.reason.is_empty() else REASONS[plan.reason])
 	info.text = "\n".join(lines)
 	_open("placing", false, "Construir aquí", "Salir", not plan.reason.is_empty())
@@ -428,7 +469,7 @@ func show_person(person: Dictionary) -> void:
 	if not person.site.is_empty():
 		var building: bool = person.building
 		if building:
-			body = "Construye una granja." if person.kind == "farm" else "Construye un refugio."
+			body = "Construye %s." % WORKS[person.kind]
 		else:
 			body = "Trabaja en %s." % SITES[person.kind].to_lower()
 		if person.status == "retiring":

@@ -37,11 +37,11 @@ def run_tool(name):
     elif name == "godot_validate":
         base = [binary("godot"), "--headless", "--path", str(ROOT)]
         tests = ["tests/smoke.gd", "tests/unit/orbit_camera_test.gd", "tests/unit/simulation_test.gd",
-                 "tests/unit/construction_test.gd", "tests/unit/farm_test.gd", "tests/unit/goal_test.gd",
+                 "tests/unit/construction_test.gd", "tests/unit/farm_test.gd", "tests/unit/sawmill_test.gd", "tests/unit/goal_test.gd",
                  "tests/unit/advice_test.gd", "tests/unit/save_test.gd",
                  "tests/unit/game_session_test.gd", "tests/models_test.gd",
                  "tests/worker_test.gd", "tests/selection_test.gd", "tests/build_test.gd",
-                 "tests/farm_view_test.gd", "tests/save_view_test.gd",
+                 "tests/farm_view_test.gd", "tests/sawmill_view_test.gd", "tests/save_view_test.gd",
                  "tests/tips_view_test.gd"]
         return "\n".join(run_command(base + ["--script", test], check_godot=True)
                          for test in tests)

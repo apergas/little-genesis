@@ -4,7 +4,9 @@ extends RefCounted
 const WorldState := preload("res://simulation/world_state.gd")
 const SaveFormat := preload("res://persistence/save_format.gd")
 
-const FORMAT := 1
+## Format 2 adds the sawmill and the quarry. Games in format 1 need no change, but older versions
+## of the game must not open the new ones.
+const FORMAT := 2
 const COPIES: Array[String] = ["partida-a.json", "partida-b.json"]
 const PREVIOUS := "anterior.json"
 ## The previous game is written apart and takes its place once it can be read.

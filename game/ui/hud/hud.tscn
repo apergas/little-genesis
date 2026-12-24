@@ -253,8 +253,11 @@ layout_mode = 2
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
 
-[node name="Kinds" type="HBoxContainer" parent="Root/Bottom/Card/Column"]
+[node name="Kinds" type="GridContainer" parent="Root/Bottom/Card/Column"]
 layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 2
 
 [node name="Shelter" type="Button" parent="Root/Bottom/Card/Column/Kinds"]
 layout_mode = 2
@@ -269,6 +272,20 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(100, 48)
 toggle_mode = true
 text = "Granja"
+
+[node name="Sawmill" type="Button" parent="Root/Bottom/Card/Column/Kinds"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 48)
+toggle_mode = true
+text = "Aserradero"
+
+[node name="Quarry" type="Button" parent="Root/Bottom/Card/Column/Kinds"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 48)
+toggle_mode = true
+text = "Cantera"
 
 [node name="Info" type="Label" parent="Root/Bottom/Card/Column"]
 layout_mode = 2

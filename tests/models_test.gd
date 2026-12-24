@@ -7,6 +7,7 @@ const BUDGET := {
 	"res://game/world/models/hearth.glb": 4000, "res://game/world/models/details.glb": 1500,
 	"res://game/world/models/soil.glb": 2000, "res://game/buildings/farm/farm.glb": 14000,
 	"res://game/buildings/shelter/shelter.glb": 14000, "res://game/worker/worker.glb": 7000,
+	"res://game/buildings/sawmill/sawmill.glb": 14000, "res://game/buildings/quarry/quarry.glb": 14000,
 }
 
 var failures := 0
@@ -41,7 +42,7 @@ func _initialize() -> void:
 		island.queue_free()
 		await process_frame
 
-	for kind: String in ["shelter", "farm"]:
+	for kind: String in ["shelter", "farm", "sawmill", "quarry"]:
 		var building: Node3D = load("res://game/buildings/%s/%s.tscn" % [kind, kind]).instantiate()
 		root.add_child(building)
 		await process_frame

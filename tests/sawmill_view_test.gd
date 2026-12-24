@@ -1,0 +1,80 @@
+extends "res://tests/build_test.gd"
+## Builds the sawmill and the quarry with taps and shares the places of the forest and the rock.
+
+const BY_FOREST := Vector2i(4, 3)
+const BY_ROCK := Vector2i(7, 6)
+
+func work_on(site: String) -> void:
+	check(hud.title.text.contains("Obra"), "Open the work of the %s: %s" % [site, hud.title.text])
+	hud.more.pressed.emit()
+	hud.confirm.pressed.emit()
+	hud.normal.pressed.emit()
+	run_until(func(now: Dictionary) -> bool: return now.sites.has(site) and not now.sites[site].has("total"))
+
+func play() -> void:
+	hud.assignment_requested.emit("forest", 1)
+	hud.assignment_requested.emit("rock", 1)
+	hud.normal.pressed.emit()
+	run_until(func(now: Dictionary) -> bool: return now.stock.stone >= 5 and now.stock.wood >= 10)
+	for site: String in ["forest", "rock"]:
+		hud.assignment_requested.emit(site, 0)
+	run_until(func(now: Dictionary) -> bool: return now.population.free == 2)
+	hud.pause.pressed.emit()
+
+	hud.build.pressed.emit()
+	hud.sawmill_kind.pressed.emit()
+	check(hud.title.text.contains("Aserradero") and hud.sawmill_kind.button_pressed and scene.ghosts.sawmill.visible, "Choose the sawmill")
+	check(hud.info.text.contains("6 de madera y 2 de piedra") and hud.info.text.contains("3 de madera cada") and hud.info.text.contains("plazas del bosque"), "Forecast it: %s" % hud.info.text)
+	await check_layout("Placing a sawmill")
+	tap_cell(PLOT)
+	check(hud.primary.disabled and hud.info.text.contains("junto al bosque"), "Explain where it goes")
+	for kind: String in ["sawmill", "quarry"]:
+		for cell: Vector2i in scene.session.plots(kind):
+			check(camera.unproject_position(Grid.to_world(cell)).y < hud.card.get_global_rect().position.y, "Keep %s in sight" % cell)
+	tap_cell(BY_FOREST)
+	hud.primary.pressed.emit()
+	await check_layout("Work of the sawmill")
+	work_on("sawmill-1")
+	check(hud.notice.text.contains("Aserradero terminado"), "Announce the sawmill")
+
+	hud.close_requested.emit()
+	check(hud.forest.text == "Bosque 0/2" and hud.rock.text == "Roca 0/1", "Shared places in the bar")
+	hud.forest.pressed.emit()
+	check(hud.title.text.contains("Aserradero") and hud.info.text.contains("3 de madera por viaje"), "Open the sawmill first")
+	await check_layout("Sawmill")
+	hud.more.pressed.emit()
+	hud.confirm.pressed.emit()
+	hud.forest.pressed.emit()
+	check(hud.title.text.contains("Bosque") and hud.info.text.contains("ocupa 1"), "Another press shows the direct job")
+	hud.more.pressed.emit()
+	check(hud.more.disabled, "Only one place left")
+	hud.confirm.pressed.emit()
+	check(hud.forest.text == "Bosque 2/2", "Count both")
+	hud.assignment_requested.emit("forest", 0)
+	hud.normal.pressed.emit()
+	run(3)
+	check(scene.workers.any(func(worker: Node3D) -> bool: return worker.axe.visible), "Saw with a tool")
+	var wood: int = scene.session.snapshot().stock.wood
+	run_until(func(now: Dictionary) -> bool: return now.stock.wood == wood + 3)
+
+	run_until(func(now: Dictionary) -> bool: return now.stock.wood >= 4)
+	hud.build.pressed.emit()
+	hud.sawmill_kind.pressed.emit()
+	check(hud.primary.disabled and hud.info.text.contains("Ya tienes uno"), "One is enough")
+	hud.quarry_kind.pressed.emit()
+	check(hud.info.text.contains("4 de madera y 3 de piedra") and hud.info.text.contains("2 de piedra cada"), "Forecast the quarry")
+	await check_layout("Placing a quarry")
+	tap_cell(BY_ROCK)
+	hud.primary.pressed.emit()
+	work_on("quarry-2")
+	check(hud.rock.text == "Roca 0/2" and hud.notice.text.contains("Cantera terminada"), "Two places at the rock")
+	hud.close_requested.emit()
+	hud.rock.pressed.emit()
+	check(hud.title.text.contains("Cantera"), "Open the quarry")
+	hud.more.pressed.emit()
+	hud.confirm.pressed.emit()
+	var stone: int = scene.session.snapshot().stock.stone
+	run_until(func(now: Dictionary) -> bool: return now.stock.stone == stone + 2)
+	camera.tapped.emit(camera.unproject_position(Grid.to_world(BY_FOREST) + Vector3.UP * 0.8))
+	check(hud.title.text.contains("Aserradero"), "Tap the roof of the sawmill: %s" % hud.title.text)
+	check(scene.buildings.size() == 2, "Draw both")
