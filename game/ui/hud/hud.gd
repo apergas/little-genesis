@@ -206,7 +206,7 @@ func show_tip(advice: Dictionary, speed: int) -> void:
 				tip_text.text = "Pulsa Granja, elige una persona más con + y confirma."
 			else:
 				where = "la obra de la granja" if advice.kind == "farm" else where
-				tip_text.text = "Toca %s, elige una persona con + y confirma." % where
+				tip_text.text = "Toca %s bajo la flecha, elige una persona con + y confirma." % where
 			if advice.hungry:
 				tip_text.text = "La comida no alcanza. " + tip_text.text
 		"release":

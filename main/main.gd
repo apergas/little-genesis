@@ -26,6 +26,8 @@ const PERSON_SCALE := 0.75
 
 @onready var island := $Island as Island
 @onready var marker := $Marker as MeshInstance3D
+## Work that the suggestion talks about.
+@onready var pointer := $Pointer as MeshInstance3D
 @onready var camera := $OrbitCamera as OrbitCamera
 @onready var hud := $HUD as Hud
 @onready var plots := $Plots as MultiMeshInstance3D
@@ -37,6 +39,7 @@ var store: SaveStore
 var settings: Settings
 ## Suggestions for a new player.
 var _tips := true
+var _advice := {}
 ## Why the last save failed. Empty when the game is safe.
 var save_problem := ""
 var _unsaved := false
@@ -196,7 +199,8 @@ func _refresh() -> void:
 	_sync_people()
 	_sync_buildings()
 	hud.show_state(_state, session.speed(), Simulation.STEPS_PER_DAY)
-	hud.show_tip(session.describe_advice() if _tips else {}, session.speed())
+	_advice = session.describe_advice() if _tips else {}
+	hud.show_tip(_advice, session.speed())
 	if _selection.is_empty():
 		return
 	match _selection[0]:
@@ -261,10 +265,20 @@ func _sync_buildings() -> void:
 		island.clear_plots(cells)
 
 func _present() -> void:
+	_point_at_work()
 	for i in workers.size():
 		workers[i].present(_previous[i], _state.villagers[i], session.step_progress())
 	if marker.visible and _selection[0] == "person":
 		marker.global_position = workers[_selection[1]].global_position + Vector3.UP * 1.3
+
+## Works have no button, so the suggestion needs an arrow over them until their card is open.
+func _point_at_work() -> void:
+	var site_id: String = _advice.get("site", "")
+	pointer.visible = hud.tip.visible and _advice.id == "send" and _state.sites[site_id].has("total") \
+		and _selection != ["site", site_id]
+	if pointer.visible:
+		var built: float = float(_state.sites[site_id].done) / _state.sites[site_id].total
+		pointer.position = buildings[site_id].position + Vector3.UP * (lerpf(0.7, 1.7, built) + sin(Time.get_ticks_msec() / 250.0) * 0.12)
 
 func _make_placing_view() -> void:
 	for kind in BUILDINGS:
