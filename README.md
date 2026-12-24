@@ -10,13 +10,11 @@ Un mundo en miniatura para Android e iPhone. La idea es devolver la vida a una i
 
 Con Godot 4.8, las plantillas web y Python 3, ejecuta `python3 tools/web_preview.py` desde la raíz y abre [Little Genesis](http://localhost:8080/). Consulta la [guía de configuración](docs/entorno.md#vista-web-local).
 
-## Abrir en Windows
+## Abrir en el editor
 
-1. Instala [Godot 4.8 Standard para Windows x86_64](https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip). Extrae el ZIP y abre el ejecutable. No necesitas .NET.
-2. Con la sesión de GitHub iniciada, [descarga esta versión de desarrollo](https://github.com/apergas/little-genesis/archive/refs/heads/develop.zip) y extrae la carpeta completa.
-3. En el gestor de proyectos de Godot pulsa **Importar**, selecciona el archivo `project.godot` y abre el proyecto. Pulsa **F5**.
-
-Para seguir desarrollando desde Windows, conviene clonar el repositorio en lugar de bajar el ZIP. Consulta la [guía de trabajo entre equipos](docs/entorno.md).
+1. Instala [Godot 4.8 Standard](https://godotengine.org/download/archive/4.8-stable/). No necesitas .NET.
+2. Clona el repositorio y cambia a develop. Consulta la [guía de entorno](docs/entorno.md).
+3. En el gestor de proyectos de Godot pulsa **Importar**, selecciona `project.godot` y abre el proyecto. Pulsa **F5**.
 
 ## Documentación
 
@@ -27,7 +25,8 @@ Para seguir desarrollando desde Windows, conviene clonar el repositorio en lugar
 | [Planes](docs/plans/README.md) | Entregas y comprobaciones |
 | [Archivo histórico](docs/legacy/README.md) | Documentos concluidos que ya no guían el desarrollo |
 | [Arte y rendimiento](docs/arte.md) | Estética low poly premium, Blender, presupuesto móvil y prueba de cámara |
-| [Entorno](docs/entorno.md) | Windows, Mac, Git, herramientas, pruebas y exportación |
+| [Entorno](docs/entorno.md) | Mac, Git, herramientas, pruebas y exportación |
+| [Mediciones](docs/mediciones.md) | Protocolo y resultados de rendimiento en dispositivos |
 | [Fases](docs/fases.md) | Secuencia de desarrollo y criterios para avanzar |
 
 El proyecto se puede abrir sin Blender, MCP, SDK móviles ni credenciales de IA. La isla se genera en Godot y la [vivienda de Blender](docs/results/f1-2.md) se incluye en formato GLB. Este repositorio contiene el proyecto fuente. Aún no se distribuyen aplicaciones instalables para móvil.
