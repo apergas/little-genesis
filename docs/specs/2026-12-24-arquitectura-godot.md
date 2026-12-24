@@ -1,6 +1,6 @@
 # Little Genesis · Arquitectura de Godot 4.8
 
-Borrador para revisión · [Especificación del juego](2026-12-24-little-genesis.md) · [Entorno](../entorno.md)
+Aprobada el 24 de diciembre de 2026 · [Especificación del juego](2026-12-24-little-genesis.md) · [Entorno](../entorno.md)
 
 ## 1. Decisión y alternativas
 

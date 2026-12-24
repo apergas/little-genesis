@@ -18,9 +18,9 @@ Para seguir desarrollando desde Windows, conviene clonar el repositorio en lugar
 
 | Documento | Contenido |
 |---|---|
-| [Especificación general](docs/specs/2026-12-24-little-genesis.md) | Borrador para revisión. Control humano por oficio, economía y progresión |
+| [Especificación general](docs/specs/2026-12-24-little-genesis.md) | Aprobada. Control humano por oficio, economía y progresión |
 | [Arquitectura Godot](docs/specs/2026-12-24-arquitectura-godot.md) | Escenas, carpetas, contratos, persistencia y pruebas |
-| [Diseño de juego](docs/diseno.md) | Experiencia, mecánicas, autonomía y límites del primer prototipo |
+| [Archivo histórico](docs/legacy/README.md) | Documentos concluidos que ya no guían el desarrollo |
 | [Arte y rendimiento](docs/arte.md) | Estética low poly premium, Blender, presupuesto móvil y prueba de cámara |
 | [Entorno](docs/entorno.md) | Windows, Mac, Git, herramientas, pruebas y exportación |
 | [Fases](docs/fases.md) | Secuencia de desarrollo y criterios para avanzar |

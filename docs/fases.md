@@ -2,7 +2,7 @@
 
 [Especificación del juego](specs/2026-12-24-little-genesis.md) · [Arquitectura](specs/2026-12-24-arquitectura-godot.md)
 
-Propuesta de alcance pendiente de aprobación. Cada fila delimita una entrega comprobable. El plan de implementación de cada bloque se escribirá después de validar el bloque anterior.
+Alcance aprobado el 24 de diciembre de 2026. Cada fila delimita una entrega comprobable. El plan de implementación de cada bloque se escribirá después de validar el bloque anterior.
 
 | Fase | Pregunta que debe resolver | Estado |
 |---|---|---|

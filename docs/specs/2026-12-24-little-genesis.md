@@ -1,6 +1,6 @@
 # Little Genesis · Especificación de juego
 
-24 de diciembre de 2026 · Borrador para revisión · [Arquitectura Godot](2026-12-24-arquitectura-godot.md) · [Fases](../fases.md)
+24 de diciembre de 2026 · Aprobada el 24 de diciembre de 2026 · [Arquitectura Godot](2026-12-24-arquitectura-godot.md) · [Fases](../fases.md)
 
 ## 1. Qué se juega
 
