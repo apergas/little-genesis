@@ -7,3 +7,4 @@
 | [F1.1](../legacy/plans/2026-12-24-f1-1-camera.md) | Escenas independientes y cámara orbital | [Completado](../results/f1-1.md) |
 | [F1.2](../legacy/plans/2026-12-24-f1-2-house.md) | Vivienda low poly y herramientas | [Completado](../results/f1-2.md) |
 | [F1.3](../legacy/plans/2026-12-24-f1-3-pine.md) | Pinar compartido | [Completado](../results/f1-3.md) |
+| [F1.4](../legacy/plans/2026-12-24-f1-4-coast.md) | Litoral y camino | [Completado](../results/f1-4.md) |

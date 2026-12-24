@@ -1,10 +1,10 @@
 # Little Genesis
 
-![Escena de F1.3 en Godot](docs/results/f1-3-escritorio.png)
+![Escena de F1.4 en Godot](docs/results/f1-4-escritorio.png)
 
 Un mundo en miniatura para Android e iPhone. La idea es devolver la vida a una isla y acompañar a una pequeña comunidad mientras aprende a vivir en ella.
 
-**F1.3 · Pinar y vivienda en Godot 4.8 Standard.** La primera escena muestra una isla 3D con [siete pinos](docs/results/f1-3.md), agua y una casa. Arrastra para girar la cámara. Usa la rueda del ratón o el gesto de pellizco para cambiar el zoom. Pulsa **Recentrar** para recuperar el encuadre inicial. Es una prueba visual. La construcción, los oficios controlados por el jugador y la economía están pendientes.
+**F1.4 · [Litoral y camino](docs/results/f1-4.md) en Godot 4.8 Standard.** La primera escena muestra una isla 3D con [siete pinos](docs/results/f1-3.md), agua y una casa. Arrastra para girar la cámara. Usa la rueda del ratón o el gesto de pellizco para cambiar el zoom. Pulsa **Recentrar** para recuperar el encuadre inicial. Es una prueba visual. La construcción, los oficios controlados por el jugador y la economía están pendientes.
 
 ## Abrir en Windows
 

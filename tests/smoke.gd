@@ -26,6 +26,16 @@ func _initialize() -> void:
 		root.add_child(instance)
 		await process_frame
 		if path == "res://game/world/island.tscn":
+			var sea := instance.get_node_or_null("Sea") as MeshInstance3D
+			var path_node := instance.get_node_or_null("Path")
+			if sea == null or sea.mesh.get_faces().size() != 17 * 6 or not instance.has_node("Glints"):
+				push_error("Missing shore strips or glints")
+				quit(1)
+				return
+			if path_node == null or path_node.get_child_count() != 6:
+				push_error("Missing stepping stones")
+				quit(1)
+				return
 			if not instance.has_node("House"):
 				push_error("Island does not contain its house")
 				quit(1)
