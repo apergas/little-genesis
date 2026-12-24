@@ -9,3 +9,4 @@ Al cerrar cada plan, revisar su vigencia, mover con Git los archivos retirados a
 | F0 | [Resumen de diseño](specs/diseno.md) | Sustituido por la [especificación aprobada](../specs/2026-12-24-little-genesis.md) |
 | F1 | [Plan F1.1](plans/2026-12-24-f1-1-camera.md) | Ejecución cerrada. Consultar [resultados y criterios pendientes](../results/f1-1.md) |
 | F1 | [Plan F1.2](plans/2026-12-24-f1-2-house.md) | Ejecución cerrada. Consultar [modelo y resultados](../results/f1-2.md) |
+| F1 | [Plan F1.3](plans/2026-12-24-f1-3-pine.md) | Ejecución cerrada. Consultar [pinar y mediciones](../results/f1-3.md) |
