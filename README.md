@@ -4,7 +4,7 @@
 
 Un mundo en miniatura para Android e iPhone. La idea es devolver la vida a una isla y acompañar a una pequeña comunidad mientras aprende a vivir en ella.
 
-**F0 · Proyecto inicial de Godot 4.8 Standard.** La primera escena muestra una isla 3D con árboles, agua y una casa. Arrastra para girar la cámara y usa la rueda del ratón para acercarte. Es una prueba visual. La construcción, los habitantes autónomos y la economía están pendientes.
+**F0 · Proyecto inicial de Godot 4.8 Standard.** La primera escena muestra una isla 3D con árboles, agua y una casa. Arrastra para girar la cámara y usa la rueda del ratón para acercarte. Es una prueba visual. La construcción, los oficios controlados por el jugador y la economía están pendientes.
 
 ## Abrir en Windows
 
@@ -18,8 +18,10 @@ Para seguir desarrollando desde Windows, conviene clonar el repositorio en lugar
 
 | Documento | Contenido |
 |---|---|
-| [Diseño de juego](docs/diseno.md) | Experiencia, mecánicas, autonomía y límites del primer prototipo |
-| [Arte y rendimiento](docs/arte.md) | Estéticas candidatas, Blender, presupuesto móvil y prueba de cámara |
+| [Especificación general](docs/specs/2026-12-24-little-genesis.md) | Aprobada. Control humano por oficio, economía y progresión |
+| [Arquitectura Godot](docs/specs/2026-12-24-arquitectura-godot.md) | Escenas, carpetas, contratos, persistencia y pruebas |
+| [Archivo histórico](docs/legacy/README.md) | Documentos concluidos que ya no guían el desarrollo |
+| [Arte y rendimiento](docs/arte.md) | Estética low poly premium, Blender, presupuesto móvil y prueba de cámara |
 | [Entorno](docs/entorno.md) | Windows, Mac, Git, herramientas, pruebas y exportación |
 | [Fases](docs/fases.md) | Secuencia de desarrollo y criterios para avanzar |
 
