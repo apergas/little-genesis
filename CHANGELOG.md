@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+## 0.2.0 (2026-12-24)
+
+Primera partida que se puede jugar, comprobada en Mac y en la vista web local. Falta probarla en un teléfono. Todavía no se guarda el progreso.
+
 - Primera partida jugable. Asigna personas a frutos, bosque o roca, confirma y observa cómo trabajan y entregan en la hoguera.
 - Saldos de comida, madera y piedra, personas libres, día en curso, pausa y velocidades ×1 y ×2.
 - Ficha con plazas, duración del viaje y próxima entrega. Tocar a una persona muestra su tarea y su carga.
