@@ -26,12 +26,12 @@ Con Godot 4.8, las plantillas web y Python 3, ejecuta `python3 tools/web_preview
 | [Arquitectura Godot](docs/specs/2026-12-24-arquitectura-godot.md) | Escenas, carpetas, contratos, persistencia y pruebas |
 | [Planes](docs/plans/README.md) | Entregas y comprobaciones |
 | [Archivo histórico](docs/legacy/README.md) | Documentos concluidos que ya no guían el desarrollo |
-| [Arte y rendimiento](docs/arte.md) | Estética low poly premium, Blender, presupuesto móvil y prueba de cámara |
+| [Arte y rendimiento](docs/arte.md) | Estética de formas suaves, Blender, presupuesto móvil y prueba de cámara |
 | [Entorno](docs/entorno.md) | Mac, Git, herramientas, pruebas y exportación |
 | [Mediciones](docs/mediciones.md) | Protocolo y resultados de rendimiento en dispositivos |
 | [Fases](docs/fases.md) | Secuencia de desarrollo y criterios para avanzar |
 
-El proyecto se puede abrir sin Blender, MCP, SDK móviles ni credenciales de IA. La isla se genera en Godot y la [vivienda de Blender](docs/results/f1-2.md) se incluye en formato GLB. Este repositorio contiene el proyecto fuente. Aún no se distribuyen aplicaciones instalables para móvil.
+El proyecto se puede abrir sin Blender, MCP, SDK móviles ni credenciales de IA. Los [modelos de Blender](docs/arte.md) se incluyen en formato GLB. Este repositorio contiene el proyecto fuente. Aún no se distribuyen aplicaciones instalables para móvil.
 
 ## Ramas y versiones
 

@@ -24,8 +24,7 @@ Con Godot en el PATH como godot, desde la raíz:
 godot --headless --editor --import --path .
 godot --headless --path . --script res://tests/smoke.gd
 godot --headless --path . --script res://tests/unit/orbit_camera_test.gd
-godot --headless --path . --script res://tests/house_test.gd
-godot --headless --path . --script res://tests/pine_test.gd
+godot --headless --path . --script res://tests/models_test.gd
 godot --headless --path . --script res://tests/worker_test.gd
 godot --headless --path . --script res://tests/selection_test.gd
 godot --headless --path . --script res://tests/unit/simulation_test.gd
@@ -39,17 +38,17 @@ Para abrir el juego desde el editor basta F5.
 
 ## Blender y Godot en macOS
 
-En el Mac de desarrollo se instalaron Blender 5.3.1 y Godot 4.8 bajo ~/Applications. El [original editable](../art_source/house/house.blend) se exporta como [GLB](../game/buildings/house/house.glb) sin cámaras ni luces. Para regenerar los dos archivos desde cero, usar estos comandos desde la raíz en una copia de trabajo sin cambios manuales pendientes. El generador sobrescribe ambos archivos.
+En el Mac de desarrollo se instalaron Blender 5.3.1 y Godot 4.8 bajo ~/Applications. El [generador](../art_source/village/generate.py) crea todos los modelos del juego en formato GLB, sin cámaras ni luces. Usar estos comandos desde la raíz en una copia de trabajo sin cambios pendientes, porque sobrescribe los GLB.
 
 ```sh
-~/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python art_source/house/generate.py
+~/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python art_source/village/generate.py
 ~/Applications/Godot.app/Contents/MacOS/Godot --headless --editor --import --path .
 python3 -m unittest discover -s tools
 ```
 
 ## MCP local opcional
 
-El [puente del proyecto](../tools/editor_mcp.py) es un proceso stdio de Python 3, sin dependencias externas. Ofrece blender_info, inspect_house, godot_import y godot_validate. Solo admite operaciones fijas sin parámetros. La importación actualiza la caché y las pruebas ejecutan código del proyecto. Revisar el repositorio antes de confiar en él. No ofrece control interactivo del editor ni requiere instalar complementos de terceros.
+El [puente del proyecto](../tools/editor_mcp.py) es un proceso stdio de Python 3, sin dependencias externas. Ofrece blender_info, godot_import y godot_validate. Solo admite operaciones fijas sin parámetros. La importación actualiza la caché y las pruebas ejecutan código del proyecto. Revisar el repositorio antes de confiar en él. No ofrece control interactivo del editor ni requiere instalar complementos de terceros.
 
 En este Mac hay una configuración local ignorada por Git. En otro equipo, dentro de .codex/config.toml del repositorio, adaptar estas rutas absolutas y abrir Little Genesis en Codex como proyecto de confianza solo después de revisarlo. El puente busca Blender y Godot en ~/Applications y después en el PATH.
 

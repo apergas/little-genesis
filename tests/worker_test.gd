@@ -29,6 +29,8 @@ func _initialize() -> void:
 	worker.present(person(a), person(b), 0.5)
 	check(worker.position.distance_to(start.lerp(end, 0.5)) < 0.03, "Interpolate the step")
 	check(worker.axe.visible and not worker.log_mesh.visible, "Walk with the axe")
+	worker.present(person(a, {"site": "fruit"}), person(b, {"site": "fruit"}), 0.5)
+	check(not worker.axe.visible, "Gather berries without the axe")
 	var loaded := {"cargo": 2, "resource": "wood"}
 	worker.present(person(b, loaded), person(a), 0.5)
 	check(worker.log_mesh.visible and not worker.axe.visible, "Carry the log until arrival")

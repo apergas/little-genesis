@@ -4,6 +4,7 @@ extends Node3D
 const GameSession := preload("res://game/session/game_session.gd")
 const Simulation := preload("res://simulation/simulation.gd")
 const Grid := preload("res://game/world/grid.gd")
+const Island := preload("res://game/world/island.gd")
 const OrbitCamera := preload("res://game/world/orbit_camera/orbit_camera.gd")
 const Hud := preload("res://game/ui/hud/hud.gd")
 const Worker := preload("res://game/worker/worker.gd")
@@ -12,6 +13,7 @@ const Shelter := preload("res://game/buildings/shelter/shelter.gd")
 const SHELTER_SCENE := preload("res://game/buildings/shelter/shelter.tscn")
 const PERSON_SCALE := 0.75
 
+@onready var island := $Island as Island
 @onready var marker := $Marker as MeshInstance3D
 @onready var camera := $OrbitCamera as OrbitCamera
 @onready var hud := $HUD as Hud
@@ -110,10 +112,13 @@ func _sync_buildings() -> void:
 			present[site_id] = float(_state.sites[site_id].done) / _state.sites[site_id].total
 	for site_id: String in _state.buildings:
 		present[site_id] = 1.0
+	var removed := false
 	for site_id: String in buildings.keys():
 		if not present.has(site_id):
 			buildings[site_id].queue_free()
 			buildings.erase(site_id)
+			removed = true
+	var changed := present.size() != buildings.size()
 	for site_id: String in present:
 		if not buildings.has(site_id):
 			var place: Dictionary = _state.sites.get(site_id, _state.buildings.get(site_id))
@@ -123,6 +128,11 @@ func _sync_buildings() -> void:
 			shelter.face(place.cell, place.access)
 			buildings[site_id] = shelter
 		buildings[site_id].show_progress(present[site_id])
+	if changed or removed:
+		var cells: Array[Vector2i] = []
+		for site_id in buildings:
+			cells.append(_state.sites.get(site_id, _state.buildings.get(site_id)).cell)
+		island.clear_plots(cells)
 
 func _present() -> void:
 	for i in workers.size():
@@ -229,7 +239,7 @@ func _assign(site_id: String, count: int) -> void:
 
 func _reduce_motion(enabled: bool) -> void:
 	_reduced_motion = enabled
-	$Island/Sea.material_override.set_shader_parameter("motion", 0.0 if enabled else 1.0)
+	island.reduced_motion = enabled
 	for worker in workers:
 		worker.reduced_motion = enabled
 

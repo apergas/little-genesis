@@ -1,15 +1,19 @@
 # Dirección artística y rendimiento
 
-## A · Low poly premium
+## Formas suaves
 
-[Imagen conceptual elegida](specs/referencia-a.png) · [Captura real de F0](isla.png)
+[Isla actual](results/aspecto-isla.png) · [De cerca](results/aspecto-isla-cerca.png) · [Comparación y coste](results/aspecto-suave.md)
 
-Usar planos facetados de color, pinos escalonados, tejados naranja, paredes crema, praderas luminosas y agua turquesa con espuma clara. Reservar el mayor contraste para manos, herramientas, puertas y cargas. Mantener sombras legibles, bordes claros entre parcelas y siluetas distintas al rotar. Usar pequeños detalles como macetas o faroles en los puntos de interés.
+Decisión del usuario del 24 de diciembre de 2026. Sustituye a la dirección A, low poly premium, de la que se conservan la paleta y el encuadre de la [imagen conceptual](specs/referencia-a.png).
+
+Usar volúmenes redondeados sin caras planas visibles, bordes biselados, pinos de pisos ondulados, tejados naranja, paredes crema, praderas luminosas y agua turquesa con espuma clara. Reservar el mayor contraste para manos, herramientas, puertas y cargas. Mantener sombras legibles, bordes claros entre parcelas y siluetas distintas al rotar. Usar pequeños detalles como macetas o faroles en los puntos de interés.
 
 Comparar en pantalla de teléfono el encuadre general y el acercamiento de un trabajador. Desde lejos debe distinguirse qué está haciendo. Al acercarse deben verse la herramienta y la carga. El concepto orienta el estilo, sin exigir el coste de representar cada teja o brizna de trigo. Las alternativas de maqueta artesanal, cartoon y fantasía medieval quedan archivadas.
 
 ## Producción
 
+- Generar todos los modelos con [un único programa](../art_source/village/generate.py) de Blender. El color y el sombreado de los rincones se guardan en los vértices y todos comparten el material de game/world/look.gd. No editar los GLB a mano, porque el generador los sobrescribe.
+- Respetar el límite de triángulos por modelo que comprueba tests/models_test.gd.
 - Usar generación de imágenes para explorar composición, paleta, iconos y materiales. Conservar referencias y procedencia de los recursos que se incorporen.
 - Modelar por módulos en Blender. Trabajar en metros, colocar el origen en la base y comprobar escala, orientación y animaciones al exportar a GLB. Guardar originales fuera de las carpetas de importación del juego o excluirlos mediante .gdignore.
 - Priorizar animaciones legibles de caminar, talar, transportar y construir. Mostrar las obras por etapas y conservar el mismo emplazamiento al terminar.
