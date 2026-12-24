@@ -13,7 +13,7 @@ TOOLS = {
     "blender_info": "Report the installed Blender version.",
     "inspect_house": "Inspect the project's Blender house source.",
     "godot_import": "Import the project's assets using headless Godot.",
-    "godot_validate": "Run the headless smoke, orbit camera and available house, pine, worker and selection tests.",
+    "godot_validate": "Run the headless smoke, orbit camera, simulation and session tests plus available house, pine, worker and selection tests.",
 }
 INSPECT = """import bpy, json
 meshes = [o for o in bpy.data.objects if o.type == 'MESH']
@@ -61,6 +61,7 @@ def run_tool(name):
             tests.append("tests/worker_test.gd")
         if (ROOT / "tests/selection_test.gd").is_file():
             tests.append("tests/selection_test.gd")
+        tests += ["tests/unit/simulation_test.gd", "tests/unit/game_session_test.gd"]
         return "\n".join(run_command(base + ["--script", test], check_godot=True)
                          for test in tests)
     else:

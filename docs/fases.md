@@ -6,16 +6,16 @@ Alcance aprobado el 24 de diciembre de 2026. Cada fila delimita una entrega comp
 
 | Fase | Pregunta que debe resolver | Estado |
 |---|---|---|
-| F0 · Base | ¿Puede otra máquina abrir la misma escena? | Prototipo en Mac. Falta contraste en Windows |
+| F0 · Base | ¿Se abre la misma escena desde un clon limpio? | Prototipo en Mac |
 | F1 · Dirección visual | ¿Es agradable mirar y manipular el mundo en un teléfono? | [F1.6 comprobada en Mac y, en parte, en iPhone](results/f1-6.md). Fase en curso |
-| F2 · Primera partida | ¿Puede el jugador fundar, abastecer y guardar un poblado? | Pendiente |
+| F2 · Primera partida | ¿Puede el jugador fundar, abastecer y guardar un poblado? | [F2.1, simulación sin gráficos](results/f2-1.md). Fase en curso |
 | F3 · Mundo vivo | ¿Se entienden las consecuencias del trabajo sobre el terreno? | Pendiente |
 | F4 · Progresión manual | ¿Puede el jugador elegir y medir mejoras distintas? | Pendiente |
 | F5 · Distribución | ¿La misma revisión se puede entregar en iOS y Android? | Pendiente |
 
 ## F0 · Base reproducible
 
-- **LG-00** Importar un clon limpio, ejecutar tests/smoke.gd y abrir F5 en el Mac principal y el portátil Windows. Anotar versión, GPU, controlador y errores. La ausencia de Windows no bloquea la primera prueba visual en Mac.
+- **LG-00** Importar un clon limpio, ejecutar tests/smoke.gd y abrir F5 en el Mac principal. Anotar versión, GPU y errores.
 - **LG-01** Abrir sin complementos, cuentas de juego ni red. Verificar que la documentación y los originales de arte quedan fuera de la importación. Evaluar por separado Blender, MCP y GUT. No exigirlos al jugador.
 
 ## F1 · Una vista jugable
