@@ -4,4 +4,4 @@
 
 | Plan | Objetivo | Estado |
 |---|---|---|
-| [F1.1](../legacy/f1/2026-12-24-f1-1-camera.md) | Escenas independientes y cámara orbital | [Completado](../results/f1-1.md) |
+| [F1.1](../legacy/plans/2026-12-24-f1-1-camera.md) | Escenas independientes y cámara orbital | [Completado](../results/f1-1.md) |
