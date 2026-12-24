@@ -12,6 +12,13 @@ signal cancel_requested(site_id: String, refund: Dictionary)
 signal people_requested()
 signal invite_requested()
 signal close_requested()
+signal goal_requested()
+signal game_requested()
+signal save_requested()
+## Asks for the confirmation card of "new" or "previous".
+signal change_requested(change: String)
+signal new_game_requested()
+signal previous_requested()
 signal motion_reduced(enabled: bool)
 
 const MAX_WIDTH := 520.0
@@ -36,6 +43,12 @@ const REASONS := {
 	"community_full": "La comunidad ha llegado a diez personas.",
 	"no_housing": "Falta una plaza libre. Construye un refugio.",
 	"missing_rations": "Ayer faltó comida. Podrás invitar tras un día con raciones para todos.",
+}
+
+const SAVE_PROBLEMS := {
+	"write_failed": "No se ha podido guardar. Libera espacio y pulsa Guardar ahora.",
+	"future": "La partida guardada es de una versión más nueva. Actualiza el juego para abrirla. Lo que juegues ahora no se guardará.",
+	"off": "Esta partida no se guarda.",
 }
 
 @onready var root := $Root as Control
@@ -73,12 +86,19 @@ const REASONS := {
 @onready var fruit := $Root/Bottom/Jobs/Fruit as Button
 @onready var forest := $Root/Bottom/Jobs/Forest as Button
 @onready var rock := $Root/Bottom/Jobs/Rock as Button
-@onready var reduce := $Root/Bottom/Reduce as CheckButton
+@onready var options := $Root/Bottom/Options as Control
+@onready var goal := $Root/Bottom/Options/Goal as Button
+@onready var game := $Root/Bottom/Options/Game as Button
+@onready var menu := $Root/Bottom/Card/Column/Menu as Control
+@onready var reduce := $Root/Bottom/Card/Column/Menu/Reduce as CheckButton
+@onready var new_game := $Root/Bottom/Card/Column/Menu/Games/New as Button
+@onready var previous := $Root/Bottom/Card/Column/Menu/Games/Previous as Button
 
 var _report := {}
 var _farms: Array[String] = []
 var _wanted := 0
-## What the action buttons answer to: "", "placing", "work", "cancelling" or "people".
+## What the action buttons answer to: "", "placing", "work", "cancelling", "people",
+## "goal", "game", "new", "previous" or "welcome".
 var _mode := ""
 var _notice_left := 0.0
 
@@ -99,6 +119,10 @@ func _ready() -> void:
 	shelter_kind.pressed.connect(kind_requested.emit.bind("shelter"))
 	farm_kind.pressed.connect(kind_requested.emit.bind("farm"))
 	farm.pressed.connect(_open_next_farm)
+	goal.pressed.connect(goal_requested.emit)
+	game.pressed.connect(game_requested.emit)
+	new_game.pressed.connect(change_requested.emit.bind("new"))
+	previous.pressed.connect(change_requested.emit.bind("previous"))
 	people_button.pressed.connect(people_requested.emit)
 	layout()
 
@@ -130,6 +154,7 @@ func show_state(state: Dictionary, speed: int, steps_per_day: int) -> void:
 	stone.text = "Piedra %d" % state.stock.stone
 	people.text = "Libres %d/%d" % [state.population.free, state.villagers.size()]
 	people_button.text = "Habitantes %d/%d" % [state.villagers.size(), state.housing]
+	goal.text = "Objetivo logrado" if state.goal_reached else "Objetivo %d/%d" % [state.goal_streak, state.goal_days]
 	day.text = "Día %d" % (floori(state.step / float(steps_per_day)) + 1)
 	pause.set_pressed_no_signal(speed == 0)
 	normal.set_pressed_no_signal(speed == 1)
@@ -232,6 +257,49 @@ func show_community(report: Dictionary) -> void:
 	info.text = "\n".join(lines)
 	_open("people", false, "Invitar", "Cerrar", not report.reason.is_empty())
 
+func show_goal(report: Dictionary) -> void:
+	_report = {}
+	title.text = "Objetivo · Una comunidad estable"
+	var lines: Array[String] = [
+		"Personas: %d de %d." % [mini(report.people, report.needed_people), report.needed_people],
+		"Granja construida: %s." % ("sí" if report.farm else "no"),
+		"Días seguidos sin hambre: %d de %d." % [report.streak, report.needed_days]]
+	if report.reached:
+		lines.append("Conseguido. Puedes seguir jugando.")
+	elif report.streak == 0:
+		lines.append("Los días cuentan al cumplir lo demás.")
+	info.text = "\n".join(lines)
+	_open("goal", false, "", "Cerrar")
+
+## Saving is automatic. The button is for a second try or for peace of mind.
+func show_game(problem: String, has_previous: bool) -> void:
+	_report = {}
+	title.text = "Partida"
+	info.text = "Se guarda sola en este dispositivo." if problem.is_empty() else SAVE_PROBLEMS[problem]
+	previous.visible = has_previous
+	_open("game", false, "Guardar ahora", "Cerrar", problem in ["future", "off"])
+
+func show_change(change: String) -> void:
+	_report = {}
+	if change == "new":
+		title.text = "¿Empezar otra partida?"
+		info.text = "La partida actual se conserva como anterior y sustituye a la que hubiera."
+		_open("new", false, "Empezar otra", "Volver")
+	else:
+		title.text = "¿Ir a la partida anterior?"
+		info.text = "La partida actual ocupa su lugar. Podrás volver a ella."
+		_open("previous", false, "Cambiar", "Volver")
+
+func show_welcome(state: Dictionary, steps_per_day: int, recovered: bool) -> void:
+	_report = {}
+	title.text = "Little Genesis"
+	var lines: Array[String] = ["Tu isla te espera en el día %d, con %d personas." % [
+		floori(state.step / float(steps_per_day)) + 1, state.villagers.size()]]
+	if recovered:
+		lines.append("La última copia estaba dañada. Se ha recuperado la anterior.")
+	info.text = "\n".join(lines)
+	_open("welcome", false, "Continuar", "Nueva partida")
+
 func show_text(heading: String, body: String) -> void:
 	_report = {}
 	title.text = heading
@@ -241,8 +309,9 @@ func show_text(heading: String, body: String) -> void:
 func _open(mode: String, with_draft: bool, primary_text := "", secondary_text := "", blocked := false) -> void:
 	_mode = mode
 	kinds.visible = mode == "placing"
+	menu.visible = mode == "game"
 	# The map has to stay in sight to choose a plot.
-	_show_menu(mode != "placing")
+	_show_menu(mode not in ["placing", "game", "new", "previous", "welcome"])
 	draft.visible = with_draft
 	actions.visible = not secondary_text.is_empty()
 	primary.visible = not primary_text.is_empty()
@@ -251,7 +320,7 @@ func _open(mode: String, with_draft: bool, primary_text := "", secondary_text :=
 	secondary.text = secondary_text
 	card.visible = true
 	# The card needs the room on a phone.
-	reduce.visible = false
+	options.visible = false
 	if with_draft:
 		_refresh_draft()
 
@@ -264,7 +333,12 @@ func _act(accepted: bool) -> void:
 		["work", false], ["cancelling", false]:
 			_mode = "cancelling" if _mode == "work" else "work"
 			_show_work()
-		["placing", false], ["people", false]: close_requested.emit()
+		["game", true]: save_requested.emit()
+		["new", true]: new_game_requested.emit()
+		["previous", true]: previous_requested.emit()
+		["new", false], ["previous", false]: game_requested.emit()
+		["welcome", false]: change_requested.emit("new")
+		["placing", false], ["people", false], ["goal", false], ["game", false], ["welcome", true]: close_requested.emit()
 
 func _amounts(goods: Dictionary) -> String:
 	var parts: Array[String] = []
@@ -300,7 +374,7 @@ func _show_menu(shown: bool) -> void:
 func close_card() -> void:
 	_show_menu(true)
 	card.visible = false
-	reduce.visible = true
+	options.visible = true
 	_mode = ""
 	_report = {}
 

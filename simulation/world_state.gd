@@ -4,6 +4,8 @@ extends RefCounted
 const INITIAL_FOOD := 8
 const FOUNDERS := 2
 const MAX_PEOPLE := 10
+## Closes in a row that complete the first goal.
+const GOAL_DAYS := 3
 const NO_CELL := Vector2i(-1, -1)
 ## . grass, F fertile land, H hearth, ~ water, B berries, T forest, R rock.
 ## Only grass, fertile land and hearth can be walked.
@@ -43,6 +45,9 @@ class Villager extends RefCounted:
 var step := 0
 var revision := 0
 var missing_rations := 0
+## Days in a row that met the first goal.
+var goal_streak := 0
+var goal_reached := false
 var depot := Vector2i.ZERO
 var walkable: Dictionary[Vector2i, bool] = {}
 ## Land for farms, also under the ones already built.
@@ -132,7 +137,8 @@ func snapshot() -> Dictionary:
 			for resource: String in sites[site_id].cost:
 				reserved[resource] = reserved.get(resource, 0) + sites[site_id].cost[resource]
 	return {
-		"step": step, "revision": revision, "missing_rations": missing_rations, "depot": depot,
+		"step": step, "revision": revision, "missing_rations": missing_rations,
+		"goal_streak": goal_streak, "goal_reached": goal_reached, "goal_days": GOAL_DAYS, "depot": depot,
 		"stock": stock.duplicate(), "reserved": reserved, "buildings": buildings.duplicate(true),
 		"population": population, "housing": housing(), "sites": places, "villagers": people,
 	}

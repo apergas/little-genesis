@@ -22,7 +22,7 @@ setInterval(async () => {
 
 def snapshot():
     paths = [ROOT / 'project.godot', ROOT / 'export_presets.cfg']
-    for folder in ('main', 'game', 'simulation'):
+    for folder in ('main', 'game', 'simulation', 'persistence'):
         paths.extend((ROOT / folder).rglob('*'))
     return sorted((str(p), p.stat().st_mtime_ns) for p in paths if p.is_file())
 
