@@ -1,58 +1,18 @@
-extends Node3D
+extends "res://game/world/geometry.gd"
 
-var camera: Camera3D
-var yaw := 0.65
-var pitch := 0.62
-var zoom := 19.0
-var dragging := false
-var touches := {}
+const HOUSE := preload("res://game/buildings/house/house.tscn")
 var rng := RandomNumberGenerator.new()
-var world := Node3D.new()
 
 func _ready() -> void:
 	rng.seed = 4207
-	add_child(world)
 	make_environment()
 	make_water()
 	make_island()
-	make_house()
+	var house := HOUSE.instantiate() as Node3D
+	house.position = Vector3(0.5, 1.19, 0.2)
+	add_child(house)
 	make_trees()
 	make_details()
-	camera = Camera3D.new()
-	add_child(camera)
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.current = true
-	get_viewport().size_changed.connect(update_camera)
-	update_camera()
-	make_caption()
-
-func material(color: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = color
-	m.roughness = 0.88
-	return m
-
-func shape(mesh: Mesh, pos: Vector3, color: Color, parent: Node3D = null) -> MeshInstance3D:
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.material_override = material(color)
-	(parent if parent != null else world).add_child(node)
-	node.position = pos
-	return node
-
-func box(pos: Vector3, dimensions: Vector3, color: Color, parent: Node3D = null) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = dimensions
-	return shape(mesh, pos, color, parent)
-
-func cone(pos: Vector3, bottom: float, top: float, height: float, color: Color, parent: Node3D = null, sides := 7) -> MeshInstance3D:
-	var mesh := CylinderMesh.new()
-	mesh.bottom_radius = bottom
-	mesh.top_radius = top
-	mesh.height = height
-	mesh.radial_segments = sides
-	mesh.rings = 1
-	return shape(mesh, pos, color, parent)
 
 func rock(pos: Vector3, scale_value: Vector3, color: Color) -> void:
 	var mesh := SphereMesh.new()
@@ -125,7 +85,7 @@ func make_island() -> void:
 	mat.vertex_color_use_as_albedo = true
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	land.material_override = mat
-	world.add_child(land)
+	add_child(land)
 	for i in range(24):
 		var a := TAU * i / 24
 		rock(Vector3(cos(a)*5.8, -0.35, sin(a)*4.75), Vector3(0.38, rng.randf_range(0.25, 0.55), 0.38), Color("#89745f"))
@@ -135,21 +95,6 @@ func add_triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, color: Co
 	st.add_vertex(a)
 	st.add_vertex(b)
 	st.add_vertex(c)
-
-func make_house() -> void:
-	var home := Node3D.new()
-	world.add_child(home)
-	home.position = Vector3(0.5, 1.19, 0.2)
-	box(Vector3(0, 0.12, 0), Vector3(2.4, 0.24, 2.1), Color("#aa8c68"), home)
-	box(Vector3(0, 0.91, 0), Vector3(2.15, 1.45, 1.8), Color("#f0d7a2"), home)
-	for side in [-1, 1]:
-		var roof := box(Vector3(side*0.62, 1.94, 0), Vector3(1.53, 0.16, 2.2), Color("#db7038"), home)
-		roof.rotation.z = -side * 0.48
-	box(Vector3(0.65, 2.13, -0.45), Vector3(0.32, 0.85, 0.34), Color("#a65d40"), home)
-	box(Vector3(0, 0.68, 0.917), Vector3(0.52, 1.05, 0.08), Color("#795035"), home)
-	for x in [-0.75, 0.75]:
-		box(Vector3(x, 1.05, 0.93), Vector3(0.43, 0.48, 0.08), Color("#80583a"), home)
-		box(Vector3(x, 1.05, 0.98), Vector3(0.32, 0.35, 0.05), Color("#8cc9c1"), home)
 
 func make_trees() -> void:
 	for p in [Vector3(-3.2,0,-1.7), Vector3(-2.2,0,-2.8), Vector3(0,0,-3.1), Vector3(2.4,0,-2.3), Vector3(3.6,0,-0.6), Vector3(-3.5,0,0.6), Vector3(3.3,0,1.8)]:
@@ -168,47 +113,3 @@ func make_details() -> void:
 		var z := rng.randf_range(-2.5, 2.5)
 		if abs(x-0.5) < 1.5 and abs(z-0.2) < 1.4: continue
 		cone(Vector3(x, 1.24, z), 0.075, 0.035, 0.13, Color("#f4cd69"), null, 5)
-
-func update_camera() -> void:
-	if not is_instance_valid(camera): return
-	var aspect := get_viewport().get_visible_rect().size
-	var portrait := maxf(1.0, aspect.y / maxf(aspect.x, 1.0))
-	camera.size = zoom * portrait
-	var target := Vector3(0, 0.55, 0)
-	camera.position = target + Vector3(sin(yaw)*cos(pitch), sin(pitch), cos(yaw)*cos(pitch))*30
-	camera.look_at(target, Vector3.UP)
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT: dragging = event.pressed
-		if event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP: zoom = maxf(11, zoom-1)
-		if event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN: zoom = minf(30, zoom+1)
-		update_camera()
-	elif event is InputEventMouseMotion and dragging:
-		rotate_camera(event.relative)
-	elif event is InputEventScreenTouch:
-		if event.pressed: touches[event.index] = true
-		else: touches.erase(event.index)
-	elif event is InputEventScreenDrag:
-		if touches.size() == 1: rotate_camera(event.relative)
-	elif event is InputEventMagnifyGesture:
-		zoom = clampf(zoom / event.factor, 11, 30)
-		update_camera()
-
-func rotate_camera(delta: Vector2) -> void:
-	yaw -= delta.x * 0.007
-	pitch = clampf(pitch + delta.y * 0.005, 0.3, 1.22)
-	update_camera()
-
-func make_caption() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	var label := Label.new()
-	label.text = "LITTLE GENESIS"
-	label.position = Vector2(22, 16)
-	label.add_theme_font_size_override("font_size", 22)
-	label.add_theme_color_override("font_color", Color("#f5e4bd"))
-	label.add_theme_color_override("font_shadow_color", Color("#244651"))
-	label.add_theme_constant_override("shadow_offset_y", 2)
-	layer.add_child(label)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE

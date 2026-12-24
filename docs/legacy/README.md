@@ -7,3 +7,4 @@ Al cerrar cada plan, revisar su vigencia, mover con Git los archivos retirados a
 | Fase | Documento | Motivo |
 |---|---|---|
 | F0 | [Resumen de diseño](f0/diseno.md) | Sustituido por la [especificación aprobada](../specs/2026-12-24-little-genesis.md) |
+| F1 | [Plan F1.1](f1/2026-12-24-f1-1-camera.md) | Ejecución cerrada. Consultar [resultados y criterios pendientes](../results/f1-1.md) |
