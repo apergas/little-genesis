@@ -21,7 +21,7 @@ Alcance aprobado el 24 de diciembre de 2026. Cada fila delimita una entrega comp
 ## F1 · Una vista jugable
 
 - **LG-10** Descomponer la maqueta sin perder el arranque. Verificar LG-AR01. Registrar desde el mismo encuadre la imagen F0, el concepto A y el primer render real. Comprobar siluetas de vivienda, pino y trabajador a escala de teléfono.
-- **LG-11** En vista vertical, girar, hacer zoom, recobrar encuadre y seleccionar un objeto sin que un arrastre confirme una acción. Verificar áreas seguras, texto legible y reducción de movimiento.
+- **LG-11** En vista vertical, girar, hacer zoom, recobrar encuadre y seleccionar un objeto sin que un arrastre confirme una acción. Verificar áreas seguras y texto legible.
 - **LG-12** Una animación de prueba debe mostrar la ida de un trabajador, tala y vuelta con carga tras una acción del jugador. Sin economía simulada aún. Comparar agua, sombras y vegetación activadas y desactivadas.
 - **LG-13** Medir una sesión en un iPhone y un Android identificados. Registrar tiempos por fotograma y consumo observado. Si falta un dispositivo, conservar el resultado pendiente y no atribuirlo al simulador. Antes de producir más modelos, revisar captura y coste.
 

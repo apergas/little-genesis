@@ -14,10 +14,6 @@ const PLANTS := 210
 const BOULDERS := 34
 const NO_SHADOW := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-var reduced_motion := false:
-	set(value):
-		reduced_motion = value
-		_sea.set_shader_parameter("motion", 0.0 if value else 1.0)
 var pine_transforms: Array[Transform3D] = []
 var _rng := RandomNumberGenerator.new()
 var _meshes: Dictionary[String, Mesh] = {}
@@ -43,8 +39,6 @@ func _ready() -> void:
 	_make_plants()
 
 func _process(delta: float) -> void:
-	if reduced_motion:
-		return
 	_time += delta
 	_flame.scale = Vector3(1.0 + sin(_time * 9.0) * 0.06, 1.0 + sin(_time * 7.0) * 0.1, 1.0 + cos(_time * 8.0) * 0.06)
 	_move_smoke()

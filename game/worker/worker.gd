@@ -5,7 +5,6 @@ const Grid := preload("res://game/world/grid.gd")
 const Look := preload("res://game/world/look.gd")
 const GOODS_COLORS := {"food": Color("#d8433b"), "grain": Color("#eebb45"), "stone": Color("#9a9c9e")}
 
-var reduced_motion := false
 @onready var model := $Model as Node3D
 @onready var arm := $Model/RightArm as Node3D
 @onready var axe := $Model/Axe as Node3D
@@ -59,14 +58,14 @@ func present(previous: Dictionary, current: Dictionary, progress: float) -> void
 		var swing := smoothstep(0.0, 0.68, progress) - smoothstep(0.68, 0.91, progress)
 		if by_hand:
 			$Model/LeftArm.rotation.x = -1.1 - 0.4 * swing
-			arm.rotation.x = -1.1 - (0.2 if reduced_motion else 0.7) * swing
+			arm.rotation.x = -1.1 - 0.7 * swing
 		else:
 			axe.rotation.x = 0.96
-			arm.rotation.x = -1.05 - (0.35 if reduced_motion else 1.65) * swing
+			arm.rotation.x = -1.05 - 1.65 * swing
 
 func _pose(stride: float, carried: String, needs_tool: bool) -> void:
 	var loaded := not carried.is_empty()
-	model.position.y = 0.0 if reduced_motion else absf(stride) * 0.045
+	model.position.y = absf(stride) * 0.045
 	$Model/LeftLeg.rotation.x = stride * 0.55
 	$Model/RightLeg.rotation.x = -stride * 0.55
 	arm.rotation.x = -1.55 if loaded else stride * 0.32
