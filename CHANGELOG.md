@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+## 0.3.0 (2026-12-24)
+
+Refugios, granjas, habitantes nuevos, primer objetivo y partida guardada, con un aspecto más suave. Comprobada en Mac y en la versión web local. Falta probarla en un teléfono, incluidos el guardado al suspender la aplicación y la fluidez.
+
 - La partida se guarda sola en el dispositivo y se puede continuar al volver. Si una copia se daña, se recupera la anterior.
 - Nueva partida con confirmación. La que dejas se conserva y puedes volver a ella.
 - Primer objetivo opcional. Cuatro personas, una granja y tres días seguidos con comida para todos.
