@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Sugerencias para la primera partida, desde los frutos hasta el objetivo. Señalan el botón que toca, nunca dan órdenes y se pueden omitir. El interruptor está en Partida y se recuerda.
 - La comida importa más. Cada persona come dos raciones al día y los frutos dan una por viaje. La granja no cambia y pasa a ser la forma de mantener a una comunidad que crece.
 - Aviso al cerrar el día cuando no queda comida para el siguiente.
 
