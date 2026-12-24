@@ -1,7 +1,13 @@
 extends "res://game/world/geometry.gd"
 
 const HOUSE := preload("res://game/buildings/house/house.tscn")
+const PINE := preload("res://game/world/pine/pine.glb")
+const TREE_SITES := [
+	Vector2(-3.2, -1.7), Vector2(-2.2, -2.8), Vector2(0, -3.1),
+	Vector2(2.4, -2.3), Vector2(3.6, -0.6), Vector2(-3.5, 0.6), Vector2(3.3, 1.8),
+]
 var rng := RandomNumberGenerator.new()
+var pine_transforms: Array[Transform3D] = []
 
 func _ready() -> void:
 	rng.seed = 4207
@@ -97,11 +103,24 @@ func add_triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, color: Co
 	st.add_vertex(c)
 
 func make_trees() -> void:
-	for p in [Vector3(-3.2,0,-1.7), Vector3(-2.2,0,-2.8), Vector3(0,0,-3.1), Vector3(2.4,0,-2.3), Vector3(3.6,0,-0.6), Vector3(-3.5,0,0.6), Vector3(3.3,0,1.8)]:
-		var h := rng.randf_range(0.8, 1.2)
-		cone(Vector3(p.x, 1.18+0.36*h, p.z), 0.13, 0.09, 0.72*h, Color("#765033"))
-		cone(Vector3(p.x, 1.18+1.03*h, p.z), 0.64*h, 0.06, 1.15*h, Color("#43834a"))
-		cone(Vector3(p.x, 1.18+1.56*h, p.z), 0.46*h, 0.02, 0.92*h, Color("#599951"))
+	var model := PINE.instantiate()
+	var trees := MultiMesh.new()
+	trees.transform_format = MultiMesh.TRANSFORM_3D
+	trees.mesh = (model.find_child("Pine", true, false) as MeshInstance3D).mesh
+	model.free()
+	trees.instance_count = TREE_SITES.size()
+	for i in TREE_SITES.size():
+		var site: Vector2 = TREE_SITES[i]
+		var height := rng.randf_range(0.8, 1.2)
+		var orientation := Basis(Vector3.UP, i * 2.4).scaled(Vector3.ONE * height)
+		# Sink the foot into the sloped grass at the island edge.
+		var pose := Transform3D(orientation, Vector3(site.x, 1.02, site.y))
+		pine_transforms.append(pose)
+		trees.set_instance_transform(i, pose)
+	var grove := MultiMeshInstance3D.new()
+	grove.name = "Pines"
+	grove.multimesh = trees
+	add_child(grove)
 
 func make_details() -> void:
 	for i in range(26):
