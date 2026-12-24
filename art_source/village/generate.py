@@ -501,5 +501,88 @@ def farm():
     export("buildings/farm/farm")
 
 
-for make in (island, pine, bush, rocks, hearth, cabin, worker, details, soil, farm):
+def timber(piece, a, b, radius):
+    """Log with light cut ends."""
+    a, b = Vector(a), Vector(b)
+    half = (b - a).length / 2
+    pose = Matrix.Translation((a + b) / 2) @ (b - a).to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    piece.add(lathe([(0, -half), (radius * .85, -half), (radius, -half + .015), (radius, half - .015), (radius * .85, half), (0, half)], 14), "8A4F2E", "9C6038", pose)
+    for sign in (-1, 1):
+        turn = Matrix.Translation((0, 0, sign * half)) @ (Matrix.Identity(4) if sign > 0 else Matrix.Rotation(pi, 4, 'X'))
+        piece.add(lathe([(0, .004), (radius * .8, 0), (radius * .72, .008), (0, .01)], 14), "F2C98C", None, pose @ turn)
+
+
+def sawmill():
+    """Stages: Base, Frame, Saw and Roof. An open shed, so the saw is seen from the front."""
+    base = Piece()
+    base.add(block(0, 0, .03, .7, .68, .1, .04), "8B8781", "C4BFB4")
+    for k in range(5):
+        base.add(block(-.26 + k * .13, 0, .09, .122, .62, .035, .012), ["A87345", "B98253"][k % 2], ["C08C5C", "CF9B68"][k % 2])
+    base.build("Base", reach=.15, floor=True)
+    frame = Piece()
+    for x in (-.29, .29):
+        frame.add(limb((x, -.27, .1), (x, -.27, .6), .034, .03), "6E4229", "A06A43")
+        frame.add(limb((x, .27, .1), (x, .27, .78), .034, .03), "6E4229", "A06A43")
+        frame.add(limb((x, -.29, .6), (x, .29, .78), .028, .028), "7A4A2E", "A06A43")
+    for y, z in ((-.27, .6), (.27, .78)):
+        frame.add(limb((-.31, y, z), (.31, y, z), .028, .028), "7A4A2E", "A06A43")
+    frame.build("Frame", reach=.15)
+    saw = Piece()
+    saw.add(block(.02, -.05, .27, .5, .2, .045, .015), "8A5636", "B98253")
+    for x in (-.18, .22):
+        for y in (-.12, .02):
+            saw.add(limb((x, y, .1), (x, y, .26), .022, .02, 10), "6E4229", "8A5636")
+    timber(saw, (-.24, -.09, .345), (.06, -.09, .345), .055)
+    teeth = lathe([(0, -.008), (.12, -.008), (.128, 0), (.12, .008), (0, .008)], 36, lambda a, step, r: (r * (1 + .06 * (sin(12 * a) > 0)), 0))
+    saw.add(teeth, "AEBBC4", "F3F8FA", at(.12, -.08, .33, 0, pi / 2))
+    saw.add(lathe([(0, -.014), (.03, -.014), (.03, .014), (0, .014)], 16), "4E5A66", None, at(.12, -.08, .33, 0, pi / 2))
+    for k in range(4):
+        saw.add(block(.17, .2, .13 + k * .034, .22 - .012 * k, .1, .028, .008), ["E3B878", "F0CB8E"][k % 2], ["F0CB8E", "F8DCA8"][k % 2])
+    for y, z in ((.17, .15), (.25, .15), (.21, .222)):
+        timber(saw, (-.26, y, z), (.0, y, z), .042)
+    saw.build("Saw", reach=.13, shade=.5)
+    roof = Piece()
+    tones = [("2E7C74", "55B09F"), ("35877D", "62BCA9"), ("2A746E", "4DA697")]
+    slope = .32
+    for row in range(5):
+        along = -.36 + row * .18
+        for k in range(5):
+            tile = block(0, 0, 0, .152, .215, .045, .018)
+            y, z = along * cos(slope), .745 + along * sin(slope)
+            roof.add(tile, *tones[(row + k * 2) % 3], at(-.3 + k * .15, y, z, slope - .07))
+    roof.add(limb((-.38, .36, .885), (.38, .36, .885), .035, .035), "25665F", "55B09F")
+    roof.build("Roof", reach=.18, shade=.5)
+    export("buildings/sawmill/sawmill")
+
+
+def quarry():
+    """Stages: Base, Blocks, Crane and Load."""
+    base = Piece()
+    base.add(ball(0, 0, .0, .37, .36, .07, 3), "8E877D", "BDB4A5", mottle=.4)
+    for i in range(11):
+        angle, size = i * 2.4, random.uniform(.03, .055)
+        base.add(ball(cos(angle) * .31, sin(angle) * .3, .05, size, size * .9, size * .7, 2), "868E97", "CDD3D7")
+    base.build("Base", reach=.15, floor=True)
+    blocks = Piece()
+    for x, y, z, w, d, h, turn in [(-.17, .16, .13, .24, .2, .16, .1), (.07, .2, .12, .2, .18, .14, -.12), (-.1, .17, .28, .2, .17, .14, -.08),
+                                   (-.24, -.08, .11, .15, .15, .12, .3), (.24, .06, .1, .13, .14, .1, .5)]:
+        blocks.add(block(0, 0, 0, w, d, h, .022), "8C949C", "D3D9DD", at(x, y, z, 0, 0, turn), mottle=.15)
+    blocks.build("Blocks", reach=.15)
+    crane = Piece()
+    top = (.12, .02, .84)
+    for x, y in ((.3, .24), (.3, -.06), (.02, .02)):
+        crane.add(limb((x, y, .06), top, .028, .024), "7A4A2E", "B98253")
+    crane.add(limb((.22, .1, .74), (-.17, -.16, .9), .027, .022), "8A5636", "C08C5C")
+    crane.add(lathe([(0, -.02), (.05, -.02), (.038, 0), (.05, .02), (0, .02)], 18), "C9472F", "F0704A", at(-.16, -.155, .885, pi / 2, 0, .6))
+    crane.build("Crane", reach=.12)
+    load = Piece()
+    load.add(limb((-.16, -.155, .44), (-.16, -.155, .87), .009, .009, 8), "D9B98C", "FBEBCB")
+    load.add(block(-.16, -.155, .37, .17, .15, .13, .02), "98A0A8", "DCE1E4")
+    load.add(block(-.16, -.155, .37, .178, .03, .138, .008), "C9A36A", "F0CB8E")
+    load.add(block(-.16, -.155, .37, .03, .158, .138, .008), "C9A36A", "F0CB8E")
+    load.build("Load", reach=.1, shade=.45)
+    export("buildings/quarry/quarry")
+
+
+for make in (island, pine, bush, rocks, hearth, cabin, worker, details, soil, farm, sawmill, quarry):
     make()

@@ -19,11 +19,14 @@ static func assign(state: WorldState, order_id: String, revision: int, site_id: 
 		return Orders.reject(state, "unknown_site")
 	var current := state.assigned_to(site_id)
 	var capacity: int = state.sites[site_id].capacity
-	var maximum := mini(capacity, current.size() + state.free_people())
+	var places := state.places(site_id)
+	var maximum := mini(places, current.size() + state.free_people())
 	if count < 0:
 		return Orders.reject(state, "invalid_count", {"maximum": maximum})
 	if count > capacity:
 		return Orders.reject(state, "over_capacity", {"maximum": maximum})
+	if count > places:
+		return Orders.reject(state, "shared_places", {"maximum": maximum})
 	if count > maximum:
 		return Orders.reject(state, "not_enough_people", {"maximum": maximum})
 	if count > current.size():
@@ -49,11 +52,17 @@ static func describe(state: WorldState, site_id: String) -> Dictionary:
 		var left := _steps_to_deliver(state, villager, site.access)
 		if left >= 0 and (next_delivery < 0 or left < next_delivery):
 			next_delivery = left
+	var partner := ""
+	var partner_assigned := 0
+	for other in state.partners(site_id):
+		partner = state.sites[other].get("kind", other)
+		partner_assigned += state.assigned_to(other).size()
 	return {
-		"site": site_id, "kind": site.get("kind", site_id), "near_water": site.get("near_water", false),
+		"site": site_id, "kind": site.get("kind", site_id), "partner": partner, "partner_assigned": partner_assigned,
+		"source": state.source_of(site_id), "near_water": site.get("near_water", false),
 		"water_bonus": site.get("water_bonus", 0),
 		"assigned": workers.size(), "capacity": site.capacity,
-		"maximum": mini(site.capacity, workers.size() + state.free_people()),
+		"maximum": mini(state.places(site_id), workers.size() + state.free_people()),
 		"resource": site.resource, "yield": site.yield,
 		"trip_steps": trip * 2 + Construction.WORK_STEPS if trip >= 0 else -1,
 		"next_delivery": next_delivery, "waiting": waiting,

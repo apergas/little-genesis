@@ -13,6 +13,8 @@ const Building := preload("res://game/buildings/building.gd")
 const BUILDINGS: Dictionary[String, PackedScene] = {
 	"shelter": preload("res://game/buildings/shelter/shelter.tscn"),
 	"farm": preload("res://game/buildings/farm/farm.tscn"),
+	"sawmill": preload("res://game/buildings/sawmill/sawmill.tscn"),
+	"quarry": preload("res://game/buildings/quarry/quarry.tscn"),
 }
 const SaveStore := preload("res://persistence/save_store.gd")
 const Settings := preload("res://persistence/settings.gd")
@@ -182,8 +184,11 @@ func _on_stepped(events: Array[Dictionary]) -> void:
 	_refresh()
 	for event in events:
 		if event.type == "built":
-			hud.notify("Granja terminada. Asigna a quien vaya a cultivarla." if event.kind == "farm"
-				else "Refugio terminado. Ya hay casa para %d personas." % _state.housing)
+			match event.kind:
+				"shelter": hud.notify("Refugio terminado. Ya hay casa para %d personas." % _state.housing)
+				"farm": hud.notify("Granja terminada. Asigna a quien vaya a cultivarla.")
+				"sawmill": hud.notify("Aserradero terminado. Pulsa Bosque para asignar a quien trabaje en él.")
+				"quarry": hud.notify("Cantera terminada. Pulsa Roca para asignar a quien trabaje en ella.")
 		elif event.type == "day_closed":
 			if event.missing > 0:
 				hud.notify("Fin del día %d. Han faltado %d raciones." % [event.day, event.missing])
@@ -220,8 +225,8 @@ func _show_site(site_id: String) -> void:
 		hud.show_site(session.describe(site_id))
 	else:
 		var building: Dictionary = _state.buildings[site_id]
-		if building.kind == "farm":
-			hud.show_text("Granja", "Terminada. Se podrá cultivar en un segundo.")
+		if building.kind != "shelter":
+			hud.show_text(Hud.SITES[building.kind], "La obra ha terminado. Se podrá trabajar en un segundo.")
 			return
 		hud.show_text("Refugio", "Da casa a %d personas." % building.housing if building.active
 			else "Terminado. Dará casa a %d personas en un segundo." % building.housing)

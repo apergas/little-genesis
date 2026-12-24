@@ -8,6 +8,11 @@ const FOUNDERS := 2
 const MAX_PEOPLE := 10
 ## Closes in a row that complete the first goal.
 const GOAL_DAYS := 3
+## Tiles of the map with something to gather.
+const TILES := {"fruit": "B", "forest": "T", "rock": "R"}
+## Buildings that work the resource next to them, and share its places with whoever gathers there directly.
+const SOURCES := {"sawmill": "forest", "quarry": "rock"}
+const SHARED_PLACES := 2
 const NO_CELL := Vector2i(-1, -1)
 ## . grass, F fertile land, H hearth, ~ water, B berries, T forest, R rock.
 ## Only grass, fertile land and hearth can be walked.
@@ -90,9 +95,12 @@ func add_villager() -> Villager:
 	return villager
 
 func near_water(cell: Vector2i) -> bool:
+	return near(cell, "~")
+
+func near(cell: Vector2i, tile: String) -> bool:
 	for offset: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
 		var next := cell + offset
-		if next.y >= 0 and next.y < MAP.size() and next.x >= 0 and next.x < MAP[next.y].length() and MAP[next.y][next.x] == "~":
+		if next.y >= 0 and next.y < MAP.size() and next.x >= 0 and next.x < MAP[next.y].length() and MAP[next.y][next.x] == tile:
 			return true
 	return false
 
@@ -119,6 +127,29 @@ func assigned_to(site_id: String) -> Array[Villager]:
 	return villagers.filter(func(villager: Villager) -> bool:
 		return villager.site == site_id and not villager.retiring)
 
+## Resource of the map that a job uses, or empty for farms and works.
+func source_of(site_id: String) -> String:
+	if is_work(site_id):
+		return ""
+	var kind: String = sites[site_id].get("kind", site_id)
+	return SOURCES.get(kind, kind if SOURCES.values().has(kind) else "")
+
+## The other jobs on the same resource.
+func partners(site_id: String) -> Array[String]:
+	var found: Array[String] = []
+	var source := source_of(site_id)
+	for other in sites:
+		if not source.is_empty() and other != site_id and source_of(other) == source:
+			found.append(other)
+	return found
+
+## Places left for a job once the people on the same resource are counted.
+func places(site_id: String) -> int:
+	var others := 0
+	for other in partners(site_id):
+		others += assigned_to(other).size()
+	return sites[site_id].capacity if partners(site_id).is_empty() else mini(sites[site_id].capacity, SHARED_PLACES - others)
+
 ## Plain copy for views and tests. Changing it never changes the game.
 func snapshot() -> Dictionary:
 	var people: Array[Dictionary] = []
@@ -134,11 +165,12 @@ func snapshot() -> Dictionary:
 			"building": is_work(villager.site),
 			"plot": sites[villager.site].get("cell", NO_CELL) if not villager.site.is_empty() else NO_CELL,
 		})
-	var places := {}
+	var jobs := {}
 	var reserved := {}
 	for site_id in sites:
-		places[site_id] = sites[site_id].duplicate(true)
-		places[site_id]["assigned"] = assigned_to(site_id).size()
+		jobs[site_id] = sites[site_id].duplicate(true)
+		jobs[site_id]["source"] = source_of(site_id)
+		jobs[site_id]["assigned"] = assigned_to(site_id).size()
 		if is_work(site_id):
 			for resource: String in sites[site_id].cost:
 				reserved[resource] = reserved.get(resource, 0) + sites[site_id].cost[resource]
@@ -146,5 +178,5 @@ func snapshot() -> Dictionary:
 		"step": step, "revision": revision, "missing_rations": missing_rations,
 		"goal_streak": goal_streak, "goal_reached": goal_reached, "goal_days": GOAL_DAYS, "depot": depot,
 		"stock": stock.duplicate(), "daily_food": daily_food(), "reserved": reserved, "buildings": buildings.duplicate(true),
-		"population": population, "housing": housing(), "sites": places, "villagers": people,
+		"population": population, "housing": housing(), "sites": jobs, "villagers": people,
 	}

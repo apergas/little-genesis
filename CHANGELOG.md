@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- Aserradero junto al bosque y cantera junto a la roca. Dan 3 maderas y 2 piedras por viaje, y se elige entre los cuatro edificios al construir.
+- El bosque y la roca admiten a dos personas en total, contando el aserradero y la cantera. Los botones Bosque y Roca suman a todas y cambian de ficha con otra pulsación.
+- Una partida guardada con esta versión no se abre en las anteriores. Las anteriores sí se abren en esta.
+
 ## 0.4.1 (2026-12-24)
 
 Ajustes de las sugerencias. Comprobada en Mac y en la versión web local. Falta probarla en un teléfono.

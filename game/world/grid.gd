@@ -5,7 +5,7 @@ const WorldState := preload("res://simulation/world_state.gd")
 
 const CELL := 0.72
 const FLATTEN := 0.82
-const TILES := {"fruit": "B", "forest": "T", "rock": "R"}
+const TILES := WorldState.TILES
 
 static func to_world(cell: Vector2i) -> Vector3:
 	var center := Vector2(WorldState.MAP[0].length() - 1, WorldState.MAP.size() - 1) / 2.0

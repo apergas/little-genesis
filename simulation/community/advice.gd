@@ -37,7 +37,7 @@ static func describe(state: WorldState) -> Dictionary:
 			return advice
 	# A finished building counts from the next step.
 	if state.buildings.values().any(func(building: Dictionary) -> bool: return not building.active):
-		return {"id": "wait_work", "kind": "farm"}
+		return {"id": "wait_soon"}
 	for site_id in _food_sites(state):
 		if site_id != "fruit" and state.assigned_to(site_id).is_empty():
 			return _send(state, site_id)
@@ -55,11 +55,15 @@ static func _build(state: WorldState, kind: String) -> Dictionary:
 	var cost: Dictionary = Construction.BUILDINGS[kind].cost
 	var missing := ""
 	var unattended := false
-	for site_id: String in ["forest", "rock"]:
+	for source: String in ["forest", "rock"]:
+		var site_id := _best_site(state, source)
 		var resource: String = state.sites[site_id].resource
 		if state.stock[resource] >= cost.get(resource, 0):
 			continue
-		if state.assigned_to(site_id).is_empty():
+		var gatherers := state.assigned_to(site_id).size()
+		for other in state.partners(site_id):
+			gatherers += state.assigned_to(other).size()
+		if gatherers == 0:
 			var advice := _send(state, site_id, false, cost)
 			if not advice.is_empty():
 				return advice
@@ -77,7 +81,11 @@ static func _send(state: WorldState, site_id: String, hungry := false, cost := {
 		return {"id": "send", "site": site_id, "kind": kind, "hungry": hungry}
 	if state.villagers.any(func(villager: WorldState.Villager) -> bool: return villager.retiring):
 		return {"id": "wait_release"}
-	for other: String in ["rock", "forest", "fruit"]:
+	var others: Array[String] = ["rock", "forest", "fruit"]
+	for other in state.sites:
+		if WorldState.SOURCES.has(state.sites[other].get("kind", "")) and not state.is_work(other):
+			others.push_front(other)
+	for other in others:
 		var resource: String = state.sites[other].resource
 		var workers := state.assigned_to(other).size()
 		if other == site_id or workers == 0 or state.stock[resource] < cost.get(resource, 0):
@@ -85,8 +93,14 @@ static func _send(state: WorldState, site_id: String, hungry := false, cost := {
 		# While the community grows, the berries keep their two people to be able to invite.
 		if other == "fruit" and (workers < 2 or (_has(state, "shelter") and state.villagers.size() < Goal.PEOPLE)):
 			continue
-		return {"id": "release", "site": other, "kind": other, "target": kind, "left": workers - 1, "hungry": hungry}
+		return {"id": "release", "site": other, "kind": state.sites[other].get("kind", other), "target": kind, "left": workers - 1, "hungry": hungry}
 	return {}
+
+## The sawmill or the quarry when there is one, because they give more.
+static func _best_site(state: WorldState, source: String) -> String:
+	for site_id in state.partners(source):
+		return site_id
+	return source
 
 ## The farms go first because they give more.
 static func _food_sites(state: WorldState) -> Array[String]:
