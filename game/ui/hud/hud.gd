@@ -5,16 +5,33 @@ signal reset_requested()
 signal speed_requested(speed: int)
 signal site_requested(site_id: String)
 signal assignment_requested(site_id: String, count: int)
+signal build_requested()
+signal place_requested()
+signal cancel_requested(site_id: String, refund: Dictionary)
+signal people_requested()
+signal invite_requested()
+signal close_requested()
 signal motion_reduced(enabled: bool)
 
 const MAX_WIDTH := 520.0
 const NOTICE_SECONDS := 6.0
-const SITES := {"fruit": "Frutos", "forest": "Bosque", "rock": "Roca"}
+const SITES := {"fruit": "Frutos", "forest": "Bosque", "rock": "Roca", "shelter": "Refugio"}
 const RESOURCES := {"food": "comida", "wood": "madera", "stone": "piedra"}
 const REASONS := {
 	"stale_revision": "La situación ha cambiado. Revisa la cantidad y confirma otra vez.",
 	"not_enough_people": "No hay bastantes personas libres.",
 	"over_capacity": "No quedan más plazas.",
+	"refund_changed": "La devolución ha cambiado. Revísala y confirma otra vez.",
+	"not_enough_materials": "Falta madera para empezar.",
+	"not_buildable": "Aquí no se puede construir. Elige una casilla marcada.",
+	"needed_access": "Esta casilla da paso a un puesto o a un edificio.",
+	"no_route": "No hay camino hasta esta casilla.",
+	"blocks_path": "Aquí cortaría el paso a alguien.",
+	"occupied": "Hay una persona en esta casilla.",
+	"community_limit": "Ya hay refugios suficientes para diez personas.",
+	"community_full": "La comunidad ha llegado a diez personas.",
+	"no_housing": "Falta una plaza libre. Construye un refugio.",
+	"missing_rations": "Ayer faltó comida. Podrás invitar tras un día con raciones para todos.",
 }
 
 @onready var root := $Root as Control
@@ -38,6 +55,11 @@ const REASONS := {
 @onready var count := $Root/Bottom/Card/Column/Draft/Count as Label
 @onready var more := $Root/Bottom/Card/Column/Draft/More as Button
 @onready var confirm := $Root/Bottom/Card/Column/Draft/Confirm as Button
+@onready var actions := $Root/Bottom/Card/Column/Actions as Control
+@onready var secondary := $Root/Bottom/Card/Column/Actions/Secondary as Button
+@onready var primary := $Root/Bottom/Card/Column/Actions/Primary as Button
+@onready var build := $Root/Bottom/Growth/Build as Button
+@onready var people_button := $Root/Bottom/Growth/People as Button
 @onready var fruit := $Root/Bottom/Jobs/Fruit as Button
 @onready var forest := $Root/Bottom/Jobs/Forest as Button
 @onready var rock := $Root/Bottom/Jobs/Rock as Button
@@ -45,6 +67,8 @@ const REASONS := {
 
 var _report := {}
 var _wanted := 0
+## What the action buttons answer to: "", "placing", "work", "cancelling" or "people".
+var _mode := ""
 var _notice_left := 0.0
 
 func _ready() -> void:
@@ -58,6 +82,10 @@ func _ready() -> void:
 	less.pressed.connect(_change_draft.bind(-1))
 	more.pressed.connect(_change_draft.bind(1))
 	confirm.pressed.connect(_confirm)
+	primary.pressed.connect(_act.bind(true))
+	secondary.pressed.connect(_act.bind(false))
+	build.pressed.connect(build_requested.emit)
+	people_button.pressed.connect(people_requested.emit)
 	layout()
 
 func _process(delta: float) -> void:
@@ -87,6 +115,7 @@ func show_state(state: Dictionary, speed: int, steps_per_day: int) -> void:
 	wood.text = "Madera %d" % state.stock.wood
 	stone.text = "Piedra %d" % state.stock.stone
 	people.text = "Libres %d/%d" % [state.population.free, state.villagers.size()]
+	people_button.text = "Habitantes %d/%d" % [state.villagers.size(), state.housing]
 	day.text = "Día %d" % (floori(state.step / float(steps_per_day)) + 1)
 	pause.set_pressed_no_signal(speed == 0)
 	normal.set_pressed_no_signal(speed == 1)
@@ -97,11 +126,16 @@ func show_state(state: Dictionary, speed: int, steps_per_day: int) -> void:
 
 ## Refreshes the card and keeps the amount being edited while the site is the same.
 func show_site(report: Dictionary) -> void:
-	var same: bool = card.visible and draft.visible and _report.get("site", "") == report.site
+	var same: bool = card.visible and _report.get("site", "") == report.site
 	if not same or _wanted == _report.assigned:
 		_wanted = report.assigned
 	_report = report
 	_wanted = clampi(_wanted, 0, report.maximum)
+	if report.has("total"):
+		if not same:
+			_mode = "work"
+		_show_work()
+		return
 	title.text = "%s · %d de %d plazas" % [SITES[report.site], report.assigned, report.capacity]
 	var lines: Array[String] = []
 	if report.trip_steps < 0:
@@ -116,27 +150,96 @@ func show_site(report: Dictionary) -> void:
 	else:
 		lines.append("Nadie trabaja aquí.")
 	info.text = "\n".join(lines)
-	draft.visible = true
-	card.visible = true
-	_refresh_draft()
+	_open("", true)
+
+func _show_work() -> void:
+	title.text = "Obra · %s" % SITES[_report.kind]
+	if _mode == "cancelling":
+		info.text = "Si cancelas la obra recuperas %s y la casilla queda libre." % _amounts(_report.refund)
+		_open("cancelling", false, "Sí, cancelar", "Volver")
+		return
+	var lines: Array[String] = ["%d de %d s de trabajo hechos." % [_report.done, _report.total]]
+	if _report.assigned == 0:
+		lines.append("Espera a que envíes a una persona.")
+	elif _report.waiting == "no_route":
+		lines.append("En espera porque no hay camino. La orden sigue vigente.")
+	else:
+		lines.append("Estará lista en %d s." % _report.remaining)
+	info.text = "\n".join(lines)
+	_open("work", true, "", "Cancelar obra")
+
+## Forecast of a building before the player confirms it.
+func show_placing(plan: Dictionary) -> void:
+	_report = {}
+	title.text = "Construir · %s" % SITES[plan.kind]
+	var lines: Array[String] = ["Cuesta %s y %d s de trabajo. Da casa a %d personas más." % [
+		_amounts(plan.cost), plan.steps, plan.housing]]
+	lines.append("Toca una casilla para moverlo. La marca clara es la entrada." if plan.reason.is_empty() else REASONS[plan.reason])
+	info.text = "\n".join(lines)
+	_open("placing", false, "Construir aquí", "Salir", not plan.reason.is_empty())
+
+func show_community(report: Dictionary) -> void:
+	_report = {}
+	title.text = "Habitantes · %d de %d plazas" % [report.population, report.housing]
+	var lines: Array[String] = ["Con una persona más se comerán %d raciones al día. Hay %d." % [
+		report.population + 1, report.food]]
+	if report.reason == "not_enough_food":
+		lines.append("Hacen falta %d de comida, para dos días." % report.needed_food)
+	elif not report.reason.is_empty():
+		lines.append(REASONS[report.reason])
+	else:
+		lines.append("Llegará a la hoguera sin oficio.")
+	info.text = "\n".join(lines)
+	_open("people", false, "Invitar", "Cerrar", not report.reason.is_empty())
 
 func show_text(heading: String, body: String) -> void:
 	_report = {}
 	title.text = heading
 	info.text = body
-	draft.visible = false
+	_open("", false)
+
+func _open(mode: String, with_draft: bool, primary_text := "", secondary_text := "", blocked := false) -> void:
+	_mode = mode
+	draft.visible = with_draft
+	actions.visible = not secondary_text.is_empty()
+	primary.visible = not primary_text.is_empty()
+	primary.text = primary_text
+	primary.disabled = blocked
+	secondary.text = secondary_text
 	card.visible = true
+	# The card needs the room on a phone.
+	reduce.visible = false
+	if with_draft:
+		_refresh_draft()
+
+## The mode changes with the result, so a second tap finds nothing to confirm.
+func _act(accepted: bool) -> void:
+	match [_mode, accepted]:
+		["placing", true]: place_requested.emit()
+		["people", true]: invite_requested.emit()
+		["cancelling", true]: cancel_requested.emit(_report.site, _report.refund)
+		["work", false], ["cancelling", false]:
+			_mode = "cancelling" if _mode == "work" else "work"
+			_show_work()
+		["placing", false], ["people", false]: close_requested.emit()
+
+func _amounts(goods: Dictionary) -> String:
+	var parts: Array[String] = []
+	for resource: String in goods:
+		parts.append("%d de %s" % [goods[resource], RESOURCES[resource]])
+	return " y ".join(parts)
 
 func show_person(person: Dictionary) -> void:
 	var body := "Libre. Elige un oficio para darle trabajo."
 	if not person.site.is_empty():
-		body = "Trabaja en %s." % SITES[person.site].to_lower()
+		var building := not SITES.has(person.site)
+		body = "Construye un refugio." if building else "Trabaja en %s." % SITES[person.site].to_lower()
 		if person.status == "retiring":
 			body = "Entrega su última carga y queda libre."
 		elif person.waiting == "no_route":
 			body += " Espera porque no hay camino."
 		elif person.work_done > 0:
-			body += " Está recogiendo."
+			body += " Está trabajando." if building else " Está recogiendo."
 		elif person.cargo == 0:
 			body += " Va de camino."
 	if person.cargo > 0:
@@ -145,6 +248,8 @@ func show_person(person: Dictionary) -> void:
 
 func close_card() -> void:
 	card.visible = false
+	reduce.visible = true
+	_mode = ""
 	_report = {}
 
 func notify(text: String) -> void:

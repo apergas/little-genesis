@@ -11,6 +11,10 @@ static func to_world(cell: Vector2i) -> Vector3:
 	var flat := (Vector2(cell) - center) * CELL
 	return Vector3(flat.x, ground(flat), flat.y)
 
+static func to_cell(point: Vector3) -> Vector2i:
+	var center := Vector2(WorldState.MAP[0].length() - 1, WorldState.MAP.size() - 1) / 2.0
+	return Vector2i((Vector2(point.x, point.z) / CELL + center).round())
+
 ## Approximate height of the grass, which slopes down towards the cliff.
 static func ground(flat: Vector2) -> float:
 	var radius := Vector2(flat.x, flat.y / 0.82).length()

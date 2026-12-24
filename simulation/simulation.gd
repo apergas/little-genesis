@@ -3,42 +3,40 @@ extends RefCounted
 
 const WorldState := preload("res://simulation/world_state.gd")
 const Routes := preload("res://simulation/routes/routes.gd")
+const Orders := preload("res://simulation/orders/orders.gd")
+const Construction := preload("res://simulation/construction/construction.gd")
 
 const STEPS_PER_DAY := 60
 const WORK_STEPS := 8
 
 ## Sets how many people work at a site. Applies the whole order or nothing.
 static func assign(state: WorldState, order_id: String, revision: int, site_id: String, count: int) -> Dictionary:
-	if state.processed_orders.has(order_id):
-		var previous := state.processed_orders[order_id]
-		if previous.site == site_id and previous.count == count:
-			return previous.result.duplicate()
-		return _rejected(state, "order_conflict")
-	if revision != state.revision:
-		return _rejected(state, "stale_revision")
+	var content := ["assign", site_id, count]
+	var answer := Orders.check(state, order_id, revision, content)
+	if not answer.is_empty():
+		return answer
 	if not state.sites.has(site_id):
-		return _rejected(state, "unknown_site")
+		return Orders.reject(state, "unknown_site")
 	var current := state.assigned_to(site_id)
 	var capacity: int = state.sites[site_id].capacity
 	var maximum := mini(capacity, current.size() + state.free_people())
 	if count < 0:
-		return _rejected(state, "invalid_count", maximum)
+		return Orders.reject(state, "invalid_count", {"maximum": maximum})
 	if count > capacity:
-		return _rejected(state, "over_capacity", maximum)
+		return Orders.reject(state, "over_capacity", {"maximum": maximum})
 	if count > maximum:
-		return _rejected(state, "not_enough_people", maximum)
+		return Orders.reject(state, "not_enough_people", {"maximum": maximum})
 	if count > current.size():
 		_hire(state, site_id, count - current.size())
 	else:
 		_dismiss(current, current.size() - count)
-	state.revision += 1
-	var result := {"accepted": true, "reason": "", "maximum": maximum, "revision": state.revision}
-	state.processed_orders[order_id] = {"site": site_id, "count": count, "result": result}
-	return result.duplicate()
+	return Orders.accept(state, order_id, content, {"maximum": maximum})
 
 ## Facts for the site card. Reading them changes nothing.
 static func describe(state: WorldState, site_id: String) -> Dictionary:
 	var site := state.sites[site_id]
+	if state.is_work(site_id):
+		return _describe_work(state, site_id)
 	var workers := state.assigned_to(site_id)
 	var trip := Routes.distance(state.walkable, state.depot, site.access)
 	var next_delivery := -1
@@ -59,6 +57,21 @@ static func describe(state: WorldState, site_id: String) -> Dictionary:
 		"next_delivery": next_delivery, "waiting": waiting,
 	}
 
+static func _describe_work(state: WorldState, site_id: String) -> Dictionary:
+	var site := state.sites[site_id]
+	var workers := state.assigned_to(site_id)
+	var remaining := -1
+	for villager in workers:
+		var going := Routes.distance(state.walkable, villager.cell, site.access)
+		if going >= 0:
+			remaining = going + site.total - site.done
+	return {
+		"site": site_id, "kind": site.kind, "assigned": workers.size(), "capacity": site.capacity,
+		"maximum": mini(site.capacity, workers.size() + state.free_people()),
+		"done": site.done, "total": site.total, "remaining": remaining, "refund": Construction.refund(site),
+		"waiting": workers[0].waiting if not workers.is_empty() else "",
+	}
+
 static func _steps_to_deliver(state: WorldState, villager: WorldState.Villager, access: Vector2i) -> int:
 	if villager.cargo > 0:
 		return Routes.distance(state.walkable, villager.cell, state.depot)
@@ -71,15 +84,13 @@ static func _steps_to_deliver(state: WorldState, villager: WorldState.Villager, 
 static func advance(state: WorldState) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	state.step += 1
+	Construction.activate(state, events)
 	for villager in state.villagers:
 		if not villager.site.is_empty():
 			_advance_villager(state, villager, events)
 	if state.step % STEPS_PER_DAY == 0:
 		_close_day(state, events)
 	return events
-
-static func _rejected(state: WorldState, reason: String, maximum := 0) -> Dictionary:
-	return {"accepted": false, "reason": reason, "maximum": maximum, "revision": state.revision}
 
 static func _hire(state: WorldState, site_id: String, amount: int) -> void:
 	for villager in state.villagers:
@@ -109,6 +120,9 @@ static func _advance_villager(state: WorldState, villager: WorldState.Villager, 
 	villager.waiting = ""
 	if villager.cargo == 0 and villager.cell == access:
 		villager.work_done += 1
+		if state.is_work(villager.site):
+			Construction.work(state, villager.site)
+			return
 		if villager.work_done == WORK_STEPS:
 			villager.work_done = 0
 			villager.cargo = site.yield

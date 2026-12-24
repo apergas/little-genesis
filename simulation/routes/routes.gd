@@ -10,7 +10,7 @@ static func next_cell(walkable: Dictionary[Vector2i, bool], from: Vector2i, to: 
 		return NO_ROUTE
 	if from == to:
 		return to
-	var distances := _distances(walkable, to)
+	var distances := reachable(walkable, to)
 	var best := NO_ROUTE
 	for offset in NEIGHBOURS:
 		var neighbour := from + offset
@@ -22,9 +22,10 @@ static func next_cell(walkable: Dictionary[Vector2i, bool], from: Vector2i, to: 
 static func distance(walkable: Dictionary[Vector2i, bool], from: Vector2i, to: Vector2i) -> int:
 	if not walkable.has(to):
 		return -1
-	return _distances(walkable, to).get(from, -1)
+	return reachable(walkable, to).get(from, -1)
 
-static func _distances(walkable: Dictionary[Vector2i, bool], to: Vector2i) -> Dictionary[Vector2i, int]:
+## Steps to a cell from every cell that can reach it.
+static func reachable(walkable: Dictionary[Vector2i, bool], to: Vector2i) -> Dictionary[Vector2i, int]:
 	var distances: Dictionary[Vector2i, int] = {to: 0}
 	var pending: Array[Vector2i] = [to]
 	var index := 0
