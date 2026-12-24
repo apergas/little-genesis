@@ -41,3 +41,18 @@ theme_override_colors/font_color = Color(0.96, 0.89, 0.74, 1)
 theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("ButtonStyle")
 text = "Recentrar"
+
+[node name="Chop" type="Button" parent="."]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -103
+offset_top = -84
+offset_right = 103
+offset_bottom = -28
+theme_override_colors/font_color = Color(0.96, 0.89, 0.74, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("ButtonStyle")
+theme_override_styles/disabled = SubResource("ButtonStyle")
+text = "Probar tala"
