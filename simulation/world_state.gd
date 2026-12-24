@@ -2,6 +2,8 @@ extends RefCounted
 ## State of one game. Only GameSession may hand it to the simulation for changes.
 
 const INITIAL_FOOD := 8
+## Food that each person eats when the day closes.
+const DAILY_RATIONS := 2
 const FOUNDERS := 2
 const MAX_PEOPLE := 10
 ## Closes in a row that complete the first goal.
@@ -56,7 +58,7 @@ var stock: Dictionary[String, int] = {"food": INITIAL_FOOD, "wood": 0, "stone": 
 ## Access is the walkable cell where people work, next to the resource or the plot.
 ## A building work adds its kind, cell, reserved cost and progress. A farm adds its kind and cell.
 var sites: Dictionary[String, Dictionary] = {
-	"fruit": {"access": Vector2i(3, 5), "capacity": 2, "resource": "food", "yield": 2},
+	"fruit": {"access": Vector2i(3, 5), "capacity": 2, "resource": "food", "yield": 1},
 	"forest": {"access": Vector2i(5, 3), "capacity": 2, "resource": "wood", "yield": 2},
 	"rock": {"access": Vector2i(7, 5), "capacity": 1, "resource": "stone", "yield": 1},
 }
@@ -105,6 +107,10 @@ func housing() -> int:
 			places += buildings[building_id].housing
 	return places
 
+## Food for one day of the whole community.
+func daily_food() -> int:
+	return villagers.size() * DAILY_RATIONS
+
 func free_people() -> int:
 	return villagers.filter(func(villager: Villager) -> bool: return villager.site.is_empty()).size()
 
@@ -139,6 +145,6 @@ func snapshot() -> Dictionary:
 	return {
 		"step": step, "revision": revision, "missing_rations": missing_rations,
 		"goal_streak": goal_streak, "goal_reached": goal_reached, "goal_days": GOAL_DAYS, "depot": depot,
-		"stock": stock.duplicate(), "reserved": reserved, "buildings": buildings.duplicate(true),
+		"stock": stock.duplicate(), "daily_food": daily_food(), "reserved": reserved, "buildings": buildings.duplicate(true),
 		"population": population, "housing": housing(), "sites": places, "villagers": people,
 	}

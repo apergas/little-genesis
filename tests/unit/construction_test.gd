@@ -188,11 +188,11 @@ func test_invite_limits() -> void:
 	state.stock.food = 100
 	check(invite(state).reason == "no_housing", "The hearth only shelters the founders")
 	state.buildings["shelter-9"] = {"kind": "shelter", "cell": PLOT, "access": PLOT + Vector2i.UP, "housing": 2, "active": true}
-	state.stock.food = 5
+	state.stock.food = 11
 	var report: Dictionary = Community.describe(state)
-	check(report == {"population": 2, "housing": 4, "food": 5, "needed_food": 6, "reason": "not_enough_food"}, "Two days for three")
+	check(report == {"population": 2, "housing": 4, "food": 11, "daily_food": 6, "needed_food": 12, "reason": "not_enough_food"}, "Two days for three")
 	check(invite(state).reason == "not_enough_food", "Require food")
-	state.stock.food = 6
+	state.stock.food = 12
 	state.missing_rations = 1
 	check(invite(state).reason == "missing_rations", "Recover first")
 	state.missing_rations = 0
@@ -208,7 +208,7 @@ func test_invite() -> void:
 	check(first.villager == 3 and state.villagers[2].cell == state.depot, "Arrive free at the hearth")
 	check(state.snapshot().population.free == 3 and state.stock.food == 100, "Arriving is free")
 	run(state, 60)
-	check(state.stock.food == 97, "Eat from the next close")
+	check(state.stock.food == 94, "Eat from the next close")
 	while invite(state).accepted:
 		pass
 	check(state.villagers.size() == 10 and invite(state).reason == "community_full", "Ten people at most")

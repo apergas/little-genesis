@@ -117,14 +117,32 @@ func play() -> void:
 	check(not hud.draft.visible and hud.info.text.contains("2"), "The card shows the finished shelter")
 
 	hud.people_button.pressed.emit()
-	check(not hud.primary.disabled and hud.info.text.contains("3"), "Explain the new consumption")
+	check(hud.primary.disabled and hud.info.text.contains("6 raciones") and hud.info.text.contains("12"), "Explain the missing food")
+	hud.assignment_requested.emit("fruit", 2)
+	run_until(func(now: Dictionary) -> bool: return now.stock.food >= 12)
+	hud.assignment_requested.emit("fruit", 0)
+	run_until(func(now: Dictionary) -> bool: return now.population.free == 2)
+	hud.people_button.pressed.emit()
+	check(not hud.primary.disabled and hud.info.text.contains("6 raciones"), "Explain the new consumption")
 	await check_layout("People")
 	check(scene.session.snapshot().population.free == 2, "Looking invites nobody")
 	hud.primary.pressed.emit()
 	hud.primary.pressed.emit()
 	check(scene.session.snapshot().villagers.size() == 3 and scene.workers.size() == 3, "Invite once")
 	check(hud.people.text.contains("3/3") and hud.title.text.contains("Habitante 3"), "Show who arrived")
+	var food: int = scene.session.snapshot().stock.food
 	hud.assignment_requested.emit("fruit", 2)
-	# The builder starts one cell further from the berries than the hearth.
-	run(13)
-	check(scene.workers.size() == 3 and scene.session.snapshot().stock.food == 12, "Keep playing")
+	run_until(func(now: Dictionary) -> bool: return now.stock.food == food + 2)
+	check(scene.workers.size() == 3, "Keep playing")
+	hud.assignment_requested.emit("fruit", 0)
+	run_until(func(now: Dictionary) -> bool: return now.step % 60 == 0 and now.stock.food < 6)
+	check(hud.notice.text.contains("mañana harán falta 6"), "Warn before the food runs out")
+	run(60)
+	check(hud.notice.text.contains("Han faltado"), "Tell when it runs out")
+
+func run_until(ready: Callable) -> void:
+	for i in 240:
+		if ready.call(scene.session.snapshot()):
+			return
+		run(1)
+	check(false, "Wait too long")

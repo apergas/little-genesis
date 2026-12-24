@@ -59,11 +59,11 @@ func test_first_day() -> void:
 	run(state, 11)
 	check(state.stock.food == 8, "No delivery before step 12")
 	run(state, 1)
-	check(state.stock.food == 10 and state.stock.wood == 2, "First delivery at step 12")
+	check(state.stock.food == 9 and state.stock.wood == 2, "First delivery at step 12")
 	run(state, 12)
-	check(state.stock.food == 12 and state.stock.wood == 4, "Second delivery at step 24")
+	check(state.stock.food == 10 and state.stock.wood == 4, "Second delivery at step 24")
 	run(state, 36)
-	check(state.stock.food == 16 and state.stock.wood == 10, "First day balance")
+	check(state.stock.food == 9 and state.stock.wood == 10, "First day balance")
 	check(state.stock.stone == 0, "Only the chosen sites produce")
 
 func test_limits() -> void:
@@ -146,12 +146,12 @@ func test_hunger() -> void:
 	var state: RefCounted = World.new()
 	state.stock.food = 1
 	var events := run(state, 60)
-	check(state.stock.food == 0 and state.missing_rations == 1, "Never go below zero")
-	check(events == [{"type": "day_closed", "day": 1, "eaten": 1, "missing": 1}], "Report missing rations")
+	check(state.stock.food == 0 and state.missing_rations == 3, "Never go below zero")
+	check(events == [{"type": "day_closed", "day": 1, "eaten": 1, "missing": 3}], "Report missing rations")
 	check(state.snapshot().population.free == 2, "Hunger moves nobody")
 	order(state, "fruit", 2)
 	run(state, 60)
-	check(state.stock.food == 18 and state.missing_rations == 0, "Recover by gathering")
+	check(state.stock.food == 6 and state.missing_rations == 0, "Recover by gathering")
 
 func test_describe() -> void:
 	var state: RefCounted = World.new()

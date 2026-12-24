@@ -176,6 +176,8 @@ func _on_stepped(events: Array[Dictionary]) -> void:
 		elif event.type == "day_closed":
 			if event.missing > 0:
 				hud.notify("Fin del día %d. Han faltado %d raciones." % [event.day, event.missing])
+			elif _state.stock.food < _state.daily_food:
+				hud.notify("Fin del día %d. Quedan %d raciones y mañana harán falta %d." % [event.day, _state.stock.food, _state.daily_food])
 			else:
 				hud.notify("Fin del día %d. Se han comido %d raciones." % [event.day, event.eaten])
 		elif event.type == "goal_reached":
