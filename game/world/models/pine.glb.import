@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c63usl7gmgts2"
-path="res://.godot/imported/cabin.glb-2f18dcbe75f1844034ed96e8f50a8333.scn"
+uid="uid://5p3baxx1hfud"
+path="res://.godot/imported/pine.glb-b7dccce7f88090f9c8efd2e0997f2236.scn"
 
 [deps]
 
-source_file="res://prototypes/soft/cabin.glb"
-dest_files=["res://.godot/imported/cabin.glb-2f18dcbe75f1844034ed96e8f50a8333.scn"]
+source_file="res://game/world/models/pine.glb"
+dest_files=["res://.godot/imported/pine.glb-b7dccce7f88090f9c8efd2e0997f2236.scn"]
 
 [params]
 

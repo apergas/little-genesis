@@ -5,4 +5,5 @@
 [node name="OrbitCamera" type="Camera3D"]
 projection = 1
 current = true
+far = 140.0
 script = ExtResource("1")

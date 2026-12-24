@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://disg0i1s4yfh6"
-path="res://.godot/imported/house.glb-855785fd25ee24128cffe71922fc3e30.scn"
+uid="uid://c74yrokfu2caq"
+path="res://.godot/imported/hearth.glb-227242d7957fd32e51ff403d702c1256.scn"
 
 [deps]
 
-source_file="res://game/buildings/house/house.glb"
-dest_files=["res://.godot/imported/house.glb-855785fd25ee24128cffe71922fc3e30.scn"]
+source_file="res://game/world/models/hearth.glb"
+dest_files=["res://.godot/imported/hearth.glb-227242d7957fd32e51ff403d702c1256.scn"]
 
 [params]
 

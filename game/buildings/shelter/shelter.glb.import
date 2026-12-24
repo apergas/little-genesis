@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://4u1xcih20byx"
-path="res://.godot/imported/details.glb-44e253ded27f944abe5fabd12cfda37a.scn"
+uid="uid://cvkt6e88m2etx"
+path="res://.godot/imported/shelter.glb-214f01520dfd882fec3c19f6853c3670.scn"
 
 [deps]
 
-source_file="res://prototypes/soft/details.glb"
-dest_files=["res://.godot/imported/details.glb-44e253ded27f944abe5fabd12cfda37a.scn"]
+source_file="res://game/buildings/shelter/shelter.glb"
+dest_files=["res://.godot/imported/shelter.glb-214f01520dfd882fec3c19f6853c3670.scn"]
 
 [params]
 

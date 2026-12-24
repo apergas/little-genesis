@@ -6,7 +6,7 @@
 
 Un juego de construcción y gestión para una persona en Android e iPhone. El placer está en diseñar una isla pequeña, observar el trabajo de sus habitantes y entender qué cambio ha conseguido el jugador. En una sesión de dos o tres minutos debe poder tomar una decisión y ver su primer efecto. Funciona localmente sin cuenta ni conexión.
 
-**Decisiones del usuario.** Control estratégico y económico 100 % humano. Asignación por oficio y destino. Los habitantes repiten la tarea ordenada hasta que el jugador cambie la asignación. Dirección artística A, low poly premium. Godot y Blender como base de producción.
+**Decisiones del usuario.** Control estratégico y económico 100 % humano. Asignación por oficio y destino. Los habitantes repiten la tarea ordenada hasta que el jugador cambie la asignación. Dirección artística de formas suaves, que sustituye a la A, low poly premium. Godot y Blender como base de producción.
 
 **Propuestas que se someten a revisión.** Una isla delimitada en vertical, tiempo real con pausa, economía y cifras de equilibrio de este documento, crecimiento voluntario, catálogo de mejoras diseñado a mano y partida abierta sin derrota irreversible. El primer objetivo es lograr una comunidad estable. No se fija una duración obligatoria ni se premia esperar días reales.
 

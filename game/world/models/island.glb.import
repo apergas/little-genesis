@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dc3neux2t2q0r"
-path="res://.godot/imported/hearth.glb-ab6fd90c0d45fc32033ad736bd6a2ada.scn"
+uid="uid://bmlv2qe88wuxk"
+path="res://.godot/imported/island.glb-59e839f474ca75ddd740ed200051b7f6.scn"
 
 [deps]
 
-source_file="res://prototypes/soft/hearth.glb"
-dest_files=["res://.godot/imported/hearth.glb-ab6fd90c0d45fc32033ad736bd6a2ada.scn"]
+source_file="res://game/world/models/island.glb"
+dest_files=["res://.godot/imported/island.glb-59e839f474ca75ddd740ed200051b7f6.scn"]
 
 [params]
 

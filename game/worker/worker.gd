@@ -2,6 +2,7 @@ extends Node3D
 ## Draws one person between two confirmed simulation steps. It never changes the game.
 
 const Grid := preload("res://game/world/grid.gd")
+const Look := preload("res://game/world/look.gd")
 const GOODS_COLORS := {"food": Color("#d8433b"), "stone": Color("#9a9c9e")}
 
 var reduced_motion := false
@@ -12,13 +13,15 @@ var reduced_motion := false
 var goods := MeshInstance3D.new()
 
 func _ready() -> void:
+	Look.dress(model)
+	Look.add_shade(self, 0.75)
 	axe.reparent(arm)
 	axe.rotation.z = PI
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.19
 	mesh.height = 0.34
-	mesh.radial_segments = 6
-	mesh.rings = 3
+	mesh.radial_segments = 16
+	mesh.rings = 8
 	goods.mesh = mesh
 	goods.material_override = StandardMaterial3D.new()
 	goods.position = Vector3(0, 0.62, 0.32)
@@ -47,7 +50,7 @@ func present(previous: Dictionary, current: Dictionary, progress: float) -> void
 	# The last cell before a delivery is still walked with the load.
 	var load_state := previous if moving else current
 	var carried: String = load_state.resource if load_state.cargo > 0 and not working else ""
-	_pose(sin(progress * TAU) if moving else 0.0, carried, not current.site.is_empty())
+	_pose(sin(progress * TAU) if moving else 0.0, carried, current.site not in ["", "fruit"])
 	if working:
 		var swing := smoothstep(0.0, 0.68, progress) - smoothstep(0.68, 0.91, progress)
 		if current.site == "fruit":
@@ -57,14 +60,14 @@ func present(previous: Dictionary, current: Dictionary, progress: float) -> void
 			axe.rotation.x = 0.96
 			arm.rotation.x = -1.05 - (0.35 if reduced_motion else 1.65) * swing
 
-func _pose(stride: float, carried: String, has_job: bool) -> void:
+func _pose(stride: float, carried: String, needs_tool: bool) -> void:
 	var loaded := not carried.is_empty()
 	model.position.y = 0.0 if reduced_motion else absf(stride) * 0.045
 	$Model/LeftLeg.rotation.x = stride * 0.55
 	$Model/RightLeg.rotation.x = -stride * 0.55
 	arm.rotation.x = -1.55 if loaded else stride * 0.32
 	$Model/LeftArm.rotation.x = -1.55 if loaded else -stride * 0.32
-	axe.visible = has_job and not loaded
+	axe.visible = needs_tool and not loaded
 	axe.rotation.x = 0.0
 	log_mesh.visible = carried == "wood"
 	goods.visible = loaded and carried != "wood"

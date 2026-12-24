@@ -4,7 +4,9 @@
 
 - Construcción de refugios. Elige una casilla, revisa coste y entrada, confirma y envía a una persona. Una obra se puede cancelar con la devolución a la vista.
 - Invitación de habitantes con casa y comida para dos días, hasta diez personas.
-- [Prototipo de aspecto suave](docs/results/aspecto-suave.md) para comparar con el actual. No forma parte del juego.
+- [Aspecto nuevo](docs/results/aspecto-suave.md) con formas redondeadas en toda la isla, playa, hierba, flores, humo, luz de cielo y sombras suaves.
+- Las sombras del sol se ven completas y los colores de la versión web se acercan a los de la aplicación.
+- Quien recoge frutos ya no lleva el hacha.
 - Botones Construir y Habitantes. Menos movimiento se oculta mientras hay una ficha abierta.
 
 ## 0.2.1 (2026-12-24)

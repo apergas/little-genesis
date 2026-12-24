@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://defj1kn0lbxgq"
-path="res://.godot/imported/rock.glb-544b4cd869b8e13734620089ade14dcf.scn"
+uid="uid://be6us0gqioeen"
+path="res://.godot/imported/details.glb-cf40dac3778241fdd65307126e317fc4.scn"
 
 [deps]
 
-source_file="res://prototypes/soft/rock.glb"
-dest_files=["res://.godot/imported/rock.glb-544b4cd869b8e13734620089ade14dcf.scn"]
+source_file="res://game/world/models/details.glb"
+dest_files=["res://.godot/imported/details.glb-cf40dac3778241fdd65307126e317fc4.scn"]
 
 [params]
 

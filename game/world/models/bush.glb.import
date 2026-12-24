@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dqv6j4jkaug0i"
-path="res://.godot/imported/worker.glb-81380bed8105002481c53e0af301011e.scn"
+uid="uid://ddinwhkiwejaj"
+path="res://.godot/imported/bush.glb-1f8ac094b0f852fcdb811ba48120e9d2.scn"
 
 [deps]
 
-source_file="res://prototypes/soft/worker.glb"
-dest_files=["res://.godot/imported/worker.glb-81380bed8105002481c53e0af301011e.scn"]
+source_file="res://game/world/models/bush.glb"
+dest_files=["res://.godot/imported/bush.glb-1f8ac094b0f852fcdb811ba48120e9d2.scn"]
 
 [params]
 

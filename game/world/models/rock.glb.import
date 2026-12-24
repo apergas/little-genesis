@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c3p3fm28v5nx"
-path="res://.godot/imported/pine.glb-18d55195faa187b9dd2eca39aca9c948.scn"
+uid="uid://drhsgibjn0ggh"
+path="res://.godot/imported/rock.glb-83b5cf9e64fd43971fe34051cfc6856a.scn"
 
 [deps]
 
-source_file="res://game/world/pine/pine.glb"
-dest_files=["res://.godot/imported/pine.glb-18d55195faa187b9dd2eca39aca9c948.scn"]
+source_file="res://game/world/models/rock.glb"
+dest_files=["res://.godot/imported/rock.glb-83b5cf9e64fd43971fe34051cfc6856a.scn"]
 
 [params]
 

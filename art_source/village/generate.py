@@ -1,4 +1,4 @@
-"""Generate the rounded models of the look prototype. Blender -Y faces Godot +Z, metres."""
+"""Generate every model of the village. Blender -Y faces Godot +Z, metres."""
 from math import cos, exp, pi, sin
 from pathlib import Path
 import random
@@ -9,7 +9,7 @@ from mathutils import Matrix, Vector, noise
 from mathutils.bvhtree import BVHTree
 
 folder = Path(__file__).resolve().parent
-target = folder.parents[1] / "prototypes/soft"
+game = folder.parents[1] / "game"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 random.seed(4207)
 
@@ -140,12 +140,13 @@ def at(x, y, z, rx=0, ry=0, rz=0):
     return Matrix.Translation((x, y, z)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Rotation(ry, 4, 'Y') @ Matrix.Rotation(rx, 4, 'X')
 
 
-def export(name):
+def export(path):
+    """Path of the GLB inside game/, without extension."""
     bpy.ops.object.select_all(action='SELECT')
-    bpy.ops.export_scene.gltf(filepath=str(target / (name + ".glb")), export_format='GLB', export_yup=True,
+    bpy.ops.export_scene.gltf(filepath=str(game / (path + ".glb")), export_format='GLB', export_yup=True,
                               export_materials='EXPORT', use_selection=True)
     triangles = sum(len(p.vertices) - 2 for o in bpy.context.scene.objects if o.type == 'MESH' for p in o.data.polygons)
-    print(f"SOFT {name}: {triangles} triangles")
+    print(f"MODEL {path}: {triangles} triangles")
     bpy.ops.object.delete(use_global=False)
 
 
@@ -164,7 +165,7 @@ def island():
     sides, colors, rings = 176, [], []
     # Share of the coast radius and height: meadow, rounded lip, rock, beach and sea bed.
     profile = [(i / 22 * .84, None) for i in range(1, 23)]
-    profile += [(.87, 1.075), (.90, 1.03), (.925, .95), (.942, .83), (.952, .68), (.962, .5), (.972, .3), (.985, .08),
+    profile += [(.87, 1.075), (.90, 1.035), (.918, .99), (.93, .935), (.938, .885), (.943, .84), (.947, .79), (.95, .74), (.954, .66), (.962, .5), (.972, .3), (.985, .08),
                 (1.0, -.14), (1.02, -.32), (1.05, -.45), (1.09, -.54), (1.14, -.62), (1.2, -.74), (1.3, -.98), (1.45, -1.4)]
     grass, sun, moss = linear("5E9A3A"), linear("8DBB45"), linear("447F37")
     stone, warm, sand, bed = linear("806F68"), linear("BE9F80"), linear("E8CF96"), linear("5FBFAE")
@@ -190,8 +191,8 @@ def island():
             patch = noise.noise((x * .55, y * .55, 3)) + .45 * noise.noise((x * 1.7, y * 1.7, 9))
             color = grass.lerp(sun, smooth(-.35, .55, patch)).lerp(moss, .75 * smooth(.84, .95, share))
             rock = stone.lerp(warm, .75 * smooth(-.1, 1.1, z) + .25 * smooth(-.3, .4, noise.noise((x, y, z * 2))))
-            edge = .935 + .012 * noise.noise((cos(angle) * 9, sin(angle) * 9, 5))
-            color = color.lerp(rock, smooth(edge - .012, edge + .012, share))
+            edge = .94 + .007 * noise.noise((cos(angle) * 9, sin(angle) * 9, 5))
+            color = color.lerp(rock, smooth(edge - .003, edge + .003, share))
             color = color.lerp(sand, smooth(1.02, 1.06, share)).lerp(bed, smooth(1.12, 1.25, share))
             colors.append(color)
         rings.append(ring)
@@ -206,7 +207,7 @@ def island():
     piece.add(mesh, "FFFFFF")
     piece.colors = colors
     piece.build("Island", reach=.9, shade=.55)
-    export("island")
+    export("world/models/island")
 
 
 def pine():
@@ -224,7 +225,7 @@ def pine():
                    (r * .56, z + h * .48), (r * .3, z + h * .74), (r * .11, z + h * .94), (0, z + h)]
         piece.add(lathe(profile, 36, wave), ["2F6B3A", "38783C", "43863F", "4F9443"][k], ["5DA047", "6BAE4B", "7DBB50", "9ACB59"][k])
     piece.build("Pine", reach=.45, shade=.65, floor=True)
-    export("pine")
+    export("world/models/pine")
 
 
 def lumps(points, voxel, passes=6):
@@ -256,13 +257,16 @@ def lumps(points, voxel, passes=6):
 def bush():
     piece = Piece()
     leaves = [(0, 0, .2, .24), (.17, .05, .16, .17), (-.17, .03, .17, .18), (.04, -.16, .15, .17), (-.03, .17, .17, .17), (.03, .02, .34, .16)]
-    piece.add(lumps(leaves, .035, 4), "3F7F38", "8CC152", mottle=.25)
-    for i in range(9):
-        angle, z = i * 2.4, .16 + .035 * i
-        r = .33 * (1 - (max(z - .2, 0) / .42) ** 2) ** .5
-        piece.add(ball(cos(angle) * r, sin(angle) * r, z, .05, detail=2), "C6283A", "F2566A")
+    volume = lumps(leaves, .035, 4)
+    tree = BVHTree.FromBMesh(volume)
+    piece.add(volume, "3F7F38", "8CC152", mottle=.25)
+    for i in range(11):
+        angle, rise = i * 2.4, -.1 + .1 * i
+        outside = Vector((cos(angle), sin(angle), rise)) + Vector((0, 0, .2))
+        spot = tree.ray_cast(outside, (Vector((0, 0, .2)) - outside).normalized())[0]
+        piece.add(ball(*spot, .048, detail=2), "C6283A", "F2566A")
     piece.build("Bush", reach=.25, shade=.6, floor=True)
-    export("bush")
+    export("world/models/bush")
 
 
 def rocks():
@@ -274,7 +278,7 @@ def rocks():
     for x, y, r in [(.3, -.2, .13), (-.3, -.22, .09), (.2, -.33, .07)]:
         piece.add(ball(x, y, r * .55, r, r * .9, r * .75), "868E97", "CDD3D7")
     piece.build("Rock", reach=.35, shade=.65, floor=True)
-    export("rock")
+    export("world/models/rock")
 
 
 def hearth():
@@ -292,7 +296,7 @@ def hearth():
         return radius * (1 + .1 * sin(3 * angle + step)), 0
     flame.add(lathe([(0, .07), (.09, .09), (.12, .16), (.095, .26), (.05, .36), (0, .46)], 18, flicker), "FFD75E", "FF6A2B")
     flame.build("Flame", shade=0)
-    export("hearth")
+    export("world/models/hearth")
 
 
 def cabin():
@@ -325,6 +329,8 @@ def cabin():
         walls.add(block(x, y, z, w, d, h, .022), "70442B", "A56B41")
         walls.add(lathe([(0, -.03), (.095, -.03), (.1, -.02), (.1, .02), (.095, .03), (0, .03)], 24), "A56B41", None, at(x, y - .0, z + h / 2 - .01, pi / 2))
         walls.add(ball(x + .055, y - .035, z + .02, .016, detail=2), "F0B94A")
+    walls.add(lathe([(0, 0), (.058, 0), (.062, .012), (.05, .02), (0, .02)], 24), "A56B41", None, at(0, -.236, .69, pi / 2))
+    walls.add(lathe([(0, 0), (.04, 0), (.04, .025), (0, .027)], 24), "FFD679", None, at(0, -.238, .69, pi / 2))
     for x in (-.29, .29):
         walls.add(block(x, -.01, .36, .03, .2, .19, .012), "8A5636", "A56B41")
         walls.add(block(x * 1.04, -.01, .36, .025, .14, .13, .01), "FFC95C", "FFE08A")
@@ -348,7 +354,7 @@ def cabin():
     roof.add(block(.2, .14, .9, .13, .13, .5, .025), "9A8F86", "D6CDC0")
     roof.add(block(.2, .14, 1.16, .17, .17, .05, .02), "A79C92", "E2D9CC")
     roof.build("Roof", reach=.18, shade=.55)
-    export("cabin")
+    export("buildings/shelter/shelter")
 
 
 def worker():
@@ -399,7 +405,7 @@ def worker():
         log.add(lathe([(0, 0), (.112, 0), (.1, .012), (0, .014)], 22), "F2C98C", None, at(sign * .4, 0, 0, 0, sign * pi / 2))
         log.add(lathe([(.045, .012), (.055, .017), (.065, .012)], 22), "CF9759", None, at(sign * .4, 0, 0, 0, sign * pi / 2))
     part("Log", (0, -.32, .62), log, shade=.25)
-    export("worker")
+    export("worker/worker")
 
 
 def details():
@@ -420,7 +426,7 @@ def details():
     slab = [(0, 0), (.2, 0), (.24, .02), (.235, .045), (.19, .06), (0, .064)]
     stone.add(lathe(slab, 20, lambda a, step, r: (r * (1 + .07 * sin(2 * a + 1) + .05 * sin(3 * a)), 0)), "B79A78", "EAD4AE")
     stone.build("Stone", shade=.2)
-    export("details")
+    export("world/models/details")
 
 
 for make in (island, pine, bush, rocks, hearth, cabin, worker, details):

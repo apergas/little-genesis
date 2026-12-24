@@ -7,23 +7,12 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
-HOUSE = ROOT / "art_source/house/house.blend"
 PROTOCOLS = ("2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25")
 TOOLS = {
     "blender_info": "Report the installed Blender version.",
-    "inspect_house": "Inspect the project's Blender house source.",
     "godot_import": "Import the project's assets using headless Godot.",
-    "godot_validate": "Run the headless smoke, orbit camera, simulation and session tests plus available house, pine, worker and selection tests.",
+    "godot_validate": "Run the headless smoke, orbit camera, simulation and session tests plus construction, model, worker, selection and building tests.",
 }
-INSPECT = """import bpy, json
-meshes = [o for o in bpy.data.objects if o.type == 'MESH']
-print('HOUSE_INSPECTION=' + json.dumps({
- 'meshes': len(meshes),
- 'triangles': sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in meshes),
- 'materials': len(bpy.data.materials),
- 'objects': [o.name for o in meshes]
-}))
-"""
 
 
 def binary(name):
@@ -43,25 +32,13 @@ def binary(name):
 def run_tool(name):
     if name == "blender_info":
         command = [binary("blender"), "--version"]
-    elif name == "inspect_house":
-        if not HOUSE.is_file():
-            raise FileNotFoundError(f"Missing house source: {HOUSE}")
-        command = [binary("blender"), "--background", "--factory-startup",
-                   "--disable-autoexec", "--python-exit-code", "1", str(HOUSE), "--python-expr", INSPECT]
     elif name == "godot_import":
         command = [binary("godot"), "--headless", "--editor", "--import", "--path", str(ROOT)]
     elif name == "godot_validate":
         base = [binary("godot"), "--headless", "--path", str(ROOT)]
-        tests = ["tests/smoke.gd", "tests/unit/orbit_camera_test.gd"]
-        if (ROOT / "tests/house_test.gd").is_file():
-            tests.append("tests/house_test.gd")
-        if (ROOT / "tests/pine_test.gd").is_file():
-            tests.append("tests/pine_test.gd")
-        if (ROOT / "tests/worker_test.gd").is_file():
-            tests.append("tests/worker_test.gd")
-        if (ROOT / "tests/selection_test.gd").is_file():
-            tests.append("tests/selection_test.gd")
-        tests += ["tests/unit/simulation_test.gd", "tests/unit/game_session_test.gd"]
+        tests = ["tests/smoke.gd", "tests/unit/orbit_camera_test.gd", "tests/unit/simulation_test.gd",
+                 "tests/unit/construction_test.gd", "tests/unit/game_session_test.gd", "tests/models_test.gd",
+                 "tests/worker_test.gd", "tests/selection_test.gd", "tests/build_test.gd"]
         return "\n".join(run_command(base + ["--script", test], check_godot=True)
                          for test in tests)
     else:
