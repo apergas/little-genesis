@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Vista local en el navegador con recarga automática al guardar cambios en el juego.
 - Un toque identifica la casa, el leñador o un pino. Menos movimiento detiene las ondas y reduce la animación del leñador.
 - Probar tala inicia un viaje de ida y vuelta con tres golpes de hacha y transporte de un tronco.
 - El agua cambia de tono junto a la isla, con espuma animada, acantilados de piedra y una senda de seis losas.

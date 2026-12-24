@@ -6,6 +6,10 @@ Un mundo en miniatura para Android e iPhone. La idea es devolver la vida a una i
 
 **F1.6 · [Selección táctil](docs/results/f1-6.md) en Godot 4.8 Standard.** La primera escena muestra una isla 3D con [siete pinos](docs/results/f1-3.md), agua y una casa. Arrastra para girar la cámara. Usa la rueda del ratón o el gesto de pellizco para cambiar el zoom. Pulsa **Recentrar** para recuperar el encuadre inicial. Toca un objeto para identificarlo o el mar para quitar la selección. Activa **Menos movimiento** para detener las ondas y suavizar los golpes. Pulsa **Probar tala** para ver al leñador ir al pino 6 y volver con madera. Es una prueba visual. La construcción, los oficios controlados por el jugador y la economía están pendientes.
 
+## Probar en el navegador
+
+Con Godot 4.8, las plantillas web y Python 3, ejecuta `python3 tools/web_preview.py` desde la raíz y abre [Little Genesis](http://localhost:8080/). Consulta la [guía de configuración](docs/entorno.md#vista-web-local).
+
 ## Abrir en Windows
 
 1. Instala [Godot 4.8 Standard para Windows x86_64](https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip). Extrae el ZIP y abre el ejecutable. No necesitas .NET.
