@@ -85,10 +85,12 @@ static func _send(state: WorldState, site_id: String, hungry := false, cost := {
 	for other in state.sites:
 		if WorldState.SOURCES.has(state.sites[other].get("kind", "")) and not state.is_work(other):
 			others.push_front(other)
+	if not state.workshop().is_empty():
+		others.push_front(state.workshop())
 	for other in others:
 		var resource: String = state.sites[other].resource
 		var workers := state.assigned_to(other).size()
-		if other == site_id or workers == 0 or state.stock[resource] < cost.get(resource, 0):
+		if other == site_id or workers == 0 or state.stock.get(resource, 0) < cost.get(resource, 0):
 			continue
 		# While the community grows, the berries keep their two people to be able to invite.
 		if other == "fruit" and (workers < 2 or (_has(state, "shelter") and state.villagers.size() < Goal.PEOPLE)):

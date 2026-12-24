@@ -15,6 +15,7 @@ const BUILDINGS: Dictionary[String, PackedScene] = {
 	"farm": preload("res://game/buildings/farm/farm.tscn"),
 	"sawmill": preload("res://game/buildings/sawmill/sawmill.tscn"),
 	"quarry": preload("res://game/buildings/quarry/quarry.tscn"),
+	"workshop": preload("res://game/buildings/workshop/workshop.tscn"),
 }
 const SaveStore := preload("res://persistence/save_store.gd")
 const Settings := preload("res://persistence/settings.gd")
@@ -83,6 +84,8 @@ func _ready() -> void:
 	hud.cancel_requested.connect(_cancel)
 	hud.people_requested.connect(func() -> void: _select(["people"]))
 	hud.invite_requested.connect(_invite)
+	hud.workshop_requested.connect(func() -> void: _select(["site", session.describe_research().workshop]))
+	hud.upgrade_requested.connect(_start_research)
 	hud.close_requested.connect(func() -> void: _select([]))
 	hud.tips_changed.connect(_show_tips)
 	if not save_folder.is_empty():
@@ -188,6 +191,7 @@ func _on_stepped(events: Array[Dictionary]) -> void:
 				"shelter": hud.notify("Refugio terminado. Ya hay casa para %d personas." % _state.housing)
 				"farm": hud.notify("Granja terminada. Asigna a quien vaya a cultivarla.")
 				"sawmill": hud.notify("Aserradero terminado. Pulsa Bosque para asignar a quien trabaje en él.")
+				"workshop": hud.notify("Taller terminado. Pulsa Mejoras para elegir la primera.")
 				"quarry": hud.notify("Cantera terminada. Pulsa Roca para asignar a quien trabaje en ella.")
 		elif event.type == "day_closed":
 			if event.missing > 0:
@@ -196,6 +200,8 @@ func _on_stepped(events: Array[Dictionary]) -> void:
 				hud.notify("Fin del día %d. Quedan %d raciones y mañana harán falta %d." % [event.day, _state.stock.food, _state.daily_food])
 			else:
 				hud.notify("Fin del día %d. Se han comido %d raciones." % [event.day, event.eaten])
+		elif event.type == "researched":
+			hud.notify("%s lista. Cuenta desde el próximo viaje." % Hud.UPGRADES[event.upgrade])
 		elif event.type == "goal_reached":
 			hud.notify("Objetivo conseguido. Tu comunidad es estable. Puedes seguir jugando.")
 
@@ -221,7 +227,9 @@ func _refresh() -> void:
 		"field": hud.show_text("Tierra fértil", "Pulsa Construir y elige Granja para cultivar aquí.")
 
 func _show_site(site_id: String) -> void:
-	if _state.sites.has(site_id):
+	if site_id == session.describe_research().workshop and _state.research.is_empty():
+		hud.show_upgrades(session.describe_research())
+	elif _state.sites.has(site_id):
 		hud.show_site(session.describe(site_id))
 	else:
 		var building: Dictionary = _state.buildings[site_id]
@@ -350,7 +358,20 @@ func _place() -> void:
 		_refresh()
 		hud.explain(result.reason)
 
+func _start_research(upgrade: String) -> void:
+	var result := session.start_research(_next_order(), _state.revision, upgrade)
+	if result.accepted:
+		_keep_order()
+		_select(["site", result.site])
+		hud.notify("Mejora elegida. Envía a una persona al taller.")
+	else:
+		_refresh()
+		hud.explain(result.reason)
+
 func _cancel(site_id: String, refund: Dictionary) -> void:
+	if site_id == session.describe_research().workshop:
+		_cancel_research(refund)
+		return
 	var result := session.cancel(_next_order(), _state.revision, site_id, refund)
 	if result.accepted:
 		_keep_order()
@@ -358,6 +379,16 @@ func _cancel(site_id: String, refund: Dictionary) -> void:
 		hud.notify("Obra cancelada.")
 	else:
 		_refresh()
+		hud.explain(result.reason)
+
+func _cancel_research(refund: Dictionary) -> void:
+	var result := session.cancel_research(_next_order(), _state.revision, refund)
+	if result.accepted:
+		_keep_order()
+	_refresh()
+	if result.accepted:
+		hud.notify("Mejora cancelada.")
+	else:
 		hud.explain(result.reason)
 
 func _invite() -> void:

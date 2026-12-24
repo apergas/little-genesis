@@ -10,6 +10,9 @@ signal kind_requested(kind: String)
 signal place_requested()
 signal cancel_requested(site_id: String, refund: Dictionary)
 signal people_requested()
+signal workshop_requested()
+## Confirms the upgrade on the card.
+signal upgrade_requested(upgrade: String)
 signal invite_requested()
 signal close_requested()
 signal goal_requested()
@@ -24,11 +27,23 @@ signal tips_changed(enabled: bool)
 const MAX_WIDTH := 520.0
 const NOTICE_SECONDS := 6.0
 const SITES := {"fruit": "Frutos", "forest": "Bosque", "rock": "Roca", "shelter": "Refugio", "farm": "Granja",
-	"sawmill": "Aserradero", "quarry": "Cantera"}
+	"sawmill": "Aserradero", "quarry": "Cantera", "workshop": "Taller"}
 ## The same with its article, to complete a sentence.
-const WORKS := {"shelter": "el refugio", "farm": "la granja", "sawmill": "el aserradero", "quarry": "la cantera"}
+const WORKS := {"shelter": "el refugio", "farm": "la granja", "sawmill": "el aserradero", "quarry": "la cantera", "workshop": "el taller"}
 const RESOURCES := {"food": "comida", "wood": "madera", "stone": "piedra"}
+const UPGRADES := {"axe": "Hacha reforzada", "irrigation": "Riego", "saddlebags": "Alforjas"}
+const UPGRADE_EFFECTS := {
+	"axe": "Trabajar la madera dura 2 s menos por viaje.",
+	"irrigation": "Las granjas sin agua al lado dan 1 comida más por viaje.",
+	"saddlebags": "Traen 1 más por viaje si el puesto está a 4 pasos o más de la hoguera.",
+}
 const REASONS := {
+	"researched": "Ya la tienes.",
+	"no_workshop": "Hace falta un taller.",
+	"researching": "Ya se prepara otra mejora.",
+	"needs_axe": "Antes hace falta el hacha reforzada.",
+	"no_research": "Elige antes una mejora.",
+	"one_workshop": "Con un taller basta.",
 	"stale_revision": "La situación ha cambiado. Revisa la cantidad y confirma otra vez.",
 	"not_enough_people": "No hay bastantes personas libres.",
 	"over_capacity": "No quedan más plazas.",
@@ -56,7 +71,7 @@ const REASONS := {
 
 ## Where each job is, to complete a sentence.
 const PLACES := {"fruit": "los frutos", "forest": "el bosque", "rock": "la roca", "farm": "la granja",
-	"sawmill": "el aserradero", "quarry": "la cantera", "shelter": "la obra del refugio"}
+	"sawmill": "el aserradero", "quarry": "la cantera", "shelter": "la obra del refugio", "workshop": "el taller"}
 ## Cards that need the whole screen or an answer first.
 const WITHOUT_TIP: Array[String] = ["placing", "cancelling", "new", "previous", "welcome"]
 
@@ -93,6 +108,11 @@ const SAVE_PROBLEMS := {
 @onready var farm_kind := $Root/Bottom/Card/Column/Kinds/Farm as Button
 @onready var sawmill_kind := $Root/Bottom/Card/Column/Kinds/Sawmill as Button
 @onready var quarry_kind := $Root/Bottom/Card/Column/Kinds/Quarry as Button
+@onready var workshop_kind := $Root/Bottom/Card/Column/Kinds/Workshop as Button
+@onready var upgrades := $Root/Bottom/Card/Column/Upgrades as Control
+@onready var axe := $Root/Bottom/Card/Column/Upgrades/Axe as Button
+@onready var irrigation := $Root/Bottom/Card/Column/Upgrades/Irrigation as Button
+@onready var saddlebags := $Root/Bottom/Card/Column/Upgrades/Saddlebags as Button
 @onready var draft := $Root/Bottom/Card/Column/Draft as Control
 @onready var less := $Root/Bottom/Card/Column/Draft/Less as Button
 @onready var count := $Root/Bottom/Card/Column/Draft/Count as Label
@@ -111,6 +131,7 @@ const SAVE_PROBLEMS := {
 @onready var rock := $Root/Bottom/Jobs/Rock as Button
 @onready var options := $Root/Bottom/Options as Control
 @onready var goal := $Root/Bottom/Options/Goal as Button
+@onready var improve := $Root/Bottom/Options/Improve as Button
 @onready var game := $Root/Bottom/Options/Game as Button
 @onready var menu := $Root/Bottom/Card/Column/Menu as Control
 @onready var tips := $Root/Bottom/Card/Column/Menu/Tips as CheckButton
@@ -123,9 +144,12 @@ var _farms: Array[String] = []
 var _jobs: Dictionary[Button, Array] = {}
 var _wanted := 0
 ## What the action buttons answer to: "", "placing", "work", "cancelling", "people",
-## "goal", "game", "new", "previous" or "welcome".
+## "goal", "game", "upgrades", "new", "previous" or "welcome".
 var _mode := ""
 var _notice_left := 0.0
+## Upgrades as last described, and the one on the card.
+var _catalogue := {}
+var _upgrade := "axe"
 var _suggested: Button
 var _suggested_site := ""
 
@@ -144,8 +168,11 @@ func _ready() -> void:
 	primary.pressed.connect(_act.bind(true))
 	secondary.pressed.connect(_act.bind(false))
 	build.pressed.connect(build_requested.emit)
-	for entry: Array in [[shelter_kind, "shelter"], [farm_kind, "farm"], [sawmill_kind, "sawmill"], [quarry_kind, "quarry"]]:
+	for entry: Array in [[shelter_kind, "shelter"], [farm_kind, "farm"], [sawmill_kind, "sawmill"], [quarry_kind, "quarry"], [workshop_kind, "workshop"]]:
 		(entry[0] as Button).pressed.connect(kind_requested.emit.bind(entry[1]))
+	for entry: Array in [[axe, "axe"], [irrigation, "irrigation"], [saddlebags, "saddlebags"]]:
+		(entry[0] as Button).pressed.connect(_choose_upgrade.bind(entry[1]))
+	improve.pressed.connect(workshop_requested.emit)
 	farm.pressed.connect(_open_next_farm)
 	goal.pressed.connect(goal_requested.emit)
 	game.pressed.connect(game_requested.emit)
@@ -198,6 +225,8 @@ func show_state(state: Dictionary, speed: int, steps_per_day: int) -> void:
 				places = maxi(places, state.sites[site_id].capacity)
 		_jobs[entry[0]] = ids
 		(entry[0] as Button).text = "%s %d/%d" % [SITES[entry[1]], assigned, places]
+	improve.visible = state.buildings.values().any(func(building: Dictionary) -> bool:
+		return building.kind == "workshop" and building.active)
 	_farms.clear()
 	var farmers := 0
 	var places := 0
@@ -213,7 +242,7 @@ func show_state(state: Dictionary, speed: int, steps_per_day: int) -> void:
 ## Suggests the next action without giving it. An empty advice hides the panel.
 func show_tip(advice: Dictionary, speed: int) -> void:
 	var target: Button = null
-	var bar := {"fruit": fruit, "forest": forest, "sawmill": forest, "rock": rock, "quarry": rock, "farm": farm}
+	var bar := {"fruit": fruit, "forest": forest, "sawmill": forest, "rock": rock, "quarry": rock, "farm": farm, "workshop": improve}
 	_suggested_site = advice.get("site", "")
 	var id: String = advice.get("id", "")
 	if speed == 0 and (id == "hold" or id.begins_with("wait")):
@@ -259,7 +288,7 @@ func show_tip(advice: Dictionary, speed: int) -> void:
 	_place_tip()
 
 func _label(button: Button) -> String:
-	return SITES[{fruit: "fruit", forest: "forest", rock: "rock", farm: "farm"}[button]]
+	return SITES[{fruit: "fruit", forest: "forest", rock: "rock", farm: "farm"}[button]] if button != improve else improve.text
 
 func _place_tip() -> void:
 	tip.visible = not tip_text.text.is_empty() and _mode not in WITHOUT_TIP
@@ -319,6 +348,9 @@ func show_site(report: Dictionary) -> void:
 		lines.append("Próxima entrega en %d s." % report.next_delivery)
 	else:
 		lines.append("Nadie trabaja aquí.")
+	if report.record.get("old_steps", 0) > 0:
+		lines.append("Último viaje, %d en %d s. Antes, %d en %d s." % [
+			report.record.amount, report.record.steps, report.record.old_amount, report.record.old_steps])
 	info.text = "\n".join(lines)
 	_open("", true)
 
@@ -327,9 +359,11 @@ func _water_text(report: Dictionary) -> String:
 	return ("Incluye %d por el agua." if report.near_water else "Junto al agua, %d más.") % report.water_bonus
 
 func _show_work() -> void:
-	title.text = "Obra · %s" % SITES[_report.kind]
+	var at_workshop: bool = _report.kind == "workshop" and _report.has("upgrade")
+	title.text = "Taller · %s" % UPGRADES[_report.upgrade] if at_workshop else "Obra · %s" % SITES[_report.kind]
 	if _mode == "cancelling":
-		info.text = "Si cancelas la obra recuperas %s y la casilla queda libre." % _amounts(_report.refund)
+		info.text = ("Si cancelas la mejora recuperas %s." if at_workshop
+			else "Si cancelas la obra recuperas %s y la casilla queda libre.") % _amounts(_report.refund)
 		_open("cancelling", false, "Sí, cancelar", "Volver")
 		return
 	var lines: Array[String] = ["%d de %d s de trabajo hechos." % [_report.done, _report.total]]
@@ -340,17 +374,19 @@ func _show_work() -> void:
 	else:
 		lines.append("Estará lista en %d s." % _report.remaining)
 	info.text = "\n".join(lines)
-	_open("work", true, "", "Cancelar obra")
+	_open("work", true, "", "Cancelar mejora" if at_workshop else "Cancelar obra")
 
 ## Forecast of a building before the player confirms it.
 func show_placing(plan: Dictionary) -> void:
 	_report = {}
 	title.text = "Construir · %s" % SITES[plan.kind]
-	for entry: Array in [[shelter_kind, "shelter"], [farm_kind, "farm"], [sawmill_kind, "sawmill"], [quarry_kind, "quarry"]]:
+	for entry: Array in [[shelter_kind, "shelter"], [farm_kind, "farm"], [sawmill_kind, "sawmill"], [quarry_kind, "quarry"], [workshop_kind, "workshop"]]:
 		(entry[0] as Button).set_pressed_no_signal(plan.kind == entry[1])
 	var lines: Array[String] = ["%s, %d s de trabajo." % [_amounts(plan.cost), plan.steps]]
 	if plan.housing > 0:
 		lines.append("Da casa a %d personas más." % plan.housing)
+	elif plan.kind == "workshop":
+		lines.append("Una persona prepara en él la mejora que elijas.")
 	elif plan.reason in ["", "not_enough_materials"]:
 		var extra := _water_text(plan) if plan.kind == "farm" else "Comparte las dos plazas %s." % (
 			"del bosque" if plan.kind == "sawmill" else "de la roca")
@@ -358,6 +394,33 @@ func show_placing(plan: Dictionary) -> void:
 	lines.append("Toca otra casilla para cambiar de sitio." if plan.reason.is_empty() else REASONS[plan.reason])
 	info.text = "\n".join(lines)
 	_open("placing", false, "Construir aquí", "Salir", not plan.reason.is_empty())
+
+## Every upgrade can be read at any time. Only the button on the card chooses one.
+func show_upgrades(catalogue: Dictionary) -> void:
+	_report = {}
+	_catalogue = catalogue
+	for entry: Array in [[axe, "axe"], [irrigation, "irrigation"], [saddlebags, "saddlebags"]]:
+		(entry[0] as Button).set_pressed_no_signal(entry[1] == _upgrade)
+	var upgrade: Dictionary = catalogue.upgrades[_upgrade]
+	title.text = "Mejoras · %s" % UPGRADES[_upgrade]
+	var lines: Array[String] = [UPGRADE_EFFECTS[_upgrade]]
+	for change: Dictionary in upgrade.changes:
+		if change.before.steps != change.after.steps:
+			lines.append("%s, viajes de %d s en vez de %d." % [SITES[change.kind], change.after.steps, change.before.steps])
+		else:
+			lines.append("%s, %d por viaje en vez de %d." % [SITES[change.kind], change.after.amount, change.before.amount])
+	if upgrade.changes.is_empty():
+		lines.append("Ahora no cambiaría ningún puesto.")
+	if upgrade.reason != "researched":
+		lines.append("Cuesta %s. Son %d s de trabajo." % [_amounts(upgrade.cost), upgrade.steps])
+	if not upgrade.reason.is_empty():
+		lines.append(REASONS[upgrade.reason])
+	info.text = "\n".join(lines)
+	_open("upgrades", false, "Elegir", "Cerrar", not upgrade.reason.is_empty())
+
+func _choose_upgrade(id: String) -> void:
+	_upgrade = id
+	show_upgrades(_catalogue)
 
 func show_community(report: Dictionary) -> void:
 	_report = {}
@@ -426,8 +489,9 @@ func _open(mode: String, with_draft: bool, primary_text := "", secondary_text :=
 	_mode = mode
 	kinds.visible = mode == "placing"
 	menu.visible = mode == "game"
+	upgrades.visible = mode == "upgrades"
 	# The map has to stay in sight to choose a plot.
-	_show_menu(mode not in ["placing", "game", "new", "previous", "welcome"])
+	_show_menu(mode not in ["placing", "upgrades", "game", "new", "previous", "welcome"])
 	draft.visible = with_draft
 	actions.visible = not secondary_text.is_empty()
 	primary.visible = not primary_text.is_empty()
@@ -445,6 +509,7 @@ func _open(mode: String, with_draft: bool, primary_text := "", secondary_text :=
 func _act(accepted: bool) -> void:
 	match [_mode, accepted]:
 		["placing", true]: place_requested.emit()
+		["upgrades", true]: upgrade_requested.emit(_upgrade)
 		["people", true]: invite_requested.emit()
 		["cancelling", true]: cancel_requested.emit(_report.site, _report.refund)
 		["work", false], ["cancelling", false]:
@@ -455,7 +520,7 @@ func _act(accepted: bool) -> void:
 		["previous", true]: previous_requested.emit()
 		["new", false], ["previous", false]: game_requested.emit()
 		["welcome", false]: change_requested.emit("new")
-		["placing", false], ["people", false], ["goal", false], ["game", false], ["welcome", true]: close_requested.emit()
+		["placing", false], ["upgrades", false], ["people", false], ["goal", false], ["game", false], ["welcome", true]: close_requested.emit()
 
 func _amounts(goods: Dictionary) -> String:
 	var parts: Array[String] = []
@@ -472,12 +537,14 @@ func show_person(person: Dictionary) -> void:
 			body = "Construye %s." % WORKS[person.kind]
 		else:
 			body = "Trabaja en %s." % SITES[person.kind].to_lower()
+		if person.kind == "workshop" and not building:
+			body = "Prepara una mejora en el taller."
 		if person.status == "retiring":
 			body = "Entrega su última carga y queda libre."
 		elif person.waiting == "no_route":
 			body += " Espera porque no hay camino."
 		elif person.work_done > 0:
-			body += " Está trabajando." if building else " Está recogiendo."
+			body += " Está trabajando." if building or person.kind == "workshop" else " Está recogiendo."
 		elif person.cargo == 0:
 			body += " Va de camino."
 	if person.cargo > 0:

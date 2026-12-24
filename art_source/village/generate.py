@@ -584,5 +584,47 @@ def quarry():
     export("buildings/quarry/quarry")
 
 
-for make in (island, pine, bush, rocks, hearth, cabin, worker, details, soil, farm, sawmill, quarry):
+def workshop():
+    """Stages: Base, Walls, Tools and Roof. Closed at the back, with the anvil in the open front."""
+    base = Piece()
+    base.add(block(0, 0, .035, .7, .68, .11, .045), "8B8781", "C4BFB4")
+    base.build("Base", reach=.15, floor=True)
+    walls = Piece()
+    walls.add(block(0, .24, .36, .6, .07, .54, .03), "CDB08A", "F3E1C0")
+    for x in (-.275, .275):
+        walls.add(block(x, .12, .36, .06, .28, .54, .025), "CDB08A", "F3E1C0")
+        walls.add(limb((x, -.26, .08), (x, -.26, .62), .034, .03), "6E4229", "A06A43")
+        walls.add(limb((x, -.27, .62), (x, .25, .64), .028, .028), "7A4A2E", "A06A43")
+    walls.add(limb((-.3, -.26, .62), (.3, -.26, .62), .028, .028), "7A4A2E", "A06A43")
+    walls.build("Walls", reach=.18)
+    tools = Piece()
+    tools.add(lathe([(0, .08), (.09, .08), (.095, .1), (.085, .24), (.08, .25), (0, .25)], 18), "6E4229", "A06A43", at(-.1, -.12, 0))
+    tools.add(block(-.1, -.12, .275, .1, .08, .05, .015), "3F4A57", "66727F")
+    tools.add(block(-.1, -.12, .325, .2, .1, .055, .02), "4E5A66", "8996A2")
+    tools.add(limb((-.19, -.12, .33), (-.27, -.12, .345), .035, .008, 12), "4E5A66", "8996A2")
+    tools.add(block(.15, .1, .19, .2, .2, .22, .03), "8B8781", "BDB6AA")
+    tools.add(ball(.15, .08, .3, .075, .075, .035, 2), "E2552B", "FFC34D")
+    tools.add(limb((-.12, .19, .5), (.0, .19, .36), .014, .014, 8), "8A5636", "C08C5C")
+    tools.add(block(-.13, .185, .5, .09, .04, .05, .012), "5B6B7C", "AEBBC4")
+    tools.add(limb((-.2, .19, .34), (-.2, .19, .52), .014, .014, 8), "8A5636", "C08C5C")
+    tools.add(ball(-.2, .185, .53, .035, .015, .04, 2), "5B6B7C", "AEBBC4")
+    tools.build("Tools", reach=.13, shade=.5)
+    roof = Piece()
+    tones = [("4C4A86", "7F7CC4"), ("545294", "8C88D0"), ("454379", "7471B6")]
+    slope = .62
+    for side in (-1, 1):
+        for row in range(3):
+            along = .43 - row * .165
+            x, z = side * along * cos(slope), .9 - along * sin(slope)
+            for k in range(5):
+                tile = block(0, 0, 0, .21, .158, .05, .022)
+                roof.add(tile, *tones[(row + k * 2) % 3], at(x, -.3 + k * .15, z, 0, side * (slope - .08), 0))
+    roof.add(limb((0, -.38, .91), (0, .38, .91), .045, .045, 16), "3E3C70", "7F7CC4")
+    roof.add(block(.17, .16, .88, .14, .14, .4, .025), "8B8781", "CFC8BC")
+    roof.add(block(.17, .16, 1.09, .18, .18, .05, .02), "9A8F86", "E2D9CC")
+    roof.build("Roof", reach=.18, shade=.5)
+    export("buildings/workshop/workshop")
+
+
+for make in (island, pine, bush, rocks, hearth, cabin, worker, details, soil, farm, sawmill, quarry, workshop):
     make()

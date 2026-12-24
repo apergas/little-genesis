@@ -6,6 +6,7 @@ const Routes := preload("res://simulation/routes/routes.gd")
 const Orders := preload("res://simulation/orders/orders.gd")
 const Goal := preload("res://simulation/community/goal.gd")
 const Construction := preload("res://simulation/construction/construction.gd")
+const Research := preload("res://simulation/research/research.gd")
 
 const STEPS_PER_DAY := 60
 
@@ -25,6 +26,8 @@ static func assign(state: WorldState, order_id: String, revision: int, site_id: 
 		return Orders.reject(state, "invalid_count", {"maximum": maximum})
 	if count > capacity:
 		return Orders.reject(state, "over_capacity", {"maximum": maximum})
+	if count > places and site_id == state.workshop():
+		return Orders.reject(state, "no_research", {"maximum": maximum})
 	if count > places:
 		return Orders.reject(state, "shared_places", {"maximum": maximum})
 	if count > maximum:
@@ -41,7 +44,9 @@ static func describe(state: WorldState, site_id: String) -> Dictionary:
 	if state.is_work(site_id):
 		return _describe_work(state, site_id)
 	var workers := state.assigned_to(site_id)
-	var trip := Routes.distance(state.walkable, state.depot, site.access)
+	if site_id == state.workshop():
+		return _describe_workshop(state, site_id)
+	var trip := Research.trip(state, site_id, state.upgrades)
 	var next_delivery := -1
 	var waiting := ""
 	for villager in state.villagers:
@@ -63,8 +68,8 @@ static func describe(state: WorldState, site_id: String) -> Dictionary:
 		"water_bonus": site.get("water_bonus", 0),
 		"assigned": workers.size(), "capacity": site.capacity,
 		"maximum": mini(state.places(site_id), workers.size() + state.free_people()),
-		"resource": site.resource, "yield": site.yield,
-		"trip_steps": trip * 2 + Construction.WORK_STEPS if trip >= 0 else -1,
+		"resource": site.resource, "yield": trip.amount, "trip_steps": trip.steps,
+		"record": state.records.get(site_id, {}).duplicate(),
 		"next_delivery": next_delivery, "waiting": waiting,
 	}
 
@@ -83,6 +88,21 @@ static func _describe_work(state: WorldState, site_id: String) -> Dictionary:
 		"waiting": workers[0].waiting if not workers.is_empty() else "",
 	}
 
+static func _describe_workshop(state: WorldState, site_id: String) -> Dictionary:
+	var workers := state.assigned_to(site_id)
+	var report := {"site": site_id, "kind": "workshop", "assigned": workers.size(), "capacity": 1,
+		"maximum": mini(state.places(site_id), workers.size() + state.free_people()), "waiting": ""}
+	if not state.research.is_empty():
+		var remaining := -1
+		for villager in workers:
+			var going := Routes.distance(state.walkable, villager.cell, state.sites[site_id].access)
+			report.waiting = villager.waiting
+			if going >= 0:
+				remaining = going + state.research.total - state.research.done
+		report.merge({"upgrade": state.research.upgrade, "done": state.research.done, "total": state.research.total,
+			"remaining": remaining, "refund": Construction.refund(state.research)})
+	return report
+
 static func _steps_to_deliver(state: WorldState, villager: WorldState.Villager, access: Vector2i) -> int:
 	if villager.cargo > 0:
 		return Routes.distance(state.walkable, villager.cell, state.depot)
@@ -90,7 +110,8 @@ static func _steps_to_deliver(state: WorldState, villager: WorldState.Villager, 
 	var returning := Routes.distance(state.walkable, access, state.depot)
 	if going < 0 or returning < 0:
 		return -1
-	return going + Construction.WORK_STEPS - villager.work_done + returning
+	var work := villager.trip_work if villager.trip_work > 0 else int(Research.trip(state, villager.site, state.upgrades).work)
+	return going + work - villager.work_done + returning
 
 static func advance(state: WorldState) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
@@ -129,14 +150,20 @@ static func _advance_villager(state: WorldState, villager: WorldState.Villager, 
 	var site := state.sites[villager.site]
 	var access: Vector2i = site.access
 	villager.waiting = ""
+	var makes_trips: bool = not state.is_work(villager.site) and villager.site != state.workshop()
+	if makes_trips and villager.cargo == 0 and villager.trip_work == 0:
+		_start_trip(state, villager)
 	if villager.cargo == 0 and villager.cell == access:
 		villager.work_done += 1
 		if state.is_work(villager.site):
 			Construction.work(state, villager.site)
 			return
-		if villager.work_done == Construction.WORK_STEPS:
+		if not makes_trips:
+			Research.work(state, events)
+			return
+		if villager.work_done >= villager.trip_work:
 			villager.work_done = 0
-			villager.cargo = site.yield
+			villager.cargo = villager.trip_yield
 			villager.resource = site.resource
 		return
 	var target := state.depot if villager.cargo > 0 else access
@@ -148,12 +175,32 @@ static func _advance_villager(state: WorldState, villager: WorldState.Villager, 
 	if villager.cargo > 0 and next == state.depot:
 		_deliver(state, villager, events)
 
+## An upgrade finished on the way counts from the next trip.
+static func _start_trip(state: WorldState, villager: WorldState.Villager) -> void:
+	var trip := Research.trip(state, villager.site, state.upgrades)
+	villager.trip_work = trip.work
+	villager.trip_yield = trip.amount
+	villager.trip_start = state.step - 1 if villager.cell == state.depot and villager.work_done == 0 else -1
+
+## Keeps the measure of the last trip and, when it changes, also the one before.
+static func _measure(state: WorldState, villager: WorldState.Villager) -> void:
+	if villager.trip_start < 0:
+		return
+	var steps := state.step - villager.trip_start
+	var last: Dictionary = state.records.get(villager.site, {})
+	if last.is_empty():
+		state.records[villager.site] = {"steps": steps, "amount": villager.cargo, "old_steps": 0, "old_amount": 0}
+	elif last.steps != steps or last.amount != villager.cargo:
+		state.records[villager.site] = {"steps": steps, "amount": villager.cargo, "old_steps": last.steps, "old_amount": last.amount}
+
 static func _deliver(state: WorldState, villager: WorldState.Villager, events: Array[Dictionary]) -> void:
 	state.stock[villager.resource] += villager.cargo
 	events.append({"type": "delivered", "villager": villager.id, "site": villager.site,
 		"resource": villager.resource, "amount": villager.cargo})
+	_measure(state, villager)
 	villager.cargo = 0
 	villager.resource = ""
+	villager.end_trip()
 	if villager.retiring:
 		villager.release()
 
