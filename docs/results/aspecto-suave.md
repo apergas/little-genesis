@@ -30,5 +30,5 @@ Medición a 1170 × 1266 sin sincronización vertical, dos series de 400 fotogra
 
 ## Pendiente
 
-- Medir en iPhone y Android. El coste en el Mac no acredita el objetivo de 60 FPS.
+- Medir en iPhone y Android. La versión está instalada en un iPhone 12 Pro, pero la grabación por wifi falló y hace falta USB. El coste en el Mac no acredita el objetivo de 60 FPS.
 - Las animaciones siguen usando piezas rígidas.

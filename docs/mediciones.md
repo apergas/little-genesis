@@ -46,8 +46,10 @@ Tardíos cuenta los fotogramas de más de 17,5 ms.
 ## Intentos no válidos
 
 - 24-12-2026, M2 en iPhone 12 Pro por wifi. La conexión se cortó a los 1,6 segundos sin fotogramas. En cuatro intentos posteriores Instruments agotó la espera antes de abrir la aplicación.
+- 24-12-2026, M1 en iPhone 12 Pro por wifi con las formas suaves, revisión 7f33074. Instruments perdió el dispositivo y no grabó fotogramas. La instalación por wifi sí funcionó.
 
 ## Pendiente
 
+- [ ] M1 con las formas suaves en iPhone 12 Pro por USB, para comparar con la fila del aspecto facetado.
 - [ ] M2, M3 y M4 en iPhone 12 Pro.
 - [ ] M1 a M4 en un teléfono Android.
