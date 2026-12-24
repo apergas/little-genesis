@@ -44,6 +44,7 @@ func _initialize() -> void:
 	for size in [Vector2i(390, 844), Vector2i(1100, 760)]:
 		root.size = size
 		scene = preload("res://main/main.tscn").instantiate()
+		scene.save_folder = ""
 		root.add_child(scene)
 		scene.set_process(false)
 		await process_frame

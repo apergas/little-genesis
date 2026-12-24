@@ -4,6 +4,7 @@ extends RefCounted
 const WorldState := preload("res://simulation/world_state.gd")
 const Routes := preload("res://simulation/routes/routes.gd")
 const Orders := preload("res://simulation/orders/orders.gd")
+const Goal := preload("res://simulation/community/goal.gd")
 const Construction := preload("res://simulation/construction/construction.gd")
 
 const STEPS_PER_DAY := 60
@@ -154,3 +155,4 @@ static func _close_day(state: WorldState, events: Array[Dictionary]) -> void:
 	state.missing_rations = needed - eaten
 	events.append({"type": "day_closed", "day": floori(state.step / float(STEPS_PER_DAY)),
 		"eaten": eaten, "missing": state.missing_rations})
+	Goal.close_day(state, events)

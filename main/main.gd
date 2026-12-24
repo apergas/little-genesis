@@ -14,7 +14,14 @@ const BUILDINGS: Dictionary[String, PackedScene] = {
 	"shelter": preload("res://game/buildings/shelter/shelter.tscn"),
 	"farm": preload("res://game/buildings/farm/farm.tscn"),
 }
+const SaveStore := preload("res://persistence/save_store.gd")
+## Longest play between two saves, in seconds.
+const SAVE_EVERY := 10.0
+const FIRST_HINT := "En pausa. Elige un oficio, confirma y pulsa ×1."
 const PERSON_SCALE := 0.75
+
+## Folder of the saved game. Empty to play without saving, as the tests do.
+@export var save_folder := "user://partida"
 
 @onready var island := $Island as Island
 @onready var marker := $Marker as MeshInstance3D
@@ -23,6 +30,13 @@ const PERSON_SCALE := 0.75
 @onready var plots := $Plots as MultiMeshInstance3D
 
 var session := GameSession.new()
+## Null when nothing is saved.
+var store: SaveStore
+## Why the last save failed. Empty when the game is safe.
+var save_problem := ""
+var _unsaved := false
+var _since_save := 0.0
+var _recovered := false
 var workers: Array[Worker] = []
 var buildings: Dictionary[String, Building] = {}
 var ghosts: Dictionary[String, Building] = {}
@@ -43,6 +57,12 @@ func _ready() -> void:
 	_state = session.snapshot()
 	_make_placing_view()
 	session.stepped.connect(_on_stepped)
+	hud.goal_requested.connect(func() -> void: _select(["goal"]))
+	hud.game_requested.connect(func() -> void: _select(["game"]))
+	hud.save_requested.connect(_save_now)
+	hud.change_requested.connect(func(change: String) -> void: _select([change]))
+	hud.new_game_requested.connect(_start_new_game)
+	hud.previous_requested.connect(_open_previous)
 	camera.tapped.connect(_select_at)
 	hud.reset_requested.connect(camera.reset_view)
 	hud.speed_requested.connect(_set_speed)
@@ -58,18 +78,96 @@ func _ready() -> void:
 	hud.motion_reduced.connect(_reduce_motion)
 	_refresh()
 	_present()
-	hud.notify("En pausa. Elige un oficio, confirma y pulsa ×1.")
+	hud.notify(FIRST_HINT)
+	_open_saved()
 
 func _process(delta: float) -> void:
 	session.advance(delta)
+	_since_save += delta
+	if _unsaved and _since_save >= SAVE_EVERY:
+		_save()
 	_present()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED and is_node_ready():
-		_set_speed(0)
+	if not is_node_ready():
+		return
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED: _set_speed(0)
+		NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_WM_GO_BACK_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT: _save()
+
+func _open_saved() -> void:
+	if save_folder.is_empty():
+		save_problem = "off"
+		return
+	store = SaveStore.new(save_folder)
+	var found := store.load_game()
+	match found.status:
+		"ok", "recovered":
+			_recovered = found.status == "recovered"
+			session.restore(found.state)
+			_show_other_game()
+			hud.clear_notice()
+			_select(["welcome"])
+		"damaged": hud.notify("No se ha podido leer la partida guardada. Empieza una nueva.")
+		"future":
+			save_problem = "future"
+			hud.notify(Hud.SAVE_PROBLEMS.future)
+
+func _save() -> void:
+	_since_save = 0.0
+	if store == null or not _unsaved:
+		return
+	var problem := session.save(store)
+	_unsaved = not problem.is_empty()
+	if problem != save_problem:
+		save_problem = problem
+		if not problem.is_empty():
+			hud.notify(Hud.SAVE_PROBLEMS[problem])
+
+func _save_now() -> void:
+	_unsaved = true
+	_save()
+	hud.notify("Partida guardada." if save_problem.is_empty() else Hud.SAVE_PROBLEMS[save_problem])
+	_refresh()
+
+func _start_new_game() -> void:
+	# A game without orders is not worth the place of the previous one.
+	if store != null and save_problem != "future" and _state.revision > 0 and not session.keep_as_previous(store):
+		hud.notify(Hud.SAVE_PROBLEMS.write_failed)
+		return
+	session.restore(GameSession.WorldState.new())
+	_unsaved = true
+	_save()
+	_show_other_game()
+	_select([])
+	hud.notify(FIRST_HINT)
+
+func _open_previous() -> void:
+	if not session.swap_previous(store):
+		hud.notify("No se ha podido abrir la partida anterior.")
+		return
+	_unsaved = false
+	_show_other_game()
+	_select([])
+	hud.notify("Partida anterior abierta, en pausa.")
+
+## Every person and building on screen belongs to the game that has been left.
+func _show_other_game() -> void:
+	_selection = []
+	for worker in workers:
+		worker.queue_free()
+	workers.clear()
+	for site_id in buildings:
+		buildings[site_id].queue_free()
+	buildings.clear()
+	_previous = []
+	island.clear_plots([] as Array[Vector2i])
+	_refresh()
+	_present()
 
 func _on_stepped(events: Array[Dictionary]) -> void:
 	_previous = _state.villagers
+	_unsaved = true
 	_refresh()
 	for event in events:
 		if event.type == "built":
@@ -80,6 +178,8 @@ func _on_stepped(events: Array[Dictionary]) -> void:
 				hud.notify("Fin del día %d. Han faltado %d raciones." % [event.day, event.missing])
 			else:
 				hud.notify("Fin del día %d. Se han comido %d raciones." % [event.day, event.eaten])
+		elif event.type == "goal_reached":
+			hud.notify("Objetivo conseguido. Tu comunidad es estable. Puedes seguir jugando.")
 
 func _refresh() -> void:
 	_state = session.snapshot()
@@ -92,6 +192,10 @@ func _refresh() -> void:
 		"site": _show_site(_selection[1])
 		"people": hud.show_community(session.describe_community())
 		"placing": _show_plan()
+		"goal": hud.show_goal(session.describe_goal())
+		"game": hud.show_game(save_problem, store != null and store.has_previous())
+		"new", "previous": hud.show_change(_selection[0])
+		"welcome": hud.show_welcome(_state, Simulation.STEPS_PER_DAY, _recovered)
 		"person": hud.show_person(_state.villagers[_selection[1]])
 		"hearth": hud.show_text("Hoguera", "Aquí se entregan la comida, la madera y la piedra.")
 		"field": hud.show_text("Tierra fértil", "Pulsa Construir y elige Granja para cultivar aquí.")
@@ -209,6 +313,7 @@ func _show_plan() -> void:
 func _place() -> void:
 	var result := session.place(_next_order(), _state.revision, _kind, _plot)
 	if result.accepted:
+		_keep_order()
 		_state = session.snapshot()
 		_select(["site", result.site])
 		hud.notify("Obra reservada. Envía a una persona para construirla.")
@@ -219,6 +324,7 @@ func _place() -> void:
 func _cancel(site_id: String, refund: Dictionary) -> void:
 	var result := session.cancel(_next_order(), _state.revision, site_id, refund)
 	if result.accepted:
+		_keep_order()
 		_select([])
 		hud.notify("Obra cancelada.")
 	else:
@@ -228,6 +334,7 @@ func _cancel(site_id: String, refund: Dictionary) -> void:
 func _invite() -> void:
 	var result := session.invite(_next_order(), _state.revision)
 	if result.accepted:
+		_keep_order()
 		_refresh()
 		_select(["person", result.villager - 1])
 		hud.notify("Ha llegado una persona. Dale un oficio cuando quieras.")
@@ -235,18 +342,29 @@ func _invite() -> void:
 		_refresh()
 		hud.explain(result.reason)
 
+## The revision keeps the orders apart from the ones given before opening a saved game.
 func _next_order() -> String:
 	_orders += 1
-	return "ui-%d" % _orders
+	return "ui-%d-%d" % [_state.revision, _orders]
+
+func _keep_order() -> void:
+	_unsaved = true
+	_save()
 
 func _set_speed(speed: int) -> void:
 	session.set_speed(speed)
 	if speed > 0:
 		hud.clear_notice()
+		if _selection == ["welcome"]:
+			_select([])
+	else:
+		_save()
 	_refresh()
 
 func _assign(site_id: String, count: int) -> void:
 	var result := session.assign(_next_order(), _state.revision, site_id, count)
+	if result.accepted:
+		_keep_order()
 	_refresh()
 	if not result.accepted:
 		hud.explain(result.reason)
@@ -267,7 +385,7 @@ func _select(target: Array) -> void:
 	ghost.visible = placing
 	plots.visible = placing
 	_entrance.visible = placing
-	marker.visible = not target.is_empty() and target[0] != "people"
+	marker.visible = not target.is_empty() and target[0] in ["site", "person", "hearth", "field", "placing"]
 	if target.is_empty():
 		hud.close_card()
 		_refresh()

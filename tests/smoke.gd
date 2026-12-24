@@ -24,6 +24,8 @@ func _initialize() -> void:
 			quit(1)
 			return
 		var instance := scene.instantiate()
+		if "save_folder" in instance:
+			instance.save_folder = ""
 		root.add_child(instance)
 		await process_frame
 		if path == "res://game/world/island.tscn":

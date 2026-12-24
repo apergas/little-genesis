@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- La partida se guarda sola en el dispositivo y se puede continuar al volver. Si una copia se daña, se recupera la anterior.
+- Nueva partida con confirmación. La que dejas se conserva y puedes volver a ella.
+- Primer objetivo opcional. Cuatro personas, una granja y tres días seguidos con comida para todos.
+- Menos movimiento pasa a la ficha Partida.
 - Construcción de refugios. Elige una casilla, revisa coste y entrada, confirma y envía a una persona. Una obra se puede cancelar con la devolución a la vista.
 - Granjas en la tierra fértil del oeste. Dan 3 comidas por viaje, o 4 junto al agua, y admiten a dos personas.
 - Al construir se elige entre refugio y granja, y la ficha ya no tapa la isla.
