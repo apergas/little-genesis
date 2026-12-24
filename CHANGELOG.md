@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+## 0.6.0 (2026-12-24)
+
+Taller y primeras mejoras. Comprobada en Mac y en la versión web local. Falta probarla en un teléfono.
+
 - Taller con tres mejoras. Eliges una, reservas su coste y envías a una persona a prepararla. El hacha reforzada acorta los viajes de madera, el riego iguala las granjas de interior con las de la costa y las alforjas aumentan la carga en los trayectos largos.
 - El botón Mejoras muestra coste, efecto en tus puestos y requisito antes de elegir. Se puede cancelar con la devolución a la vista.
 - La ficha de cada puesto compara el último viaje medido con el anterior al cambio.
