@@ -15,6 +15,7 @@ const BUILDINGS: Dictionary[String, PackedScene] = {
 	"farm": preload("res://game/buildings/farm/farm.tscn"),
 }
 const SaveStore := preload("res://persistence/save_store.gd")
+const Settings := preload("res://persistence/settings.gd")
 ## Longest play between two saves, in seconds.
 const SAVE_EVERY := 10.0
 const FIRST_HINT := "En pausa. Elige un oficio, confirma y pulsa ×1."
@@ -32,6 +33,10 @@ const PERSON_SCALE := 0.75
 var session := GameSession.new()
 ## Null when nothing is saved.
 var store: SaveStore
+## Null when nothing is saved.
+var settings: Settings
+## Suggestions for a new player.
+var _tips := true
 ## Why the last save failed. Empty when the game is safe.
 var save_problem := ""
 var _unsaved := false
@@ -76,9 +81,14 @@ func _ready() -> void:
 	hud.invite_requested.connect(_invite)
 	hud.close_requested.connect(func() -> void: _select([]))
 	hud.motion_reduced.connect(_reduce_motion)
+	hud.tips_changed.connect(_show_tips)
+	if not save_folder.is_empty():
+		settings = Settings.new(save_folder)
+		_tips = settings.tips
+	hud.tips.set_pressed_no_signal(_tips)
 	_refresh()
 	_present()
-	hud.notify(FIRST_HINT)
+	_hint(FIRST_HINT)
 	_open_saved()
 
 func _process(delta: float) -> void:
@@ -140,7 +150,7 @@ func _start_new_game() -> void:
 	_save()
 	_show_other_game()
 	_select([])
-	hud.notify(FIRST_HINT)
+	_hint(FIRST_HINT)
 
 func _open_previous() -> void:
 	if not session.swap_previous(store):
@@ -176,6 +186,8 @@ func _on_stepped(events: Array[Dictionary]) -> void:
 		elif event.type == "day_closed":
 			if event.missing > 0:
 				hud.notify("Fin del día %d. Han faltado %d raciones." % [event.day, event.missing])
+			elif _state.stock.food < _state.daily_food:
+				hud.notify("Fin del día %d. Quedan %d raciones y mañana harán falta %d." % [event.day, _state.stock.food, _state.daily_food])
 			else:
 				hud.notify("Fin del día %d. Se han comido %d raciones." % [event.day, event.eaten])
 		elif event.type == "goal_reached":
@@ -186,6 +198,7 @@ func _refresh() -> void:
 	_sync_people()
 	_sync_buildings()
 	hud.show_state(_state, session.speed(), Simulation.STEPS_PER_DAY)
+	hud.show_tip(session.describe_advice() if _tips else {}, session.speed())
 	if _selection.is_empty():
 		return
 	match _selection[0]:
@@ -316,7 +329,7 @@ func _place() -> void:
 		_keep_order()
 		_state = session.snapshot()
 		_select(["site", result.site])
-		hud.notify("Obra reservada. Envía a una persona para construirla.")
+		_hint("Obra reservada. Envía a una persona para construirla.")
 	else:
 		_refresh()
 		hud.explain(result.reason)
@@ -369,9 +382,25 @@ func _assign(site_id: String, count: int) -> void:
 	if not result.accepted:
 		hud.explain(result.reason)
 	elif session.speed() == 0:
-		hud.notify("Orden confirmada. Pulsa ×1 para que avance el tiempo.")
+		_hint("Orden confirmada. Pulsa ×1 para que avance el tiempo.")
 	else:
 		hud.clear_notice()
+
+## The suggestion on screen already says what comes next.
+func _hint(text: String) -> void:
+	if not hud.tip.visible:
+		hud.notify(text)
+
+func _show_tips(enabled: bool) -> void:
+	_tips = enabled
+	hud.tips.set_pressed_no_signal(enabled)
+	if settings != null:
+		settings.tips = enabled
+		settings.save()
+	hud.clear_notice()
+	_refresh()
+	if not enabled:
+		hud.notify("Puedes recuperar las sugerencias en Partida.")
 
 func _reduce_motion(enabled: bool) -> void:
 	_reduced_motion = enabled

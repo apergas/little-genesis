@@ -2,6 +2,14 @@
 
 ## Sin publicar
 
+## 0.4.0 (2026-12-24)
+
+Sugerencias para la primera partida y comida más exigente. Comprobada en Mac y en la versión web local. Falta probarla en un teléfono y con alguien que no conozca el juego. Las partidas de la 0.3.0 se conservan y adoptan las cifras nuevas de comida.
+
+- Sugerencias para la primera partida, desde los frutos hasta el objetivo. Señalan el botón que toca, nunca dan órdenes y se pueden omitir. El interruptor está en Partida y se recuerda.
+- La comida importa más. Cada persona come dos raciones al día y los frutos dan una por viaje. La granja no cambia y pasa a ser la forma de mantener a una comunidad que crece.
+- Aviso al cerrar el día cuando no queda comida para el siguiente.
+
 ## 0.3.0 (2026-12-24)
 
 Refugios, granjas, habitantes nuevos, primer objetivo y partida guardada, con un aspecto más suave. Comprobada en Mac y en la versión web local. Falta probarla en un teléfono, incluidos el guardado al suspender la aplicación y la fluidez.

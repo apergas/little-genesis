@@ -52,7 +52,7 @@ func _initialize() -> void:
 			check(absi(frames * speed - 60 * fps) <= speed, "Day length at %d FPS and speed %d" % [fps, speed])
 			states.append(game.snapshot())
 	check(states.all(func(state: Dictionary) -> bool: return state == states[0]), "Same state at any frame rate")
-	check(states[0].stock == {"food": 16, "wood": 10, "stone": 0}, "First day balance")
+	check(states[0].stock == {"food": 9, "wood": 10, "stone": 0}, "First day balance")
 
 	var away: RefCounted = Session.new()
 	away.set_speed(2)

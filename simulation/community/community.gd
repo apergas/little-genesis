@@ -6,10 +6,12 @@ const Orders := preload("res://simulation/orders/orders.gd")
 
 const DAYS_OF_FOOD := 2
 
+## Facts for the invitation card, with the food that one more person would mean.
 static func describe(state: WorldState) -> Dictionary:
 	var population := state.villagers.size()
 	var housing := state.housing()
-	var needed := (population + 1) * DAYS_OF_FOOD
+	var daily := (population + 1) * WorldState.DAILY_RATIONS
+	var needed := daily * DAYS_OF_FOOD
 	var reason := ""
 	if population >= WorldState.MAX_PEOPLE:
 		reason = "community_full"
@@ -20,7 +22,7 @@ static func describe(state: WorldState) -> Dictionary:
 	elif state.stock.food < needed:
 		reason = "not_enough_food"
 	return {"population": population, "housing": housing, "food": state.stock.food,
-		"needed_food": needed, "reason": reason}
+		"daily_food": daily, "needed_food": needed, "reason": reason}
 
 static func invite(state: WorldState, order_id: String, revision: int) -> Dictionary:
 	var content := ["invite"]

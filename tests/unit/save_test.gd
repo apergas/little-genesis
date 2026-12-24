@@ -79,6 +79,8 @@ func test_same_future() -> void:
 	var state := World.new()
 	var random := RandomNumberGenerator.new()
 	random.seed = 4207
+	# Enough for a growing community whatever the orders are.
+	state.stock = {"food": 900, "wood": 60, "stone": 9} as Dictionary[String, int]
 	var store := SaveStore.new(FOLDER)
 	var seen := {"work": 0, "cargo": 0, "farm": 0, "retiring": 0}
 	for i in 2500:

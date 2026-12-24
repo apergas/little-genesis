@@ -20,6 +20,7 @@ signal change_requested(change: String)
 signal new_game_requested()
 signal previous_requested()
 signal motion_reduced(enabled: bool)
+signal tips_changed(enabled: bool)
 
 const MAX_WIDTH := 520.0
 const NOTICE_SECONDS := 6.0
@@ -45,11 +46,19 @@ const REASONS := {
 	"missing_rations": "Ayer faltó comida. Podrás invitar tras un día con raciones para todos.",
 }
 
+## Where each job is, to complete a sentence.
+const PLACES := {"fruit": "los frutos", "forest": "el bosque", "rock": "la roca", "shelter": "la obra del refugio", "farm": "la granja"}
+## Cards that need the whole screen or an answer first.
+const WITHOUT_TIP: Array[String] = ["placing", "cancelling", "new", "previous", "welcome"]
+
 const SAVE_PROBLEMS := {
 	"write_failed": "No se ha podido guardar. Libera espacio y pulsa Guardar ahora.",
 	"future": "La partida guardada es de una versión más nueva. Actualiza el juego para abrirla. Lo que juegues ahora no se guardará.",
 	"off": "Esta partida no se guarda.",
 }
+
+## Border of the button that the suggestion talks about.
+@export var suggested_style: StyleBox
 
 @onready var root := $Root as Control
 @onready var top := $Root/Top as Control
@@ -63,6 +72,9 @@ const SAVE_PROBLEMS := {
 @onready var fast := $Root/Top/Bar/Fast as Button
 @onready var day := $Root/Top/Bar/Day as Label
 @onready var recenter := $Root/Top/Bar/Recenter as Button
+@onready var tip := $Root/Top/Tip as Control
+@onready var tip_text := $Root/Top/Tip/Row/Text as Label
+@onready var skip := $Root/Top/Tip/Row/Skip as Button
 @onready var notice := $Root/Top/Notice as Label
 @onready var card := $Root/Bottom/Card as Control
 @onready var title := $Root/Bottom/Card/Column/Title as Label
@@ -91,6 +103,7 @@ const SAVE_PROBLEMS := {
 @onready var game := $Root/Bottom/Options/Game as Button
 @onready var menu := $Root/Bottom/Card/Column/Menu as Control
 @onready var reduce := $Root/Bottom/Card/Column/Menu/Reduce as CheckButton
+@onready var tips := $Root/Bottom/Card/Column/Menu/Tips as CheckButton
 @onready var new_game := $Root/Bottom/Card/Column/Menu/Games/New as Button
 @onready var previous := $Root/Bottom/Card/Column/Menu/Games/Previous as Button
 
@@ -101,11 +114,14 @@ var _wanted := 0
 ## "goal", "game", "new", "previous" or "welcome".
 var _mode := ""
 var _notice_left := 0.0
+var _suggested: Button
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(layout)
 	recenter.pressed.connect(reset_requested.emit)
 	reduce.toggled.connect(motion_reduced.emit)
+	tips.toggled.connect(tips_changed.emit)
+	skip.pressed.connect(tips_changed.emit.bind(false))
 	for entry: Array in [[pause, 0], [normal, 1], [fast, 2]]:
 		(entry[0] as Button).pressed.connect(speed_requested.emit.bind(entry[1]))
 	for entry: Array in [[fruit, "fruit"], [forest, "forest"], [rock, "rock"]]:
@@ -173,6 +189,68 @@ func show_state(state: Dictionary, speed: int, steps_per_day: int) -> void:
 			places += site.capacity
 	farm.visible = not _farms.is_empty()
 	farm.text = "Granja %d/%d" % [farmers, places]
+
+## Suggests the next action without giving it. An empty advice hides the panel.
+func show_tip(advice: Dictionary, speed: int) -> void:
+	var target: Button = null
+	var id: String = advice.get("id", "")
+	if speed == 0 and (id == "hold" or id.begins_with("wait")):
+		id = "resume"
+	elif speed > 0 and id == "start":
+		id = ""
+	match id:
+		"send":
+			target = {"fruit": fruit, "forest": forest, "rock": rock}.get(advice.site)
+			var where: String = PLACES[advice.kind]
+			if target != null:
+				tip_text.text = "Pulsa %s, elige una persona más con + y confirma." % SITES[advice.kind]
+			elif _farms.has(advice.site):
+				target = farm
+				tip_text.text = "Pulsa Granja, elige una persona más con + y confirma."
+			else:
+				where = "la obra de la granja" if advice.kind == "farm" else where
+				tip_text.text = "Toca %s, elige una persona con + y confirma." % where
+			if advice.hungry:
+				tip_text.text = "La comida no alcanza. " + tip_text.text
+		"release":
+			target = {"fruit": fruit, "forest": forest, "rock": rock}[advice.site]
+			tip_text.text = "%s Pulsa %s, baja a %d con − y confirma." % [
+				"La comida no alcanza." if advice.hungry else "Hace falta alguien en %s." % PLACES[advice.target], SITES[advice.site], advice.left]
+		"build":
+			target = build
+			tip_text.text = "Ya puedes levantar %s. Pulsa Construir y elige una casilla." % ("un refugio" if advice.kind == "shelter" else "una granja")
+		"invite":
+			target = people_button
+			tip_text.text = "Hay casa y comida para alguien más. Pulsa Habitantes para invitar."
+		"start":
+			target = normal
+			tip_text.text = "Pulsa ×1 para que pase el tiempo y empiece el trabajo."
+		"resume":
+			target = normal
+			tip_text.text = "El tiempo está parado. Pulsa ×1 para seguir."
+		"wait_goods": tip_text.text = "%s necesita %d de %s. Hay %d." % [
+			"El refugio" if advice.kind == "shelter" else "La granja", advice.need, RESOURCES[advice.resource], advice.have]
+		"wait_work": tip_text.text = "%s está en marcha. Espera a que termine." % (
+			"El refugio" if advice.kind == "shelter" else "La granja")
+		"wait_release": tip_text.text = "Alguien quedará libre al entregar su carga."
+		"wait_food": tip_text.text = "Para invitar hacen falta %d de comida. Hay %d." % [advice.need, advice.have]
+		"hold": tip_text.text = "Mantén a todos alimentados. Llevas %d de %d días." % [advice.streak, advice.days]
+		_: tip_text.text = ""
+	_mark(target)
+	_place_tip()
+
+func _place_tip() -> void:
+	tip.visible = not tip_text.text.is_empty() and _mode not in WITHOUT_TIP
+
+func _mark(target: Button) -> void:
+	if target == _suggested:
+		return
+	for state: String in ["normal", "hover"]:
+		if _suggested != null:
+			_suggested.remove_theme_stylebox_override(state)
+		if target != null:
+			target.add_theme_stylebox_override(state, suggested_style)
+	_suggested = target
 
 ## With several farms, each press shows the next one.
 func _open_next_farm() -> void:
@@ -247,7 +325,7 @@ func show_community(report: Dictionary) -> void:
 	_report = {}
 	title.text = "Habitantes · %d de %d plazas" % [report.population, report.housing]
 	var lines: Array[String] = ["Con una persona más se comerán %d raciones al día. Hay %d." % [
-		report.population + 1, report.food]]
+		report.daily_food, report.food]]
 	if report.reason == "not_enough_food":
 		lines.append("Hacen falta %d de comida, para dos días." % report.needed_food)
 	elif not report.reason.is_empty():
@@ -319,6 +397,7 @@ func _open(mode: String, with_draft: bool, primary_text := "", secondary_text :=
 	primary.disabled = blocked
 	secondary.text = secondary_text
 	card.visible = true
+	_place_tip()
 	# The card needs the room on a phone.
 	options.visible = false
 	if with_draft:
@@ -377,6 +456,7 @@ func close_card() -> void:
 	options.visible = true
 	_mode = ""
 	_report = {}
+	_place_tip()
 
 func notify(text: String) -> void:
 	notice.text = text

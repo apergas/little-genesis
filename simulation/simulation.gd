@@ -149,7 +149,7 @@ static func _deliver(state: WorldState, villager: WorldState.Villager, events: A
 		villager.release()
 
 static func _close_day(state: WorldState, events: Array[Dictionary]) -> void:
-	var needed := state.villagers.size()
+	var needed := state.daily_food()
 	var eaten := mini(needed, state.stock.food)
 	state.stock.food -= eaten
 	state.missing_rations = needed - eaten

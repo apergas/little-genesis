@@ -4,7 +4,7 @@
 
 Un mundo en miniatura para Android e iPhone. La idea es devolver la vida a una isla y acompañar a una pequeña comunidad mientras aprende a vivir en ella.
 
-**F2.5 · [Objetivo y guardado](docs/results/f2-5.md) en Godot 4.8 Standard.** La isla empieza en pausa con una hoguera y dos personas libres. Toca los frutos, el bosque o la roca, o usa los botones inferiores. Elige cuántas personas trabajan, pulsa **Confirmar** y después **×1**. Irán, recogerán y entregarán en la hoguera hasta que cambies la orden. Al cerrar cada día se come una ración por persona. **Construir** permite elegir entre un refugio, que da casa a dos personas más, y una granja en la tierra fértil. Alguien debe levantar cada obra. Con casa y comida para dos días, **Habitantes** permite invitar a una persona más. Arrastra para girar, pellizca o usa la rueda para acercar y pulsa **Recentrar** para volver. **Objetivo** muestra el progreso hacia una comunidad estable de cuatro personas. La partida se guarda sola en el dispositivo y **Partida** permite empezar otra, volver a la anterior o activar **Menos movimiento**. El tutorial, el aserradero y la cantera están pendientes.
+**F2.7 · [Sugerencias para la primera partida](docs/results/f2-7.md) en Godot 4.8 Standard.** La isla empieza en pausa con una hoguera y dos personas libres. Toca los frutos, el bosque o la roca, o usa los botones inferiores. Elige cuántas personas trabajan, pulsa **Confirmar** y después **×1**. Irán, recogerán y entregarán en la hoguera hasta que cambies la orden. Al cerrar cada día se comen dos raciones por persona. **Construir** permite elegir entre un refugio, que da casa a dos personas más, y una granja en la tierra fértil. Alguien debe levantar cada obra. Con casa y comida para dos días, **Habitantes** permite invitar a una persona más. Arrastra para girar, pellizca o usa la rueda para acercar y pulsa **Recentrar** para volver. **Objetivo** muestra el progreso hacia una comunidad estable de cuatro personas. La partida se guarda sola en el dispositivo y **Partida** permite empezar otra, volver a la anterior o activar **Menos movimiento**. Las sugerencias superiores acompañan la primera partida y se pueden omitir o recuperar en **Partida**. El aserradero y la cantera están pendientes.
 
 ## Probar en el navegador
 
@@ -58,6 +58,7 @@ En la serie 0.x incrementar Y para cada nueva capacidad visible y reiniciar Z. I
 | v0.2.0 | Primera partida que se puede jugar, F2.2 |
 | v0.2.1 | Versión web en GitHub Pages |
 | v0.3.0 | Construcción, habitantes, primer objetivo y guardado, F2.3 a F2.5. Pendiente de probar en teléfono |
+| v0.4.0 | Sugerencias para la primera partida y equilibrio de la comida, F2.6 y F2.7. Pendiente de probar en teléfono |
 | Siguientes 0.x | Mecánicas, entorno y progresión según entregas comprobadas |
 | v1.0.0 | Primera versión jugable estable validada en Android e iPhone |
 
