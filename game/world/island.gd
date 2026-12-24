@@ -48,15 +48,45 @@ func make_environment() -> void:
 	add_child(sun)
 
 func make_water() -> void:
-	var mesh := PlaneMesh.new()
-	mesh.size = Vector2(180, 180)
-	var water := shape(mesh, Vector3(0, -0.65, 0), Color("#32a8a9"))
-	water.material_override.roughness = 0.38
-	for i in range(110):
+	# Keep the original three random samples per glint before terrain generation.
+	var glints := SurfaceTool.new()
+	glints.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 110:
 		var angle := rng.randf_range(0, TAU)
 		var radius := rng.randf_range(5.5, 23)
-		var glint := box(Vector3(cos(angle)*radius, -0.632, sin(angle)*radius), Vector3(rng.randf_range(0.15, 0.65), 0.008, 0.025), Color("#6ac5bd"))
-		glint.rotation.y = -0.15
+		var center := Vector3(cos(angle) * radius, -0.61, sin(angle) * radius)
+		var along := Vector3(1, 0, 0.15) * rng.randf_range(0.15, 0.65) * 0.5
+		var across := Vector3(0, 0, 0.024)
+		for offset in [-along, across, along, -along, along, -across]:
+			glints.set_normal(Vector3.UP)
+			glints.add_vertex(center + offset)
+	var reflections := shape(glints.commit(), Vector3.ZERO, Color("#6ac5bd"))
+	reflections.name = "Glints"
+	reflections.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+	reflections.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func make_sea(coast: Array) -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Duplicate corners so each strip interpolates distance from its own coastline.
+	for i in coast.size():
+		var a: Vector3 = coast[i]
+		var b: Vector3 = coast[(i + 1) % coast.size()]
+		for corner in [0, 1, 2, 2, 1, 3]:
+			var point := a if corner % 2 == 0 else b
+			point.y = 0
+			var distance_out := -0.5 if corner < 2 else 160.0
+			surface.set_uv(Vector2(distance_out, 0))
+			surface.add_vertex(point + point.normalized() * distance_out)
+	var sea := MeshInstance3D.new()
+	sea.name = "Sea"
+	sea.mesh = surface.commit()
+	sea.position.y = -0.65
+	var shader := ShaderMaterial.new()
+	shader.shader = preload("res://game/world/sea.gdshader")
+	sea.material_override = shader
+	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sea)
 
 func make_island() -> void:
 	var st := SurfaceTool.new()
@@ -72,14 +102,15 @@ func make_island() -> void:
 		for i in range(n):
 			var a := TAU * float(i) / n
 			var radius: float = [6.1, 5.5, 5.15, 3.25][k] * jitter[i]
-			var y: float = [-0.62, 0.1, 1.03, 1.16][k]
+			var y: float = [-0.74, 0.1, 1.03, 1.16][k]
 			if k == 1: y += rng.randf_range(-0.2, 0.2)
 			ring.append(Vector3(cos(a)*radius, y, sin(a)*radius*0.82))
 		rings.append(ring)
+	make_sea(rings[0])
 	for k in range(3):
 		for i in range(n):
 			var j := (i+1)%n
-			var palette: Array = [Color("#83634d"), Color("#96755a"), Color("#715440")] if k < 2 else [Color("#76a74d"), Color("#81b454"), Color("#6e9e46")]
+			var palette: Array = [Color("#806f62"), Color("#99816c"), Color("#65595a")] if k < 2 else [Color("#76a74d"), Color("#81b454"), Color("#6e9e46")]
 			add_triangle(st, rings[k][i], rings[k+1][i], rings[k+1][j], palette[rng.randi_range(0, 2)])
 			add_triangle(st, rings[k][i], rings[k+1][j], rings[k][j], palette[rng.randi_range(0, 2)])
 	for i in range(n):
@@ -123,10 +154,18 @@ func make_trees() -> void:
 	add_child(grove)
 
 func make_details() -> void:
-	for i in range(26):
-		var z := rng.randf_range(1.35, 3.65)
-		var x := rng.randf_range(-0.38, 0.38) + sin(z*1.6)*0.45
-		cone(Vector3(x, 1.19, z), 0.24, 0.24, 0.035, Color("#c6a575"), null, 6)
+	var path := Node3D.new()
+	path.name = "Path"
+	add_child(path)
+	var stones := [Color("#cf995d"), Color("#dfa96c"), Color("#c99358")]
+	for i in 6:
+		var z := 1.72 + i * 0.36
+		var x := 0.18 - sin(i * 0.6) * 0.42
+		var height := 1.17 - maxf(z - 2.55, 0.0) * 0.09
+		var stone := cone(Vector3(x, height, z), 0.30, 0.28, 0.08, stones[i % 3], path, 7)
+		stone.scale.z = 0.57
+		stone.rotation.y = sin(i * 1.6) * 0.22
+		stone.rotation.x = 0.09 if z > 2.55 else 0.0
 	for i in range(25):
 		var x := rng.randf_range(-3.6, 3.6)
 		var z := rng.randf_range(-2.5, 2.5)

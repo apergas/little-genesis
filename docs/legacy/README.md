@@ -10,3 +10,4 @@ Al cerrar cada plan, revisar su vigencia, mover con Git los archivos retirados a
 | F1 | [Plan F1.1](plans/2026-12-24-f1-1-camera.md) | Ejecución cerrada. Consultar [resultados y criterios pendientes](../results/f1-1.md) |
 | F1 | [Plan F1.2](plans/2026-12-24-f1-2-house.md) | Ejecución cerrada. Consultar [modelo y resultados](../results/f1-2.md) |
 | F1 | [Plan F1.3](plans/2026-12-24-f1-3-pine.md) | Ejecución cerrada. Consultar [pinar y mediciones](../results/f1-3.md) |
+| F1 | [Plan F1.4](plans/2026-12-24-f1-4-coast.md) | Ejecución cerrada. Consultar [resultados](../results/f1-4.md) |
