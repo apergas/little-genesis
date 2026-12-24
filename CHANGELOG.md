@@ -4,6 +4,7 @@
 
 - Construcción de refugios. Elige una casilla, revisa coste y entrada, confirma y envía a una persona. Una obra se puede cancelar con la devolución a la vista.
 - Invitación de habitantes con casa y comida para dos días, hasta diez personas.
+- [Prototipo de aspecto suave](docs/results/aspecto-suave.md) para comparar con el actual. No forma parte del juego.
 - Botones Construir y Habitantes. Menos movimiento se oculta mientras hay una ficha abierta.
 
 ## 0.2.1 (2026-12-24)
