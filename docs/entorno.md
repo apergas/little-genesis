@@ -69,6 +69,20 @@ El primer arranque no requiere complementos. Evaluar GUT para las pruebas unitar
 - [iOS](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_ios.html). Clonar la misma revisión en el Mac, instalar Godot con sus plantillas y Xcode. Configurar identificador de aplicación y equipo de firma, exportar el proyecto de Xcode y probar en iPhone antes de TestFlight.
 - Mantener claves, certificados y credenciales fuera del repositorio. La interfaz táctil, los identificadores, las firmas y los perfiles de exportación definitivos están pendientes.
 
+## Prueba en iPhone desde el Mac
+
+Requiere Xcode, la plantilla ios.zip de Godot 4.8 y un iPhone emparejado con el modo de desarrollador activo. Desde la raíz, sustituyendo EQUIPO y UDID:
+
+```sh
+mkdir -p exports/ios && touch exports/.gdignore
+~/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --export-debug iOS exports/ios/little-genesis.xcodeproj
+xcodebuild -project exports/ios/little-genesis.xcodeproj -scheme little-genesis -configuration Debug -destination "id=UDID" -derivedDataPath exports/ios/build -allowProvisioningUpdates DEVELOPMENT_TEAM=EQUIPO CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" PROVISIONING_PROFILE_SPECIFIER= build
+xcrun devicectl device install app --device UDID exports/ios/build/Build/Products/Debug-iphoneos/little-genesis.app
+xcrun devicectl device process launch --device UDID com.apergas.littlegenesis
+```
+
+El preset lleva un equipo ficticio. El real se indica al compilar y no se guarda en Git. El identificador y el icono son provisionales. Con una cuenta gratuita hay que confiar en el certificado desde los ajustes del iPhone y reinstalar a los siete días. Medir por USB, porque la wifi puede cortar la grabación de Instruments.
+
 ## Vista web local
 
 Instala las plantillas de exportación de Godot 4.8 Standard desde el gestor de plantillas del editor. Usa Python 3.9 o posterior y deja Godot en el PATH como godot o en ~/Applications/Godot.app. Desde la raíz ejecuta `python3 tools/web_preview.py` y abre [localhost:8080](http://localhost:8080/) en Chrome o en el navegador de Codex con WebGL 2. En Windows puedes usar `py -3 tools/web_preview.py`.
