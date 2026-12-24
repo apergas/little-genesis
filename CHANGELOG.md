@@ -6,6 +6,7 @@
 - Saldos de comida, madera y piedra, personas libres, día en curso, pausa y velocidades ×1 y ×2.
 - Ficha con plazas, duración del viaje y próxima entrega. Tocar a una persona muestra su tarea y su carga.
 - La isla empieza con una hoguera. La casa volverá con la construcción y desaparece Probar tala.
+- Flujo de GitHub Actions que prueba, exporta y publica la versión web desde main.
 - El encuadre inicial está más cerca y la partida se pausa al dejar la aplicación.
 
 ## 0.1.0 (2026-12-24)

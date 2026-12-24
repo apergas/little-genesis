@@ -90,3 +90,9 @@ Instala las plantillas de exportación de Godot 4.8 Standard desde el gestor de 
 El servidor escucha en 127.0.0.1. Solo sirve los archivos exportados y la revisión. Al guardar cambios en game/, main/, simulation/, project.godot o export_presets.cfg vuelve a exportar y recarga la escena desde el inicio. Detén el proceso con Ctrl+C. Si el puerto está ocupado, comprueba si la vista ya está abierta antes de iniciar otra copia.
 
 La exportación Web usa Compatibility sin hilos. El agua puede verse más oscura que en Mobile. Para verificarla gira la isla, pulsa Recentrar, asigna una persona al bosque y pulsa ×1. Debe volver con un tronco y la madera debe subir a 2. Las pruebas físicas de F1 siguen pendientes.
+
+## Versión web en GitHub Pages
+
+El [flujo de publicación](../.github/workflows/pages.yml) importa el proyecto con Godot 4.8, ejecuta todas las pruebas, exporta el preset Web sin hilos y lo despliega. Se inicia con cada cambio en main, que solo recibe versiones etiquetadas, o a mano desde Actions. No publica develop. Las descargas de Godot se comprueban con su SHA-256.
+
+La primera vez hay que elegir GitHub Actions como origen en Settings, Pages. Con el repositorio privado hace falta un plan de GitHub que incluya Pages. El sitio es público aunque el código sea privado. La dirección prevista es https://apergas.github.io/little-genesis/.
