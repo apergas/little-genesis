@@ -10,6 +10,7 @@ const CHOP := 2.4
 const END := WALK * 2.0 + CHOP
 
 var elapsed := 0.0
+var reduced_motion := false
 var active := false
 var tree: Vector3
 var stop: Vector3
@@ -33,7 +34,7 @@ func start(target: Vector3) -> void:
 	_process(0.0)
 
 func pose(stride: float, carrying: bool) -> void:
-	model.position.y = absf(stride) * 0.045
+	model.position.y = 0.0 if reduced_motion else absf(stride) * 0.045
 	$Model/LeftLeg.rotation.x = stride * 0.55
 	$Model/RightLeg.rotation.x = -stride * 0.55
 	$Model/RightArm.rotation.x = -1.55 if carrying else -0.25 + stride * 0.32
@@ -60,7 +61,7 @@ func _process(delta: float) -> void:
 		axe.rotation.x = 0.96
 		var cycle := fmod((elapsed - WALK) * 3.0 / CHOP, 1.0)
 		var swing := smoothstep(0.0, 0.68, cycle) - smoothstep(0.68, 0.91, cycle)
-		$Model/RightArm.rotation.x = -1.05 - 1.65 * swing
+		$Model/RightArm.rotation.x = -1.05 - (0.35 if reduced_motion else 1.65) * swing
 		return
 	var carrying := elapsed >= WALK + CHOP
 	var t := END - elapsed if carrying else elapsed

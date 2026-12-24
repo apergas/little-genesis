@@ -1,6 +1,7 @@
 extends SceneTree
 
 var failures := 0
+var taps := 0
 
 func check(condition: bool, message: String) -> void:
 	if not condition:
@@ -18,6 +19,7 @@ func run() -> void:
 		return
 	var camera = scene.instantiate()
 	root.add_child(camera)
+	camera.tapped.connect(func(_point): taps += 1)
 	await process_frame
 	check(camera is Camera3D and camera.projection == Camera3D.PROJECTION_ORTHOGONAL, "Orthographic camera")
 	root.size = Vector2i(1100, 760)
@@ -89,6 +91,7 @@ func run() -> void:
 	camera._unhandled_input(drag)
 	check(is_equal_approx(camera.yaw, canceled_yaw), "Canceled touch stops drag")
 	camera.reset_view()
+	check(taps == 0, "Drag, pinch and cancellation must not select")
 	check(is_equal_approx(camera.yaw, initial_yaw) and is_equal_approx(camera.pitch, initial_pitch) and is_equal_approx(camera.zoom, 19.0), "Reset view")
 	camera.queue_free()
 	if failures == 0:
