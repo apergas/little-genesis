@@ -28,6 +28,8 @@ godot --headless --path . --script res://tests/house_test.gd
 godot --headless --path . --script res://tests/pine_test.gd
 godot --headless --path . --script res://tests/worker_test.gd
 godot --headless --path . --script res://tests/selection_test.gd
+godot --headless --path . --script res://tests/unit/simulation_test.gd
+godot --headless --path . --script res://tests/unit/game_session_test.gd
 godot --path .
 ```
 
@@ -85,6 +87,6 @@ El preset lleva un equipo ficticio. El real se indica al compilar y no se guarda
 
 Instala las plantillas de exportación de Godot 4.8 Standard desde el gestor de plantillas del editor. Usa Python 3.9 o posterior y deja Godot en el PATH como godot o en ~/Applications/Godot.app. Desde la raíz ejecuta `python3 tools/web_preview.py` y abre [localhost:8080](http://localhost:8080/) en Chrome o en el navegador de Codex con WebGL 2.
 
-El servidor escucha en 127.0.0.1. Solo sirve los archivos exportados y la revisión. Al guardar cambios en game/, main/, project.godot o export_presets.cfg vuelve a exportar y recarga la escena desde el inicio. Detén el proceso con Ctrl+C. Si el puerto está ocupado, comprueba si la vista ya está abierta antes de iniciar otra copia.
+El servidor escucha en 127.0.0.1. Solo sirve los archivos exportados y la revisión. Al guardar cambios en game/, main/, simulation/, project.godot o export_presets.cfg vuelve a exportar y recarga la escena desde el inicio. Detén el proceso con Ctrl+C. Si el puerto está ocupado, comprueba si la vista ya está abierta antes de iniciar otra copia.
 
 La exportación Web usa Compatibility sin hilos. El agua puede verse más oscura que en Mobile. Para verificarla gira la isla, pulsa Recentrar y después Probar tala. El leñador debe volver con el tronco y el botón debe cambiar a Repetir tala. Las pruebas físicas de F1 siguen pendientes.

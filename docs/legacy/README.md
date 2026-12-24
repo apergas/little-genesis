@@ -13,4 +13,5 @@ Al cerrar cada plan, revisar su vigencia, mover con Git los archivos retirados a
 | F1 | [Plan F1.4](plans/2026-12-24-f1-4-coast.md) | Ejecución cerrada. Consultar [resultados](../results/f1-4.md) |
 | F1 | [Plan F1.5](plans/2026-12-24-f1-5-worker.md) | Ejecución cerrada. Consultar [resultados](../results/f1-5.md) |
 | F1 | [Plan F1.6](plans/2026-12-24-f1-6-selection.md) | Ejecución cerrada. Consultar [resultados](../results/f1-6.md) |
+| F2 | [Plan F2.1](plans/2026-12-24-f2-1-simulation.md) | Ejecución cerrada. Consultar [resultados](../results/f2-1.md) |
 | F1 | [Vista web](plans/2026-12-24-web-preview.md) | Configuración terminada. Consultar [arranque local](../entorno.md#vista-web-local) |

@@ -1,0 +1,109 @@
+extends RefCounted
+## Rules of the game. One call to advance() is one simulated second.
+
+const WorldState := preload("res://simulation/world_state.gd")
+const Routes := preload("res://simulation/routes/routes.gd")
+
+const STEPS_PER_DAY := 60
+const WORK_STEPS := 8
+
+## Sets how many people work at a site. Applies the whole order or nothing.
+static func assign(state: WorldState, order_id: String, revision: int, site_id: String, count: int) -> Dictionary:
+	if state.processed_orders.has(order_id):
+		var previous := state.processed_orders[order_id]
+		if previous.site == site_id and previous.count == count:
+			return previous.result.duplicate()
+		return _rejected(state, "order_conflict")
+	if revision != state.revision:
+		return _rejected(state, "stale_revision")
+	if not state.sites.has(site_id):
+		return _rejected(state, "unknown_site")
+	var current := state.assigned_to(site_id)
+	var capacity: int = state.sites[site_id].capacity
+	var maximum := mini(capacity, current.size() + state.free_people())
+	if count < 0:
+		return _rejected(state, "invalid_count", maximum)
+	if count > capacity:
+		return _rejected(state, "over_capacity", maximum)
+	if count > maximum:
+		return _rejected(state, "not_enough_people", maximum)
+	if count > current.size():
+		_hire(state, site_id, count - current.size())
+	else:
+		_dismiss(current, current.size() - count)
+	state.revision += 1
+	var result := {"accepted": true, "reason": "", "maximum": maximum, "revision": state.revision}
+	state.processed_orders[order_id] = {"site": site_id, "count": count, "result": result}
+	return result.duplicate()
+
+static func advance(state: WorldState) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	state.step += 1
+	for villager in state.villagers:
+		if not villager.site.is_empty():
+			_advance_villager(state, villager, events)
+	if state.step % STEPS_PER_DAY == 0:
+		_close_day(state, events)
+	return events
+
+static func _rejected(state: WorldState, reason: String, maximum := 0) -> Dictionary:
+	return {"accepted": false, "reason": reason, "maximum": maximum, "revision": state.revision}
+
+static func _hire(state: WorldState, site_id: String, amount: int) -> void:
+	for villager in state.villagers:
+		if amount == 0:
+			return
+		if villager.site.is_empty():
+			villager.site = site_id
+			amount -= 1
+
+## Villagers arrive sorted by ID. Those without cargo leave first and become free at once.
+static func _dismiss(workers: Array[WorldState.Villager], amount: int) -> void:
+	for carrying: bool in [false, true]:
+		for villager in workers:
+			if amount == 0:
+				return
+			if (villager.cargo > 0) != carrying:
+				continue
+			if carrying:
+				villager.retiring = true
+			else:
+				villager.release()
+			amount -= 1
+
+static func _advance_villager(state: WorldState, villager: WorldState.Villager, events: Array[Dictionary]) -> void:
+	var site := state.sites[villager.site]
+	var access: Vector2i = site.access
+	villager.waiting = ""
+	if villager.cargo == 0 and villager.cell == access:
+		villager.work_done += 1
+		if villager.work_done == WORK_STEPS:
+			villager.work_done = 0
+			villager.cargo = site.yield
+			villager.resource = site.resource
+		return
+	var target := state.depot if villager.cargo > 0 else access
+	var next := Routes.next_cell(state.walkable, villager.cell, target)
+	if next == Routes.NO_ROUTE:
+		villager.waiting = "no_route"
+		return
+	villager.cell = next
+	if villager.cargo > 0 and next == state.depot:
+		_deliver(state, villager, events)
+
+static func _deliver(state: WorldState, villager: WorldState.Villager, events: Array[Dictionary]) -> void:
+	state.stock[villager.resource] += villager.cargo
+	events.append({"type": "delivered", "villager": villager.id, "site": villager.site,
+		"resource": villager.resource, "amount": villager.cargo})
+	villager.cargo = 0
+	villager.resource = ""
+	if villager.retiring:
+		villager.release()
+
+static func _close_day(state: WorldState, events: Array[Dictionary]) -> void:
+	var needed := state.villagers.size()
+	var eaten := mini(needed, state.stock.food)
+	state.stock.food -= eaten
+	state.missing_rations = needed - eaten
+	events.append({"type": "day_closed", "day": floori(state.step / float(STEPS_PER_DAY)),
+		"eaten": eaten, "missing": state.missing_rations})
