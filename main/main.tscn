@@ -36,3 +36,9 @@ cast_shadow = 0
 visible = false
 cast_shadow = 0
 mesh = SubResource("Pointer")
+
+[node name="Pointer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("Pointer")

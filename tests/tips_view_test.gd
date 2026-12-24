@@ -74,6 +74,7 @@ func play() -> void:
 ## A whole game by doing what the panel says, with every kind of suggestion on screen.
 func follow() -> void:
 	var seen := {}
+	var pointed := 0
 	for i in 600:
 		var advice: Dictionary = scene.session.describe_advice()
 		if advice.is_empty():
@@ -84,7 +85,18 @@ func follow() -> void:
 			await check_layout("Tip %s" % advice)
 		match advice.id:
 			"send", "release":
-				hud.site_requested.emit(advice.site)
+				var site: Dictionary = scene.session.snapshot().sites[advice.site]
+				if site.has("total"):
+					hud.close_requested.emit()
+					scene._present()
+					var above: Vector3 = scene.pointer.global_position - Grid.to_world(site.cell)
+					check(scene.pointer.visible and above.y > 0.5 and Vector2(above.x, above.z).length() < 0.1, "Point at the work")
+					tap_cell(site.cell)
+					check(hud.title.text.contains("Obra") and not scene.pointer.visible, "Tap the work under the arrow")
+					pointed += 1
+				else:
+					check(not scene.pointer.visible, "Jobs have their own button")
+					hud.site_requested.emit(advice.site)
 				press(hud.more if advice.id == "send" else hud.less)
 				press(hud.confirm)
 			"start":
@@ -104,6 +116,7 @@ func follow() -> void:
 			_: run(1)
 	var state: Dictionary = scene.session.snapshot()
 	check(state.goal_reached and not hud.tip.visible, "Reach the goal and stop suggesting")
+	check(pointed == 2 and not scene.pointer.visible, "Point at both works")
 	check(hud.notice.text.contains("Objetivo conseguido"), "Announce the goal")
 	check(["wait_food", "hold", "invite", "release"].all(func(id: String) -> bool:
 		return seen.keys().any(func(key: Array) -> bool: return key[0] == id)), "See every kind of suggestion")

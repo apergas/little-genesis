@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Una flecha señala en la isla la obra que espera a una persona cuando la sugerencia habla de ella.
 - Se retira la opción Menos movimiento.
 
 ## 0.4.0 (2026-12-24)
