@@ -28,6 +28,7 @@ godot --headless --path . --script res://tests/smoke.gd
 godot --headless --path . --script res://tests/unit/orbit_camera_test.gd
 godot --headless --path . --script res://tests/house_test.gd
 godot --headless --path . --script res://tests/pine_test.gd
+godot --headless --path . --script res://tests/worker_test.gd
 godot --path .
 ```
 
