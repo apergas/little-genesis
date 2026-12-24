@@ -8,6 +8,8 @@ Un mundo en miniatura para Android e iPhone. La idea es devolver la vida a una i
 
 ## Probar en el navegador
 
+Juega a la última versión publicada en [GitHub Pages](https://apergas.github.io/little-genesis/).
+
 Con Godot 4.8, las plantillas web y Python 3, ejecuta `python3 tools/web_preview.py` desde la raíz y abre [Little Genesis](http://localhost:8080/). Consulta la [guía de configuración](docs/entorno.md#vista-web-local).
 
 ## Abrir en el editor
@@ -54,6 +56,7 @@ En la serie 0.x incrementar Y para cada nueva capacidad visible y reiniciar Z. I
 | v0.0.0 | Base F0, maqueta inicial y prueba de arranque |
 | v0.1.0 | Primera entrega visual de F1, instalada en un iPhone |
 | v0.2.0 | Primera partida que se puede jugar, F2.2 |
+| v0.2.1 | Versión web en GitHub Pages |
 | Siguientes 0.x | Mecánicas, entorno y progresión según entregas comprobadas |
 | v1.0.0 | Primera versión jugable estable validada en Android e iPhone |
 

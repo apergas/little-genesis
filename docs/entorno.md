@@ -14,7 +14,7 @@ cd little-genesis
 git switch develop
 ```
 
-Usa la cuenta con acceso al repositorio privado cuando Git solicite autenticación. Importa project.godot en Godot.
+El repositorio es público y se puede clonar sin cuenta. Para subir cambios, usa una cuenta con permiso de escritura. Importa project.godot en Godot.
 
 ## Verificación local
 
@@ -90,3 +90,9 @@ Instala las plantillas de exportación de Godot 4.8 Standard desde el gestor de 
 El servidor escucha en 127.0.0.1. Solo sirve los archivos exportados y la revisión. Al guardar cambios en game/, main/, simulation/, project.godot o export_presets.cfg vuelve a exportar y recarga la escena desde el inicio. Detén el proceso con Ctrl+C. Si el puerto está ocupado, comprueba si la vista ya está abierta antes de iniciar otra copia.
 
 La exportación Web usa Compatibility sin hilos. El agua puede verse más oscura que en Mobile. Para verificarla gira la isla, pulsa Recentrar, asigna una persona al bosque y pulsa ×1. Debe volver con un tronco y la madera debe subir a 2. Las pruebas físicas de F1 siguen pendientes.
+
+## Versión web en GitHub Pages
+
+El [flujo de publicación](../.github/workflows/pages.yml) importa el proyecto con Godot 4.8, ejecuta todas las pruebas, exporta el preset Web sin hilos y lo despliega. Se inicia con cada cambio en main, que solo recibe versiones etiquetadas, o a mano desde Actions. No publica develop. Las descargas de Godot se comprueban con su SHA-256.
+
+El origen de Pages es GitHub Actions, en Settings, Pages. El repositorio es público, condición para usar Pages con el plan gratuito. La dirección es https://apergas.github.io/little-genesis/.
