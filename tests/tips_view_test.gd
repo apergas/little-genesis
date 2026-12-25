@@ -71,14 +71,20 @@ func play() -> void:
 	await follow()
 	clean()
 
-## A whole game by doing what the panel says, with every kind of suggestion on screen.
+## A whole game up to the first upgrade by doing what the panel says, with every kind of suggestion on screen.
 func follow() -> void:
 	var seen := {}
 	var pointed := 0
+	var goal_announced := false
 	for i in 600:
 		var advice: Dictionary = scene.session.describe_advice()
+		goal_announced = goal_announced or hud.notice.text.contains("Objetivo conseguido")
 		if advice.is_empty():
 			break
+		# The finished workshop shows its upgrades, and comparing them comes first.
+		if hud.upgrades.visible:
+			check(not hud.tip.visible and scene.session.describe_research().workshop != "", "Only the upgrades hide it")
+			press(hud.secondary)
 		check(hud.tip.visible and not hud.tip_text.text.contains("%"), "Show %s" % advice)
 		if not seen.has([advice.id, advice.get("kind")]):
 			seen[[advice.id, advice.get("kind")]] = true
@@ -96,7 +102,11 @@ func follow() -> void:
 					pointed += 1
 				else:
 					check(not scene.pointer.visible, "Jobs have their own button")
-					hud.site_requested.emit(advice.site)
+					if advice.kind == "workshop":
+						check(marked(hud.improve), "Mark the upgrades")
+						press(hud.improve)
+					else:
+						hud.site_requested.emit(advice.site)
 				press(hud.more if advice.id == "send" else hud.less)
 				press(hud.confirm)
 			"start":
@@ -110,14 +120,25 @@ func follow() -> void:
 				press(hud.build)
 				if advice.kind == "farm":
 					press(hud.farm_kind)
+				if advice.kind == "workshop":
+					press(hud.workshop_kind)
 				if hud.primary.disabled:
-					tap_cell(PLOT if advice.kind == "shelter" else Vector2i(3, 7))
+					tap_cell({"shelter": PLOT, "farm": Vector2i(3, 7), "workshop": Vector2i(6, 7)}[advice.kind])
 				press(hud.primary)
+			"choose":
+				# With another card open, the button that the suggestion names is still there.
+				hud.site_requested.emit("fruit")
+				check(marked(hud.improve), "Mark the upgrades")
+				await check_layout("Upgrades suggested with a card")
+				press(hud.improve)
+				check(not hud.tip.visible and hud.title.text.contains("Mejoras"), "Leave room to compare")
+				press(hud.primary)
+				hud.close_requested.emit()
 			_: run(1)
 	var state: Dictionary = scene.session.snapshot()
-	check(state.goal_reached and not hud.tip.visible, "Reach the goal and stop suggesting")
-	check(pointed == 2 and not scene.pointer.visible, "Point at both works")
-	check(hud.notice.text.contains("Objetivo conseguido"), "Announce the goal")
-	check(["wait_food", "hold", "invite", "release"].all(func(id: String) -> bool:
+	check(state.goal_reached and state.upgrades.size() == 1 and not hud.tip.visible, "Reach the first upgrade and stop suggesting")
+	check(pointed == 3 and not scene.pointer.visible, "Point at the three works")
+	check(goal_announced, "Announce the goal")
+	check(["choose", "wait_upgrade", "wait_food", "hold", "invite", "release"].all(func(id: String) -> bool:
 		return seen.keys().any(func(key: Array) -> bool: return key[0] == id)), "See every kind of suggestion")
-	print("Goal reached on screen at step ", state.step)
+	print("First upgrade on screen at step ", state.step)

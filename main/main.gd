@@ -191,7 +191,7 @@ func _on_stepped(events: Array[Dictionary]) -> void:
 				"shelter": hud.notify("Refugio terminado. Ya hay casa para %d personas." % _state.housing)
 				"farm": hud.notify("Granja terminada. Asigna a quien vaya a cultivarla.")
 				"sawmill": hud.notify("Aserradero terminado. Pulsa Bosque para asignar a quien trabaje en él.")
-				"workshop": hud.notify("Taller terminado. Pulsa Mejoras para elegir la primera.")
+				"workshop": hud.notify("Taller terminado. En Mejoras puedes elegir qué preparar.")
 				"quarry": hud.notify("Cantera terminada. Pulsa Roca para asignar a quien trabaje en ella.")
 		elif event.type == "day_closed":
 			if event.missing > 0:
@@ -363,7 +363,7 @@ func _start_research(upgrade: String) -> void:
 	if result.accepted:
 		_keep_order()
 		_select(["site", result.site])
-		hud.notify("Mejora elegida. Envía a una persona al taller.")
+		_hint("Mejora elegida. Envía a una persona al taller.")
 	else:
 		_refresh()
 		hud.explain(result.reason)
