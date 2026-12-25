@@ -4,11 +4,14 @@ extends SceneTree
 const World := preload("res://simulation/world_state.gd")
 const Sim := preload("res://simulation/simulation.gd")
 const Build := preload("res://simulation/construction/construction.gd")
+const Research := preload("res://simulation/research/research.gd")
 const Community := preload("res://simulation/community/community.gd")
-const PLOTS := {"shelter": Vector2i(5, 7), "farm": Vector2i(3, 7)}
+const PLOTS := {"shelter": Vector2i(5, 7), "farm": Vector2i(3, 7), "workshop": Vector2i(6, 7)}
 
 var failures := 0
 var orders := 0
+## Upgrade that the obedient player likes.
+var favourite := "axe"
 var Advice: GDScript
 
 func check(condition: bool, message: String) -> void:
@@ -27,6 +30,8 @@ func _initialize() -> void:
 	test_followed()
 	test_other_starts()
 	test_hunger()
+	test_first_upgrade()
+	test_upgrade_starts()
 	test_end()
 	print("Advice failures: ", failures)
 	quit(int(failures > 0))
@@ -57,12 +62,22 @@ func obey(state: World) -> bool:
 			return result.accepted
 		"invite":
 			check(Community.invite(state, next_id(), state.revision).accepted, "Invite when advised")
+		"choose":
+			var result: Dictionary = Research.start(state, next_id(), state.revision, favourite)
+			check(result.accepted or favourite == "irrigation", "Choose when advised")
+			return result.accepted
 		_: return false
 	return true
 
-## Steps until the goal, or -1.
-func follow(state: World, limit := 900) -> int:
-	while state.step < limit and not state.goal_reached:
+func reached_goal(state: World) -> bool:
+	return state.goal_reached
+
+func has_upgrade(state: World) -> bool:
+	return not state.upgrades.is_empty()
+
+## Steps until the goal or another end, or -1.
+func follow(state: World, limit := 900, finished := reached_goal) -> int:
+	while state.step < limit and not finished.call(state):
 		var actions := 0
 		while obey(state):
 			actions += 1
@@ -70,7 +85,7 @@ func follow(state: World, limit := 900) -> int:
 				check(false, "Advice goes round in circles at step %d: %s" % [state.step, Advice.describe(state)])
 				return -1
 		run(state, 1)
-	return state.step if state.goal_reached else -1
+	return state.step if finished.call(state) else -1
 
 func test_opening() -> void:
 	var state := World.new()
@@ -119,7 +134,47 @@ func test_hunger() -> void:
 	var advice: Dictionary = Advice.describe(state)
 	check(state.missing_rations > 0 and advice.id == "release" and advice.site != "fruit" and advice.hungry, "Take somebody to the food")
 
+## From the goal, the same obedient player gets a workshop and the upgrade that they choose.
+func test_first_upgrade() -> void:
+	for wanted: String in ["axe", "irrigation"]:
+		favourite = wanted
+		var state := World.new()
+		var goal := follow(state)
+		check(not Advice.describe(state).is_empty(), "Go on after the goal")
+		var steps := follow(state, goal + 600, has_upgrade)
+		check(steps > 0 and state.upgrades == ([wanted] as Array[String]), "Get the %s by following the advice" % wanted)
+		check(state.missing_rations == 0, "Nobody goes hungry for the %s" % wanted)
+		check(Advice.describe(state).is_empty(), "Then leave the player alone")
+		print("First upgrade, ", wanted, ", at step ", steps, ", ", steps - goal, " after the goal")
+	favourite = "axe"
+
+## Any job, stock or building after the goal has to lead there too, without going hungry in circles.
+func test_upgrade_starts() -> void:
+	var starts := [{"fruit": 2, "farm-1": 1}, {"forest": 2, "rock": 1}, {"farm-1": 1, "rock": 1}, {"fruit": 1}, {}, {"fruit": 2, "forest": 2}]
+	for start: Dictionary in starts:
+		for food: int in [0, 8, 200]:
+			var state := World.new()
+			state.stock.wood = 10
+			state.stock.stone = 4
+			state.add_villager()
+			state.add_villager()
+			for kind: String in ["farm", "shelter"]:
+				check(Build.place(state, next_id(), state.revision, kind, PLOTS[kind]).accepted, "Place the %s" % kind)
+				for site: String in state.buildings:
+					if state.is_work(site):
+						assign(state, site, 1)
+				run(state, 60)
+			for site: String in start:
+				assign(state, site, start[site])
+			state.goal_reached = true
+			state.stock.food = food
+			run(state, 20)
+			check(follow(state, 1500, has_upgrade) > 0, "Get an upgrade from %s with %d of food: %s" % [start, food, Advice.describe(state)])
+
 func test_end() -> void:
 	var state := World.new()
 	state.goal_reached = true
-	check(Advice.describe(state).is_empty(), "No advice after the goal")
+	state.upgrades.append("axe")
+	for i in 200:
+		run(state, 1)
+		check(Advice.describe(state).is_empty(), "No advice after the first upgrade")

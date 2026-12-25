@@ -37,6 +37,14 @@ const UPGRADE_EFFECTS := {
 	"irrigation": "Las granjas sin agua al lado dan 1 comida más por viaje.",
 	"saddlebags": "Traen 1 más por viaje si el puesto está a 4 pasos o más de la hoguera.",
 }
+## Buildings that a suggestion talks about.
+const ADVISED := {"shelter": "El refugio", "farm": "La granja", "workshop": "El taller", "upgrade": "La primera mejora"}
+const ADVISED_OF := {"shelter": "del refugio", "farm": "de la granja", "workshop": "del taller"}
+const ADVISED_NEW := {
+	"shelter": "Ya puedes levantar un refugio.",
+	"farm": "Ya puedes levantar una granja.",
+	"workshop": "Un taller permite preparar mejoras y ya puedes levantarlo.",
+}
 const REASONS := {
 	"researched": "Ya la tienes.",
 	"no_workshop": "Hace falta un taller.",
@@ -73,7 +81,7 @@ const REASONS := {
 const PLACES := {"fruit": "los frutos", "forest": "el bosque", "rock": "la roca", "farm": "la granja",
 	"sawmill": "el aserradero", "quarry": "la cantera", "shelter": "la obra del refugio", "workshop": "el taller"}
 ## Cards that need the whole screen or an answer first.
-const WITHOUT_TIP: Array[String] = ["placing", "cancelling", "new", "previous", "welcome"]
+const WITHOUT_TIP: Array[String] = ["placing", "upgrades", "cancelling", "new", "previous", "welcome"]
 
 const SAVE_PROBLEMS := {
 	"write_failed": "No se ha podido guardar. Libera espacio y pulsa Guardar ahora.",
@@ -251,9 +259,11 @@ func show_tip(advice: Dictionary, speed: int) -> void:
 		id = ""
 	match id:
 		"send":
-			if advice.kind == "shelter" or (advice.kind == "farm" and not _farms.has(advice.site)):
-				tip_text.text = "Toca la obra %s bajo la flecha, elige una persona con + y confirma." % (
-					"del refugio" if advice.kind == "shelter" else "de la granja")
+			if advice.kind == "shelter" or (advice.kind == "farm" and not _farms.has(advice.site)) or (advice.kind == "workshop" and not improve.visible):
+				tip_text.text = "Toca la obra %s bajo la flecha, elige una persona con + y confirma." % ADVISED_OF[advice.kind]
+			elif advice.kind == "workshop":
+				target = improve
+				tip_text.text = "La mejora necesita a alguien. Pulsa Mejoras, elige una persona con + y confirma."
 			else:
 				target = bar[advice.kind]
 				tip_text.text = "Pulsa %s, elige una persona más con + y confirma." % _label(target)
@@ -265,7 +275,7 @@ func show_tip(advice: Dictionary, speed: int) -> void:
 				"La comida no alcanza." if advice.hungry else "Hace falta alguien en %s." % PLACES[advice.target], _label(target), advice.left]
 		"build":
 			target = build
-			tip_text.text = "Ya puedes levantar %s. Pulsa Construir y elige una casilla." % ("un refugio" if advice.kind == "shelter" else "una granja")
+			tip_text.text = "%s Pulsa Construir y elige una casilla." % ADVISED_NEW[advice.kind]
 		"invite":
 			target = people_button
 			tip_text.text = "Hay casa y comida para alguien más. Pulsa Habitantes para invitar."
@@ -276,9 +286,12 @@ func show_tip(advice: Dictionary, speed: int) -> void:
 			target = normal
 			tip_text.text = "El tiempo está parado. Pulsa ×1 para seguir."
 		"wait_goods": tip_text.text = "%s necesita %d de %s. Hay %d." % [
-			"El refugio" if advice.kind == "shelter" else "La granja", advice.need, RESOURCES[advice.resource], advice.have]
-		"wait_work": tip_text.text = "%s está en marcha. Espera a que termine." % (
-			"El refugio" if advice.kind == "shelter" else "La granja")
+			ADVISED[advice.kind], advice.need, RESOURCES[advice.resource], advice.have]
+		"wait_work": tip_text.text = "%s está en marcha. Espera a que termine." % ADVISED[advice.kind]
+		"choose":
+			target = improve
+			tip_text.text = "Ya hay materiales para una mejora. Pulsa Mejoras, compáralas y elige la que quieras."
+		"wait_upgrade": tip_text.text = "La mejora está en marcha. Contará desde el viaje siguiente a terminarla."
 		"wait_release": tip_text.text = "Alguien quedará libre al entregar su carga."
 		"wait_food": tip_text.text = "Para invitar hacen falta %d de comida. Hay %d." % [advice.need, advice.have]
 		"hold": tip_text.text = "Mantén a todos alimentados. Llevas %d de %d días." % [advice.streak, advice.days]
@@ -292,6 +305,8 @@ func _label(button: Button) -> String:
 
 func _place_tip() -> void:
 	tip.visible = not tip_text.text.is_empty() and _mode not in WITHOUT_TIP
+	# An open card needs the room on a phone, unless the suggestion talks about a button of this row.
+	options.visible = not card.visible or (tip.visible and _suggested == improve and jobs.visible)
 
 func _mark(target: Button) -> void:
 	if target == _suggested:
@@ -500,8 +515,6 @@ func _open(mode: String, with_draft: bool, primary_text := "", secondary_text :=
 	secondary.text = secondary_text
 	card.visible = true
 	_place_tip()
-	# The card needs the room on a phone.
-	options.visible = false
 	if with_draft:
 		_refresh_draft()
 
@@ -558,7 +571,6 @@ func _show_menu(shown: bool) -> void:
 func close_card() -> void:
 	_show_menu(true)
 	card.visible = false
-	options.visible = true
 	_mode = ""
 	_report = {}
 	_place_tip()
