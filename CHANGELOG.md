@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+## 0.6.1 (2026-12-25)
+
+Sugerencias hasta la primera mejora. Comprobada en Mac y en la versión web local. Falta probarla en un teléfono.
+
 - Las sugerencias siguen después del objetivo hasta la primera mejora. Guían a reunir materiales, levantar el taller y preparar la mejora que elija el jugador.
 - Mejoras queda a la vista con otra ficha abierta cuando la sugerencia lo menciona.
 
